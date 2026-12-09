@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<meta name="sansu-pwa-version" content="20261209091455">
+<meta name="sansu-pwa-version" content="20261209194711">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="さんすうハウス">
 <meta name="theme-color" content="#1d8e9c">
@@ -295,6 +295,20 @@ table.hissan tfoot td { border-top: 3px solid var(--ink); color: var(--wrong); }
 
 /* ---------- my house ---------- */
 .room { display: block; width: 100%; max-width: 100%; border-radius: 20px; background: radial-gradient(ellipse at 50% 44%, #223045 0%, #151D2B 60%, #0E141E 100%); overflow: hidden; }
+.roomhold { position: relative; }
+.rotbar { position: absolute; left: 6px; right: 6px; bottom: 6px; display: flex; justify-content: space-between; align-items: flex-end; pointer-events: none; }
+.rotbtn { pointer-events: auto; width: 56px; height: 56px; min-width: 56px; padding: 0; border: 2.5px solid #161B24; border-radius: 50%; background: #fff; box-shadow: 0 3px 0 #161B24; display: grid; place-items: center; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.rotbtn svg { width: 38px; height: 38px; }
+.rotbtn:active { transform: translateY(2px); box-shadow: 0 1px 0 #161B24; }
+.rotrow { display: flex; justify-content: center; align-items: center; gap: 14px; height: 48px; margin-top: 4px; }
+.rotback { display: inline-flex; align-items: center; gap: 4px; min-height: 40px; padding: 4px 12px 4px 8px; border: 2.5px solid #161B24; border-radius: 20px; background: #fff; color: #161B24; font: 900 .9rem 'Zen Maru Gothic', sans-serif; box-shadow: 0 3px 0 #161B24; cursor: pointer; }
+.rotback.off { visibility: hidden; }
+.rotback svg { width: 22px; height: 22px; }
+.rotdots { display: flex; gap: 10px; padding: 6px 4px; }
+.rotdots i { width: 11px; height: 11px; border-radius: 50%; border: 2px solid var(--ink); box-sizing: border-box; }
+.rotdots i.on { background: var(--ink); }
+.rotbtn.hint { animation: rotwig 1.7s ease-in-out 2; }
+@keyframes rotwig { 0%, 100% { transform: none; } 20% { transform: rotate(-14deg) scale(1.1); } 50% { transform: rotate(12deg) scale(1.1); } 78% { transform: rotate(-6deg); } }
 .room svg { display: block; width: 100%; height: auto; -webkit-user-select: none; user-select: none; }
 .room.editing { outline: 3px dashed var(--sea); outline-offset: -3px; touch-action: none; }
 .room.editing [data-id] { cursor: grab; }
@@ -624,11 +638,18 @@ body.is-home::before { content: ""; position: fixed; inset: 0; z-index: 0; point
   <section class="screen" id="scrHouse" hidden>
     <div class="pagehead"><button class="iconbtn back" aria-label="もどる">←</button><h2>わたしの おうち</h2></div>
     <div class="tabs" id="floorBar" style="display:none"><button class="tab on" data-fl="1">1かい</button><button class="tab" data-fl="2">2かい</button></div>
-    <div class="room" id="roomWrap"></div>
+    <div class="roomhold" id="roomHold">
+      <div class="room" id="roomWrap"></div>
+      <div class="rotbar" id="rotBar">
+        <button class="rotbtn" id="btnRotL" aria-label="ひだりへ まわす"><svg viewBox="0 0 40 40" aria-hidden="true" style="transform:scaleX(-1)"><path d="M12 22 L20 15 L28 22 V30 H12 Z" fill="#FFE5A8" stroke="#161B24" stroke-width="2" stroke-linejoin="round"/><rect x="17.5" y="24" width="5" height="6" fill="#00C4E8" stroke="#161B24" stroke-width="1.6"/><path d="M7 17 A14 14 0 0 1 31 8" fill="none" stroke="#161B24" stroke-width="3" stroke-linecap="round"/><path d="M33.5 5 L32 12.5 L25 9.2 Z" fill="#161B24" stroke="#161B24" stroke-width="1.4" stroke-linejoin="round"/></svg></button>
+        <button class="rotbtn" id="btnRotR" aria-label="みぎへ まわす"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M12 22 L20 15 L28 22 V30 H12 Z" fill="#FFE5A8" stroke="#161B24" stroke-width="2" stroke-linejoin="round"/><rect x="17.5" y="24" width="5" height="6" fill="#00C4E8" stroke="#161B24" stroke-width="1.6"/><path d="M7 17 A14 14 0 0 1 31 8" fill="none" stroke="#161B24" stroke-width="3" stroke-linecap="round"/><path d="M33.5 5 L32 12.5 L25 9.2 Z" fill="#161B24" stroke="#161B24" stroke-width="1.4" stroke-linejoin="round"/></svg></button>
+      </div>
+    </div>
+    <div class="rotrow" id="rotRow"><button class="rotback" id="btnRotBack" aria-label="もとに もどす"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12 L12 5 L20 12 V20 H4 Z" fill="#FFE5A8" stroke="#161B24" stroke-width="2" stroke-linejoin="round"/></svg>もどす</button><span class="rotdots" id="rotDots" aria-hidden="true"><i></i><i></i><i></i><i></i></span></div>
     <p class="roomtip" id="roomTip" hidden>かぐや どうぶつを ちょんと さわって みてね</p>
     <div class="roombar"><button class="bigbtn alt" id="btnArrange">もようがえ</button><span class="shells">🐚 <span id="shellNow">0</span></span></div>
     <button class="bigbtn alt tolocker" id="btnToLocker">ロッカーへ →</button>
-    <p class="note" id="arrangeHint" style="margin:0" hidden>かぐを ゆびで ひっぱると マスに そって うごくよ。ちょんと おすと くるっと まわるよ(かべの ものは はんたいの かべへ)。あかく なる ところには おけないよ。おわったら「できた!」を おしてね。</p>
+    <p class="note" id="arrangeHint" style="margin:0" hidden>かぐを ゆびで ひっぱると マスに そって うごくよ。ちょんと おすと くるっと まわるよ(かべの ものは となりの かべへ)。まわすと ほかの かべにも かざれるよ。あかく なる ところには おけないよ。おわったら「できた!」を おしてね。</p>
     <div class="lvbox">
       <div class="lvtop"><b>おうち レベル <span class="num" id="houseLv">1</span></b><span id="houseName"></span></div>
       <div class="lvbar"><i id="houseBar"></i></div>
@@ -1368,6 +1389,34 @@ function setDeco(kind, key) { if (viewFloor === 1) D.room[kind] = key; else room
 const TW = 64, TH = 32, ZH = 34, WH = 2.6;
 const PX = (x, y, z = 0) => [(x - y) * TW / 2, (x + y) * TH / 2 - z * ZH];
 const pts = a => a.map(p => p[0].toFixed(1) + ',' + p[1].toFixed(1)).join(' ');
+/* ---- 4-way view (see ROOM-ROTATE-SPEC.md 5.1) ----
+   VK = which way the room is seen (0..3, 0 = the original look). It is never saved. D and the room's tiles stay in world
+   coordinates; only drawing (and reading the finger) turns them into view coordinates (VW / VWinv) around PX. VN = tiles per side. */
+let VK = 0, VN = 4;
+// World wall seen at [back-right, back-left] for each VK, and whether its "a" runs backwards in the view (a' = N - a - width).
+const VWALL = [['B', 'L'], ['R', 'B'], ['F', 'R'], ['L', 'F']], VREV = [[0, 0], [0, 1], [1, 1], [1, 0]];
+// The same for the two near walls: [near-right (view x' = N), near-left (view y' = N)]. They are drawn as low walls.
+const VNEAR = [['R', 'F'], ['F', 'L'], ['L', 'B'], ['B', 'R']], VNREV = [[0, 0], [1, 0], [1, 1], [0, 1]];
+const WAIST = .3; // height of the low walls in front (spec U9: compare .3 and .5; 0 = no near walls at all)
+// A world wall span on a near wall: slot 'R' = near-right (a' runs along view y'), 'L' = near-left (a' runs along view x').
+function toNear(wall, a0, a1) {
+  const i = VNEAR[VK].indexOf(wall); if (i < 0) return null;
+  return VNREV[VK][i] ? { slot: i ? 'L' : 'R', a0: VN - a1, a1: VN - a0 } : { slot: i ? 'L' : 'R', a0, a1 };
+}
+const slotOf = w => { const i = VWALL[VK].indexOf(w); return i < 0 ? null : i ? 'L' : 'B'; };
+// A world wall span a0..a1 as (view wall, a'0..a'1); null when that wall is one of the two near walls (not drawn).
+function toView(wall, a0, a1) {
+  const i = VWALL[VK].indexOf(wall); if (i < 0) return null;
+  return VREV[VK][i] ? { slot: i ? 'L' : 'B', a0: VN - a1, a1: VN - a0 } : { slot: i ? 'L' : 'B', a0, a1 };
+}
+const VW = (x, y) => VK === 0 ? [x, y] : [[x, y], [y, VN - x], [VN - x, VN - y], [VN - y, x]][VK];
+const VWinv = (x, y) => VK === 0 ? [x, y] : [[x, y], [VN - y, x], [VN - x, VN - y], [y, VN - x]][VK]; // view point -> world point
+const PW = (x, y, z = 0) => { const [vx, vy] = VW(x, y); return PX(vx, vy, z); };
+function vbox(q) {
+  if (VK === 0) return q;
+  const [ax, ay] = VW(q.x0, q.y0), [bx, by] = VW(q.x1, q.y1);
+  return { ...q, x0: Math.min(ax, bx), x1: Math.max(ax, bx), y0: Math.min(ay, by), y1: Math.max(ay, by) };
+}
 function tint(hex, f) {
   const n = parseInt(hex.slice(1), 16), c = [n >> 16, (n >> 8) & 255, n & 255].map(v => Math.round(f >= 0 ? v + (255 - v) * f : v * (1 + f)));
   return '#' + ((1 << 24) | (c[0] << 16) | (c[1] << 8) | c[2]).toString(16).slice(1);
@@ -1510,6 +1559,12 @@ function features(N, lv, fl = viewFloor) {
   if (lv >= 4) f.push({ t: 'door', wall: 'L', a0: N - 1.5, a1: N - .5, z0: 0, z1: 1.9 });
   if (lv >= 6) f.push({ t: 'win', wall: 'L', a0: .6, a1: 2, z0: .95, z1: 2.05 });
   if (lv >= 8) f.push({ t: 'win', wall: 'B', a0: .5, a1: 2.3, z0: .8, z1: 2.15 });
+  // The right (R) and front (F) walls are only seen once the room is turned. Openings come in pairs on opposite walls
+  // (B/F, L/R), so whichever way the room faces, each new one shows on a back wall (spec 4.1). The door and the stairs stay on L.
+  if (lv >= 2) f.push({ t: 'win', wall: 'F', a0: N - 2.4, a1: N - 1, z0: .95, z1: 2.05 });
+  if (lv >= 4) f.push({ t: 'win', wall: 'R', a0: .6, a1: 2, z0: .95, z1: 2.05 });
+  if (lv >= 6) f.push({ t: 'win', wall: 'R', a0: N - 2.4, a1: N - 1, z0: .95, z1: 2.05 });
+  if (lv >= 8) f.push({ t: 'win', wall: 'F', a0: .5, a1: 2.3, z0: .8, z1: 2.15 });
   return f;
 }
 const placedItems = (fl = viewFloor) => SHOP.filter(it => owns(it.id) && !D.room.stored.includes(it.id) && D.room.iso[it.id] && (D.room.iso[it.id].floor || 1) === fl);
@@ -1536,13 +1591,15 @@ function posOK(it, p, N, lv, self) {
 }
 function autoPos(it, N, lv) {
   if (isWall(it)) {
-    for (let a = 0; a <= N - it.w; a += .5) for (const wall of ['B', 'L']) { const p = { wall, a }; if (posOK(it, p, N, lv, it.id)) return p; }
+    // The two walls seen at the back first, then the other two.
+    for (const walls of [VWALL[VK], VNEAR[VK]]) for (let a = 0; a <= N - it.w; a += .5) for (const wall of walls) { const p = { wall, a }; if (posOK(it, p, N, lv, it.id)) return p; }
     return null;
   }
   const cand = [];
   for (let x = 0; x < N; x++) for (let y = 0; y < N; y++) for (const r of it.w === it.d ? [0] : [0, 1]) cand.push({ x, y, r });
   // Along the walls first, spread out, then the middle of the room.
-  const wallD = p => Math.min(p.x, p.y), used = placedItems().filter(o => !isWall(o)).map(o => D.room.iso[o.id]);
+  // 'Along the walls' means the walls at the back of the view (the same as before when the room is not turned).
+  const wallD = p => { const [w, d] = foot(it, p), [ax, ay] = VW(p.x, p.y), [bx, by] = VW(p.x + w, p.y + d); return Math.min(ax, bx, ay, by); }, used = placedItems().filter(o => !isWall(o)).map(o => D.room.iso[o.id]);
   const crowd = p => used.reduce((a, q) => a + 1 / (1 + Math.abs(p.x - q.x) + Math.abs(p.y - q.y)), 0);
   cand.sort((p, q) => wallD(p) - wallD(q) || crowd(p) - crowd(q));
   return cand.find(p => posOK(it, p, N, lv, it.id)) || null;
@@ -1565,13 +1622,14 @@ function nearFloorPos(it, q, N, lv) {
 // nearest free spot (wall items along the walls, floor items to the nearest free tile).
 // Like ensurePlaced this only changes memory: it also runs before the cloud copy is pulled, and saving then would stamp
 // stale local data as newest. The fix is stored with the next real save, and recomputed the same way until then.
+const WALL_ADJ = { B: ['L', 'R'], L: ['B', 'F'], R: ['B', 'F'], F: ['L', 'R'] }, WALL_OPP = { B: 'F', F: 'B', L: 'R', R: 'L' };
 function fixPlaced() {
   const N = roomN(), lv = roomLv();
   placedItems().forEach(it => {
     const q = D.room.iso[it.id];
     if (posOK(it, q, N, lv, it.id)) return;
     const p = !isWall(it) ? nearFloorPos(it, q, N, lv)
-      : nearWallPos(it, q.wall, q.a, N, lv) || nearWallPos(it, q.wall === 'B' ? 'L' : 'B', q.a, N, lv);
+      : [q.wall, ...WALL_ADJ[q.wall], WALL_OPP[q.wall]].map(w => nearWallPos(it, w, q.a, N, lv)).find(Boolean); // same wall, then the two next to it, then the one across
     if (p) D.room.iso[it.id] = { ...p, floor: viewFloor };
     else { delete D.room.iso[it.id]; if (!D.room.stored.includes(it.id)) D.room.stored.push(it.id); }
   });
@@ -1607,6 +1665,16 @@ function partsOf(it, p) {
     const cx = p.x + px, cy = p.y + py, rr = s * .28;
     // Emoji and illustrations can't turn in 3D, so they face the other way (mirrored) for half of the turns.
     return { t, cx, cy, s, em, flip: r === 1 || r === 2, x0: cx - rr, y0: cy - rr, x1: cx + rr, y1: cy + rr, z0: pz, z1: pz + (t === 'i' ? s * TW * IMGK / ZH : s * .9), id: it.id, i };
+  });
+}
+// partsOf in view coordinates: boxes stay boxes; emoji and pictures face the way they look from the current view.
+function viewParts(it, p) {
+  const ps = partsOf(it, p); if (VK === 0) return ps;
+  const rv = ((p.r || 0) % 4 + 4 - VK) % 4;
+  return ps.map(q => {
+    const o = vbox(q); if (q.t === 'b') return o;
+    const [cx, cy] = VW(q.cx, q.cy), rr = q.s * .28;
+    return { ...o, cx, cy, x0: cx - rr, y0: cy - rr, x1: cx + rr, y1: cy + rr, flip: rv === 1 || rv === 2 };
   });
 }
 function boxEl(q, attr = '') {
@@ -1657,17 +1725,21 @@ function sortParts(list) {
   if (res.length < n) list.filter(q => !res.includes(q)).sort((p, q) => key(p) - key(q)).forEach(q => res.push(q));
   return res;
 }
-const wp = (wall, a, z) => wall === 'B' ? PX(a, 0, z) : PX(0, a, z);
+// wp/quad: a point / a rectangle on a WORLD wall (B, L, R or F; a runs along it, z up), drawn in the current view.
+// wpv/quadv: the same on a VIEW wall (B = back-right, L = back-left), for things that stay fixed on screen.
+const wp = (wall, a, z) => PW(...({ B: [a, 0], L: [0, a], R: [VN, a], F: [a, VN] })[wall], z);
+const wpv = (wall, a, z) => wall === 'B' ? PX(a, 0, z) : PX(0, a, z);
 const quad = (wall, a0, z0, a1, z1, fill, extra = '') => `<polygon points="${pts([wp(wall, a0, z0), wp(wall, a1, z0), wp(wall, a1, z1), wp(wall, a0, z1)])}" fill="${fill}"${extra}/>`;
+const quadv = (wall, a0, z0, a1, z1, fill, extra = '') => `<polygon points="${pts([wpv(wall, a0, z0), wpv(wall, a1, z0), wpv(wall, a1, z1), wpv(wall, a0, z1)])}" fill="${fill}"${extra}/>`;
 function wallpaper(wall, N, W) {
-  let s = quad(wall, 0, 0, N, WH, W.base);
-  if (W.pat === 'stripe') for (let a = 0; a < N; a += .5) s += quad(wall, a, 0, a + .25, WH, W.alt);
+  let s = quadv(wall, 0, 0, N, WH, W.base);
+  if (W.pat === 'stripe') for (let a = 0; a < N; a += .5) s += quadv(wall, a, 0, a + .25, WH, W.alt);
   if (W.pat === 'dot' || W.pat === 'star') for (let a = .25; a < N; a += .5) for (let z = .35; z < WH; z += .5) {
-    const [x, y] = wp(wall, a + ((z * 2) % 2 ? .25 : 0), z);
+    const [x, y] = wpv(wall, a + ((z * 2) % 2 ? .25 : 0), z);
     s += W.pat === 'dot' ? `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3.2" fill="${W.alt}"/>` : `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="1.6" fill="${W.alt}"/>`;
   }
-  s += quad(wall, 0, 0, N, .14, tint(W.base, -.3));
-  if (wall === 'L') s += quad(wall, 0, 0, N, WH, '#000', ' opacity=".09"');
+  s += quadv(wall, 0, 0, N, .14, tint(W.base, -.3));
+  if (wall === 'L') s += quadv(wall, 0, 0, N, WH, '#000', ' opacity=".09"'); // the back-left wall is the darker one, whichever wall that is
   return s;
 }
 function stairsEl(f) {
@@ -1702,17 +1774,20 @@ function featureEl(f) {
 // On the left wall "a" grows toward the viewer, so the picture's left edge is at the larger a (otherwise it would be mirrored).
 const WALL_IMG = { pic: 'picture', clock: 'clock', medal: 'medal', heart: 'heart' };
 function wallImg(key, wall, a0, a1, z0, z1) {
+  const v = toView(wall, a0, a1); if (!v) return '';
+  wall = v.slot; a0 = v.a0; a1 = v.a1; // from here on, a is the view's own: it grows rightward on the back-right wall, toward the viewer on the back-left one
   const [W, H, src] = IMG[key];
   let w = a1 - a0, h = w * H / W;
   if (h > z1 - z0) { h = z1 - z0; w = h * W / H; }
   const ca = (a0 + a1) / 2, cz = (z0 + z1) / 2, l = wall === 'B' ? ca - w / 2 : ca + w / 2, r = wall === 'B' ? ca + w / 2 : ca - w / 2;
-  const p0 = wp(wall, l, cz + h / 2), p1 = wp(wall, r, cz + h / 2), p2 = wp(wall, l, cz - h / 2);
+  const p0 = wpv(wall, l, cz + h / 2), p1 = wpv(wall, r, cz + h / 2), p2 = wpv(wall, l, cz - h / 2);
   const m = [p1[0] - p0[0], p1[1] - p0[1], p2[0] - p0[0], p2[1] - p0[1], p0[0], p0[1]].map(v => v.toFixed(2)).join(' ');
   return `<image href="${src}" x="0" y="0" width="1" height="1" preserveAspectRatio="none" transform="matrix(${m})"/>`;
 }
 function wallArtEl(it, p, attr = '') {
   const { wall, a } = p, a1 = a + it.w, z0 = it.z, z1 = it.z + it.h;
   let s = '';
+  if (!slotOf(wall)) return ''; // on a near wall: not drawn
   if (WALL_IMG[it.art]) s = wallImg(WALL_IMG[it.art], wall, a, a1, z0, z1);
   else if (it.art === 'mirror') s = quad(wall, a + .1, z0, a1 - .1, z1, '#d6dbe2') + quad(wall, a + .17, z0 + .07, a1 - .17, z1 - .07, '#eaf6fd') + quad(wall, a + .3, z0 + .5, a + .45, z1 - .2, '#ffffff', ' opacity=".8"');
   return `<g${attr}>${s}</g>`;
@@ -1797,48 +1872,62 @@ function lockerLight(N, full, dark) {
     `<linearGradient id="${id}${w}c" gradientUnits="userSpaceOnUse" x1="0" x2="${w === 'B' ? 22 : -22}" y1="0" y2="0"><stop offset="0" stop-color="#1A202C" stop-opacity=".3"/><stop offset=".42" stop-color="#1A202C" stop-opacity=".1"/><stop offset="1" stop-color="#1A202C" stop-opacity="0"/></linearGradient>`; });
   s += '</defs>';
   ['B', 'L'].forEach(w => {
-    s += quad(w, 0, WH - 1.55, N, WH, `url(#${id}${w})`) + quad(w, 0, 0, .65, WH, `url(#${id}${w}c)`) + quad(w, N - .14, 0, N, WH, '#151c22', ' opacity=".09"') +
-      quad(w, 0, WH - .2, N, WH, w === 'L' ? NC : full ? NY : NM, w === 'L' ? ' opacity=".62"' : full ? ' opacity=".58"' : ' opacity=".6"') + quad(w, 0, WH - .07, N, WH, '#FFFFFF');
+    s += quadv(w, 0, WH - 1.55, N, WH, `url(#${id}${w})`) + quadv(w, 0, 0, .65, WH, `url(#${id}${w}c)`) + quadv(w, N - .14, 0, N, WH, '#151c22', ' opacity=".09"') +
+      quadv(w, 0, WH - .2, N, WH, w === 'L' ? NC : full ? NY : NM, w === 'L' ? ' opacity=".62"' : full ? ' opacity=".58"' : ' opacity=".6"') + quadv(w, 0, WH - .07, N, WH, '#FFFFFF');
   });
   return s + `<polyline points="${pts([PX(0, 0, 0), PX(0, 0, WH)])}" stroke="#1A202C" stroke-width=".9" opacity=".25" fill="none"/>`;
 }
 // Pegboard panels with die-cut stickers (grow with D.stamps) and metal shelves with figures (grow with D.badges); they take the free wall
-// space between windows, door, stairs and the wall items already placed.
+// space between windows, door, stairs and the wall items already placed. All four world walls get them (spots are worked out in world
+// coordinates, so turning the room never moves them); only those on the two walls at the back are drawn.
 function lockerDeco(N, lv) {
-  const busy = { B: [], L: [] };
+  const busy = { B: [], L: [], R: [], F: [] };
   features(N, lv).forEach(f => busy[f.wall].push([f.a0, f.a1, f.z0, f.t === 'up' || f.t === 'down' ? WH : f.z1]));
   placedItems().filter(isWall).forEach(it => { const q = D.room.iso[it.id]; if (busy[q.wall]) busy[q.wall].push([q.a, q.a + it.w, it.z, it.z + it.h]); });
-  const shelves = { B: [], L: [] }, ns = D.stamps.length, nb = D.badges.length, hb = (...k) => k.some(x => D.badges.includes(x));
+  const shelves = { B: [], L: [], R: [], F: [] }, ns = D.stamps.length, nb = D.badges.length, hb = (...k) => k.some(x => D.badges.includes(x));
+  // ae = how far along the wall things may reach: B and L keep their old limit; R and F stay .5 clear of the next wall's shelf too.
   const slot = (wall, w, z0, z1, rev, a0 = .2) => {
-    for (let i = 0, a; (a = rev ? N - .2 - w - i * .1 : a0 + i * .1) >= a0 - 1e-6 && a + w <= N - .2 + 1e-6; i++) if (busy[wall].every(([x0, x1, y0, y1]) => z1 <= y0 || z0 >= y1 || a + w <= x0 - .1 || a >= x1 + .1)) { busy[wall].push([a, a + w, z0, z1]); return a; }
+    const ae = wall === 'R' || wall === 'F' ? N - .5 : N - .2;
+    for (let i = 0, a; (a = rev ? ae - w - i * .1 : a0 + i * .1) >= a0 - 1e-6 && a + w <= ae + 1e-6; i++) if (busy[wall].every(([x0, x1, y0, y1]) => z1 <= y0 || z0 >= y1 || a + w <= x0 - .1 || a >= x1 + .1)) { busy[wall].push([a, a + w, z0, z1]); return a; }
     return null;
   };
+  // The world point on a wall at along-position u and depth d into the room.
+  const wd = (wall, u, d) => ({ B: [u, d], L: [d, u], R: [N - d, u], F: [u, N - d] })[wall];
   let s = '';
   const panel = (wall, w, edge, board, dots, rev, stk) => {
-    const z0 = .7, z1 = 1.94, a = slot(wall, w, z0, z1, rev); if (a === null) return;
+    const z0 = .7, z1 = 1.94, a = slot(wall, w, z0, z1, rev); if (a === null || !slotOf(wall)) return;
     s += quad(wall, a, z0 - .09, a + w, z1 - .04, '#1A202C', ' opacity=".12"') + quad(wall, a - .055, z0 - .055, a + w + .055, z1 + .055, edge) + quad(wall, a - .02, z0 - .02, a + w + .02, z1 + .02, INK) + quad(wall, a, z0, a + w, z1, board);
     for (let i = 1; i < 6; i++) { const z = z0 + (z1 - z0) * i / 6; s += `<polyline points="${pts([wp(wall, a + .08, z), wp(wall, a + w - .08, z)])}" stroke="${dots}" stroke-width="1.6" stroke-dasharray="0 6.5" stroke-linecap="round" fill="none"/>`; }
     stk.forEach(([key, need, fx, fy, r, size]) => { if (ns < need) return; const [x, y] = wp(wall, a + w * fx, z0 + (z1 - z0) * fy);
-      s += `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) skewY(${wall === 'B' ? 26.57 : -26.57}) rotate(${r})">${picEl(key, size)}</g>`; });
+      s += `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) skewY(${slotOf(wall) === 'B' ? 26.57 : -26.57}) rotate(${r})">${picEl(key, size)}</g>`; });
   };
   // choices: [[width, list], ...] tried in order until one fits
   const shelf = (wall, edgeC, choices) => {
     for (const [w, list] of choices) {
-      const z = 2.24, a = slot(wall, w, z, z + .4, 0, .5); if (a === null) continue; // starts clear of the other wall's shelf at the corner
+      const z = 2.24, a = slot(wall, w, z, z + .4, 0, .5); if (a === null) continue; // starts clear of the next wall's shelf at the corner
       shelves[wall].push([a, a + w]);
-      const B = wall === 'B', q = B ? { x0: a, x1: a + w, y0: 0, y1: .3 } : { x0: 0, x1: .3, y0: a, y1: a + w }, e = B ? { x0: a, x1: a + w, y0: .3, y1: .33 } : { x0: .3, x1: .33, y0: a, y1: a + w };
-      s += quad(wall, a, z - .14, a + w, z, '#1A202C', ' opacity=".14"') + boxEl({ ...q, z0: z, z1: z + .08, c: '#2C3543' }) + boxEl({ ...e, z0: z, z1: z + .05, c: edgeC });
-      [a + .18, a + w - .18].forEach(u => { const p = B ? [PX(u, 0, z), PX(u, .26, z), PX(u, 0, z - .22)] : [PX(0, u, z), PX(.26, u, z), PX(0, u, z - .22)]; s += `<polygon points="${pts(p)}" fill="#4D5A6D" stroke="${INK}" stroke-width=".9" stroke-linejoin="round"/>`; });
-      list.forEach((key, i) => { const t = (i + .5) / list.length * w, [x, y] = B ? PX(a + t, .15, z + .08) : PX(.15, a + t, z + .08), [W, H] = IMG[key], h = /^(trophy|gear)/.test(key) ? 24 : 20;
+      if (!slotOf(wall)) return;
+      const bx = (d0, d1) => ({ B: { x0: a, x1: a + w, y0: d0, y1: d1 }, L: { x0: d0, x1: d1, y0: a, y1: a + w }, R: { x0: N - d1, x1: N - d0, y0: a, y1: a + w }, F: { x0: a, x1: a + w, y0: N - d1, y1: N - d0 } })[wall];
+      s += quad(wall, a, z - .14, a + w, z, '#1A202C', ' opacity=".14"') + boxEl(vbox({ ...bx(0, .3), z0: z, z1: z + .08, c: '#2C3543' })) + boxEl(vbox({ ...bx(.3, .33), z0: z, z1: z + .05, c: edgeC }));
+      [a + .18, a + w - .18].forEach(u => { const p = [PW(...wd(wall, u, 0), z), PW(...wd(wall, u, .26), z), PW(...wd(wall, u, 0), z - .22)]; s += `<polygon points="${pts(p)}" fill="#4D5A6D" stroke="${INK}" stroke-width=".9" stroke-linejoin="round"/>`; });
+      list.forEach((key, i) => { const t = (i + .5) / list.length * w, [x, y] = PW(...wd(wall, a + t, .15), z + .08), [W, H] = IMG[key], h = /^(trophy|gear)/.test(key) ? 24 : 20;
         s += `<ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="${(h * W / H * .36).toFixed(1)}" ry="2.2" fill="#141922" opacity=".22"/><g transform="translate(${x.toFixed(1)} ${(y - h / 2).toFixed(1)})">${picEl(key, h * Math.max(W, H) / H)}</g>`; });
       return;
     }
   };
+  // New walls' shelves: n figures use .3 + .4n of wall; if that does not fit, the first two alone are tried.
+  const figs = list => [[.3 + .4 * list.length, list], ...(list.length > 2 ? [[1.1, list.slice(0, 2)]] : [])];
   panel('L', 1.2, '#556275', '#252D38', '#12171F', 0, [['sticker-whale', 0, .28, .76, -10, 24], ['sticker-splat-pink', 0, .74, .72, 14, 22], ['sticker-star', 0, .66, .44, 12, 20], ['sticker-headphones', 1, .26, .38, -14, 23], ['sticker-bunny', 4, .62, .16, 8, 20]]);
   shelf('B', NY, [[1.48, [nb >= 1 ? 'trophy-silver' : 'bear', ...(nb >= 3 || hb('s7', 'd10') ? ['trophy-gold'] : []), ...(nb >= 5 || hb('s30', 'd100') ? ['crown'] : [])]]]);
   shelf('L', NC, [...(nb >= 2 ? [[1.4, ['hamster', 'trophy-star', 'cat', 'gear-paintcan']]] : []), [1.28, ['hamster', 'trophy-star', 'gear-paintcan']]]);
   panel('B', 1.1, INK, '#D8F8FC', '#7ED8E6', 1, [['sticker-splat-cyan', 0, .76, .78, -8, 22], ['sticker-cat', 2, .32, .7, 9, 22], ['sticker-crown-tag', 5, .7, .46, -15, 22], ['sticker-bolt', 7, .26, .32, 12, 20], ['sticker-rainbow', 9, .6, .18, -5, 23]]);
   if (N >= 7 && ns >= 12) panel('B', 1, NY, '#28313D', '#131820', 0, [['sticker-crown-tag', 12, .35, .72, -12, 23], ['sticker-splat-pink', 15, .72, .5, 16, 22], ['sticker-headphones', 18, .38, .25, 8, 23]]);
+  // R: pink shelf (2 figures, a 3rd at 4 trophies, a 4th at 6) and a mint board (2 stickers, then at 3, 6 and 10 stamps).
+  shelf('R', NM, figs(['rabbit', 'cake', ...(nb >= 4 ? ['bird'] : []), ...(nb >= 6 ? ['unicorn'] : [])]));
+  panel('R', 1.1, INK, '#D6F7EC', '#6FD9B4', 0, [['sticker-rainbow', 0, .32, .76, -8, 23], ['sticker-bunny', 0, .7, .58, 10, 21], ['sticker-star', 3, .3, .38, 12, 20], ['sticker-whale', 6, .7, .26, -10, 22], ['sticker-crown-tag', 10, .46, .12, 7, 20]]);
+  // F: green shelf (2 figures, a 3rd at 1 trophy, a 4th at 8) and a yellow board (2 stickers, then at 8, 14 and 20 stamps).
+  shelf('F', C.green, figs(['dog', 'heart', ...(nb >= 1 ? ['trophy-silver'] : []), ...(nb >= 8 ? ['crown'] : [])]));
+  panel('F', 1.1, INK, '#FFF6B8', '#E8CE5A', 0, [['sticker-splat-cyan', 0, .3, .74, 9, 22], ['sticker-headphones', 0, .7, .56, -9, 22], ['sticker-bolt', 8, .3, .36, 12, 20], ['sticker-cat', 14, .7, .24, -8, 22], ['sticker-bunny', 20, .45, .1, 6, 19]]);
   return { s, shelves };
 }
 // Slanted street-style LV tag on the top rim.
@@ -1848,11 +1937,47 @@ function lockerPlate(N) {
     `<path d="M41 17 C41 21 42.4 24 44 24 C45.6 24 47 21 47 17Z" fill="${NM}" stroke="${INK}" stroke-width="1"/>` +
     `<text x="24" y="12.2" font-size="10.2" font-weight="900" letter-spacing=".05em" text-anchor="middle" fill="#fff" font-family="Fredoka, Zen Maru Gothic, sans-serif">LV.${houseLv(totalDays())}</text></g>`;
 }
+// The two walls in front (spec 3): low walls of height WAIST, drawn after the furniture so they cover the feet of what stands behind them.
+// Seen from outside: the top edge (a thin box in the same grey as the back walls' cap) and the face, in the wallpaper colour a little lighter,
+// with a skirting board. A door or the stairs shows only as far up as the wall goes. They take no touches.
+function nearWalls(N, W, lv) {
+  const H = WAIST; if (!H) return '';
+  const T = .18, zc = Math.min(.08, H / 3), zt = H - zc, base = tint(W.base, .1);
+  const pg = (c, p, extra = '') => `<polygon points="${pts(p)}" fill="${c}"${extra}/>`;
+  const edge = ' stroke="#181E28" stroke-width="1.05" stroke-linejoin="round"';
+  // a rectangle on the outer face of a near wall, in view terms (slot 'R' = near-right, 'L' = near-left)
+  const nq = (slot, a0, z0, a1, z1, c) => pg(c, slot === 'R' ? [PX(N + T, a0, z0), PX(N + T, a1, z0), PX(N + T, a1, z1), PX(N + T, a0, z1)] : [PX(a0, N + T, z0), PX(a1, N + T, z0), PX(a1, N + T, z1), PX(a0, N + T, z1)]);
+  let s = '<g class="waist" pointer-events="none">';
+  const slab = (slot, x0, y0, x1, y1) => {
+    const face = slot === 'R' ? [PX(x1, y0, 0), PX(x1, y1, 0), PX(x1, y1, zt), PX(x1, y0, zt)] : [PX(x0, y1, 0), PX(x1, y1, 0), PX(x1, y1, zt), PX(x0, y1, zt)];
+    const end = slot === 'R' ? [PX(x0, y1, 0), PX(x1, y1, 0), PX(x1, y1, zt), PX(x0, y1, zt)] : [PX(x1, y0, 0), PX(x1, y1, 0), PX(x1, y1, zt), PX(x1, y0, zt)];
+    s += pg(tint(base, slot === 'R' ? -.06 : .04), face, edge) + pg(tint(base, -.2), end, edge) + nq(slot, 0, 0, N, Math.min(.1, zt * .5), tint(W.base, -.2));
+    // door and stairs of this wall, as far up as the wall goes
+    features(N, lv).forEach(f => {
+      if (f.t === 'win') return;
+      const v = toNear(f.wall, f.a0, f.a1); if (!v || v.slot !== slot) return;
+      if (f.t === 'door') { s += nq(slot, v.a0 - .06, 0, v.a1 + .06, zt, '#8f5f3a') + nq(slot, v.a0, 0, v.a1, zt, '#c58b55'); return; }
+      const up = f.t === 'up', n = 5, st = (f.a1 - f.a0) / n, h = (f.z1 - .2) / n, top = Math.min(zt, up ? h : n * h), w = toNear(f.wall, f.a1 - st, f.a1);
+      s += nq(slot, v.a0 - .07, 0, v.a1 + .07, zt, C.dwood) + nq(slot, v.a0, 0, v.a1, zt, '#4a3b30') + nq(slot, w.a0, 0, w.a1, top, tint(C.wood, -.1));
+      if (top < zt - .02) s += nq(slot, w.a0, top - .05, w.a1, top, tint(C.wood, .25));
+    });
+    s += boxEl({ x0, y0, z0: zt, x1, y1, z1: H, c: '#4d565f' });
+  };
+  slab('L', 0, N, N, N + T); // near-left (y' = N) first, so the corner of the near-right one lies over its end
+  slab('R', N, 0, N + T, N + T);
+  return s + '</g>';
+}
 // o.edit shows the grid; o.drag = {id, pos, ok} draws that item where the finger is.
 function roomSVG(o = {}) {
+  const k0 = VK; if (o.k0) VK = 0; // the home screen's little preview always shows the original look
+  try { return roomSVG0(o); } finally { VK = k0; }
+}
+function roomSVG0(o = {}) {
+  VN = roomN(); // before ensurePlaced(): autoPos reads VN
   ensurePlaced();
   if (!o.drag) fixPlaced();
   const lv = roomLv(), N = roomN(), dk = roomDeco(), W = WALLS[dk.wall] || WALLS.cream, F = FLOORS[dk.floor] || FLOORS.wood;
+  VN = N;
   const flMax = floorEntries(viewFloor).length;
   const pos = id => o.drag && o.drag.id === id ? o.drag.pos : D.room.iso[id];
   const items = placedItems();
@@ -1860,38 +1985,44 @@ function roomSVG(o = {}) {
   let s = lockerSplash(N) + lockerFrame(N) + boxEl({ x0: -.18, y0: -.18, z0: -.3, x1: N, y1: 0, z1: WH, c: cap }) + boxEl({ x0: -.18, y0: 0, z0: -.3, x1: 0, y1: N, z1: WH, c: cap }) +
     boxEl({ x0: 0, y0: 0, z0: -.3, x1: N, y1: N, z1: 0, c: '#3a4148' });
   s += wallpaper('B', N, W) + wallpaper('L', N, W) + lockerLight(N, lv >= flMax, W.pat === 'star');
-  features(N, lv).forEach(f => { s += featureEl(f); });
+  features(N, lv).forEach(f => { if (slotOf(f.wall)) s += featureEl(f); }); // windows, door, stairs: only on the two walls at the back
   const deco = lockerDeco(N, lv);
   s += deco.s;
-  if (lv >= flMax - 1) ['B', 'L'].forEach(wall => {
+  if (lv >= flMax - 1) ['B', 'L', 'R', 'F'].forEach(wall => {
+    if (!slotOf(wall)) return;
     // The garland skips the flags that would land on a trophy shelf.
     for (let a = .15, i = 0; a + .4 <= N; a += .5, i++) if (!deco.shelves[wall].some(([x0, x1]) => a < x1 + .05 && a + .4 > x0 - .05)) s += `<polygon points="${pts([wp(wall, a, WH - .12), wp(wall, a + .4, WH - .12), wp(wall, a + .2, WH - .5)])}" fill="${[C.red, C.yellow, C.blue, C.green, C.pink][i % 5]}"/>`;
   });
-  if (lv >= flMax) [['B', 2.1, 2.3], ['L', 1.6, 2.2], ['B', N - .6, 2.35]].forEach(([wall, a, z]) => { if (deco.shelves[wall].some(([x0, x1]) => a > x0 - .3 && a < x1 + .3)) return; const [x, y] = wp(wall, a, z); s += `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" font-size="14" text-anchor="middle">✨</text>`; });
+  // Stars: R takes B's places and F takes L's.
+  if (lv >= flMax) [['B', 2.1, 2.3], ['L', 1.6, 2.2], ['B', N - .6, 2.35], ['R', 2.1, 2.3], ['F', 1.6, 2.2], ['R', N - .6, 2.35]].forEach(([wall, a, z]) => { if (!slotOf(wall) || deco.shelves[wall].some(([x0, x1]) => a > x0 - .3 && a < x1 + .3)) return; const [x, y] = wp(wall, a, z); s += `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" font-size="14" text-anchor="middle">✨</text>`; });
   s += floorEl(N, F);
   [[.55, .05], [.26, .11], [.1, .17]].forEach(([k, op]) => { s += `<polygon points="${pts([PX(0, 0), PX(N, 0), PX(N, k), PX(0, k)])}" fill="#1A202C" opacity="${op}"/><polygon points="${pts([PX(0, 0), PX(k, 0), PX(k, N), PX(0, N)])}" fill="#1A202C" opacity="${op}"/>`; });
   if (o.edit) for (let i = 0; i <= N; i++) s += `<line x1="${PX(i, 0)[0]}" y1="${PX(i, 0)[1]}" x2="${PX(i, N)[0]}" y2="${PX(i, N)[1]}" stroke="#fff" stroke-width="1" opacity=".55"/><line x1="${PX(0, i)[0]}" y1="${PX(0, i)[1]}" x2="${PX(N, i)[0]}" y2="${PX(N, i)[1]}" stroke="#fff" stroke-width="1" opacity=".55"/>`;
   // Lamps switched on by touch light up the floor around them.
   items.filter(it => lit.has(it.id)).forEach(it => {
-    const p = pos(it.id), [w, d] = foot(it, p), [cx, cy] = PX(p.x + w / 2, p.y + d / 2), [hx, hy] = PX(p.x + w / 2, p.y + d / 2, 1.3);
+    const p = pos(it.id), [w, d] = foot(it, p), [cx, cy] = PW(p.x + w / 2, p.y + d / 2), [hx, hy] = PW(p.x + w / 2, p.y + d / 2, 1.3);
     s += `<g class="glow"><ellipse cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" rx="${TW * 1.6}" ry="${TH * 1.6}" fill="#fff3b0" opacity=".3"/><ellipse cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" rx="${TW * .9}" ry="${TH * .9}" fill="#fff3b0" opacity=".45"/><circle cx="${hx.toFixed(1)}" cy="${hy.toFixed(1)}" r="${TW * .55}" fill="#fff6c2" opacity=".35"/></g>`;
   });
   const at = it => ` data-id="${it.id}"${o.fresh === it.id ? ' class="newi"' : ''}${o.drag && o.drag.id === it.id && !o.drag.ok ? ' opacity=".5"' : ''}`;
   items.filter(isWall).forEach(it => { s += wallArtEl(it, pos(it.id), at(it)); });
   if (o.drag && !isWall(SHOP.find(x => x.id === o.drag.id))) {
     const it = SHOP.find(x => x.id === o.drag.id), p = o.drag.pos, [w, d] = foot(it, p);
-    s += `<polygon points="${pts([PX(p.x, p.y), PX(p.x + w, p.y), PX(p.x + w, p.y + d), PX(p.x, p.y + d)])}" fill="${o.drag.ok ? '#3fae74' : '#e04f6f'}" opacity=".35"/>`;
+    s += `<polygon points="${pts([PW(p.x, p.y), PW(p.x + w, p.y), PW(p.x + w, p.y + d), PW(p.x, p.y + d)])}" fill="${o.drag.ok ? '#3fae74' : '#e04f6f'}" opacity=".35"/>`;
   }
   const flat = [], parts = [];
-  items.filter(it => !isWall(it)).forEach(it => (it.flat ? flat : parts).push(...partsOf(it, pos(it.id))));
+  items.filter(it => !isWall(it)).forEach(it => (it.flat ? flat : parts).push(...viewParts(it, pos(it.id))));
   [...flat, ...sortParts(parts)].forEach(q => { const it = SHOP.find(x => x.id === q.id); s += q.t === 'b' ? boxEl(q, at(it)) : emojiEl(q, at(it)); });
   if (!items.length) { const [x, y] = PX(N / 2, N / 2); s += `<text x="${x}" y="${y}" font-size="13" font-weight="900" text-anchor="middle" fill="#161B24" stroke="#fff" stroke-width="3" paint-order="stroke" stroke-linejoin="round" font-family="Zen Maru Gothic, sans-serif">🐚で かぐを かおう</text>`; }
-  s += lockerBomb(N) + lockerPlate(N);
+  s += nearWalls(N, W, lv) + lockerBomb(N) + lockerPlate(N);
   const L = PX(-FR, N + FR)[0] - 40, Rr = PX(N + FR, -FR)[0] + 42, T = PX(-FR, -FR, WH + FR)[1] - 18, B = PX(N + FR, N + FR, -FR)[1] + 26;
   return `<svg viewBox="${L.toFixed(0)} ${T.toFixed(0)} ${(Rr - L).toFixed(0)} ${(B - T).toFixed(0)}" role="img" aria-label="わたしの おへや ${viewFloor}かい レベル${lv}">${s}</svg>`;
 }
 // A small picture of one item for its shop card.
 function thumbSVG(it) {
+  const k0 = VK; VK = 0; // shop pictures never turn
+  try { return thumbSVG0(it); } finally { VK = k0; }
+}
+function thumbSVG0(it) {
   let s, xs = [], ys = [];
   const add = p => { xs.push(p[0]); ys.push(p[1]); };
   if (isWall(it)) {
@@ -1947,7 +2078,7 @@ function renderHome() {
       return `<li class="${ok ? 'done' : ''}"><span class="ck">${ok ? '✓' : ''}</span><span class="mt">${m.text}</span><span class="pt">🐚+5</span></li>`;
     }).join('') + '</ul>';
   $('#houseSub').textContent = `レベル ${houseLv(totalDays())} ・ 🐚 ${D.shells} ・ みにいく →`;
-  $('#housePreview').innerHTML = roomSVG();
+  $('#housePreview').innerHTML = roomSVG({ k0: true });
   $('#lockerSub').textContent = `レベル ${lockerLv()} ・ グッズ ${D.locker.items.length}こ ・ みにいく →`;
   $('#lockerPreview').innerHTML = lockerSVG({ mini: true });
   $('#gtabs').innerHTML = GRADES.map(x => {
@@ -2527,11 +2658,13 @@ $('#btnAgain').addEventListener('click', () => { if (S.mode === 'ta') startTA();
 $('#btnNextLv').addEventListener('click', () => startSet(S.ci, S.li + 1));
 $('#btnHome').addEventListener('click', () => { renderHome(); show('Home'); });
 $('#btnTA').addEventListener('click', () => { sfx('tap'); startTA(); });
-$('#btnSeeHouse').addEventListener('click', () => { editMode = false; renderHouse(null, true); show('House'); });
+$('#btnSeeHouse').addEventListener('click', () => { editMode = false; enterHouse(null, true); });
 
 /* ---------- my house: shop, arranging ---------- */
 let editMode = false, shopTab = 'furn', drag = null, viewFloor = 1;
 function renderRoomScene(fresh) {
+  document.querySelectorAll('#rotDots i').forEach((d, i) => d.classList.toggle('on', i === VK));
+  $('#btnRotBack').classList.toggle('off', VK === 0); $('#btnRotBack').tabIndex = VK === 0 ? -1 : 0; // keeps its place in the row when it is not needed
   $('#roomWrap').innerHTML = roomSVG({ edit: editMode, drag: drag && drag.moved ? drag : null, fresh });
   $('#roomWrap').classList.toggle('editing', editMode);
 }
@@ -2577,8 +2710,39 @@ function renderHouse(newId, grown) {
   $('#roomTip').hidden = editMode || !placedItems().length;
 }
 function roomNotice(text) { $('#arrangeHint').hidden = false; $('#arrangeHint').textContent = text; }
-$('#btnHouse').addEventListener('click', () => { sfx('tap'); editMode = false; renderHouse(); show('House'); });
+$('#btnHouse').addEventListener('click', () => { sfx('tap'); editMode = false; enterHouse(); });
 $('#shopTabs').addEventListener('click', e => { const t = e.target.closest('.tab'); if (!t) return; shopTab = t.dataset.tab; renderHouse(); });
+// Opening the house screen always starts facing the front (VK = 0, never saved). The first time in a session the right-turn button wiggles twice.
+let rotHinted = false;
+function enterHouse(newId, grown) {
+  VK = 0; rotAnimBusy = false; $('#roomWrap').getAnimations().forEach(a => a.cancel());
+  renderHouse(newId, grown); show('House');
+  const b = $('#btnRotR'); b.classList.remove('hint');
+  if (!rotHinted) { rotHinted = true; b.classList.add('hint'); const done = () => b.classList.remove('hint'); b.addEventListener('animationend', done, { once: true }); b.addEventListener('animationcancel', done, { once: true }); }
+}
+// Turning the room only redraws: the view is never saved, so no save() here. The picture squeezes sideways (0.15 s), is redrawn,
+// and widens again (0.15 s); with 'reduce motion' it just changes. Presses made meanwhile still count; the motion plays once.
+let rotAnimBusy = false, rotPainted = 0;
+const calmMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+function turnRoom(k) {
+  if (drag) return;
+  VK = k; sfx('tap');
+  const w = $('#roomWrap'), paint = () => { rotPainted = VK; renderRoomScene(); $('#roomTip').hidden = editMode || !placedItems().length; };
+  document.querySelectorAll('#rotDots i').forEach((d, i) => d.classList.toggle('on', i === VK));
+  $('#btnRotBack').classList.toggle('off', VK === 0); $('#btnRotBack').tabIndex = VK === 0 ? -1 : 0;
+  if (calmMotion() || !w.animate) { paint(); return; }
+  if (rotAnimBusy) return;
+  rotAnimBusy = true;
+  const a1 = w.animate([{ transform: 'scaleX(1)' }, { transform: 'scaleX(.1)' }], { duration: 150, easing: 'ease-in', fill: 'forwards' });
+  a1.finished.then(() => {
+    if (!rotAnimBusy) return; // the house screen was left meanwhile
+    paint(); a1.cancel();
+    return w.animate([{ transform: 'scaleX(.1)' }, { transform: 'scaleX(1)' }], { duration: 150, easing: 'ease-out' }).finished;
+  }).then(() => { rotAnimBusy = false; if (rotPainted !== VK && !$('#scrHouse').hidden) paint(); }, () => { rotAnimBusy = false; }); // presses made during the widening catch up here
+}
+$('#btnRotR').addEventListener('click', () => turnRoom((VK + 3) % 4)); // right: the back-left wall moves to the back-right
+$('#btnRotL').addEventListener('click', () => turnRoom((VK + 1) % 4));
+$('#btnRotBack').addEventListener('click', () => turnRoom(0));
 $('#floorBar').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
   const fl = +b.dataset.fl; if (fl === viewFloor) return;
@@ -2586,7 +2750,7 @@ $('#floorBar').addEventListener('click', e => {
 });
 $('#btnArrange').addEventListener('click', () => {
   editMode = !editMode; sfx('tap');
-  $('#arrangeHint').textContent = 'かぐを ゆびで ひっぱると マスに そって うごくよ。ちょんと おすと くるっと まわるよ(かべの ものは はんたいの かべへ)。あかく なる ところには おけないよ。おわったら「できた!」を おしてね。';
+  $('#arrangeHint').textContent = 'かぐを ゆびで ひっぱると マスに そって うごくよ。ちょんと おすと くるっと まわるよ(かべの ものは となりの かべへ)。まわすと ほかの かべにも かざれるよ。あかく なる ところには おけないよ。おわったら「できた!」を おしてね。';
   renderHouse();
 });
 $('#shop').addEventListener('click', e => {
@@ -2623,7 +2787,8 @@ function svgPt(ev) {
   const p = svg.createSVGPoint(); p.x = ev.clientX; p.y = ev.clientY;
   return p.matrixTransform(svg.getScreenCTM().inverse());
 }
-const floorPt = p => ({ x: (p.x / (TW / 2) + p.y / (TH / 2)) / 2, y: (p.y / (TH / 2) - p.x / (TW / 2)) / 2 });
+// The finger on the floor, as a WORLD point: read it off the picture (view coordinates), then undo the turn of the view.
+const floorPt = p => { VN = roomN(); const [x, y] = VWinv((p.x / (TW / 2) + p.y / (TH / 2)) / 2, (p.y / (TH / 2) - p.x / (TW / 2)) / 2); return { x, y }; };
 $('#roomWrap').addEventListener('pointerdown', ev => {
   if (!editMode) return;
   const g = ev.target.closest('[data-id]'); if (!g) return;
@@ -2641,8 +2806,9 @@ $('#roomWrap').addEventListener('pointermove', ev => {
   const it = drag.it, N = roomN(), lv = roomLv();
   let np;
   if (isWall(it)) {
-    const wall = p.x >= 0 ? 'B' : 'L', raw = Math.abs(p.x) / (TW / 2) - it.w / 2;
-    np = { wall, a: Math.max(0, Math.min(N - it.w, Math.round(raw * 2) / 2)), floor: viewFloor };
+    // The finger picks the back wall on its side of the picture; a' (view) is read off the picture, then turned back into the world's a.
+    const si = p.x >= 0 ? 0 : 1, wall = VWALL[VK][si], raw = Math.abs(p.x) / (TW / 2) - it.w / 2, av = Math.max(0, Math.min(N - it.w, Math.round(raw * 2) / 2));
+    np = { wall, a: VREV[VK][si] ? N - av - it.w : av, floor: viewFloor };
     // Over a window, the door or another wall item: slide to the nearest free spot on that wall if one is close by.
     if (!posOK(it, np, N, lv, it.id)) { const q = nearWallPos(it, wall, np.a, N, lv); if (q && Math.abs(q.a - np.a) <= 1.5) np = { ...q, floor: viewFloor }; }
   } else {
@@ -2664,7 +2830,9 @@ function endDrag() {
     let np;
     if (isWall(d.it)) {
       // To the other wall, at the free spot nearest to where it was (not only the exact same spot).
-      const q = nearWallPos(d.it, d.orig.wall === 'B' ? 'L' : 'B', d.orig.a, N, lv);
+      // (to the other wall at the back of the view, at the same place along it as seen on screen)
+      VN = N; const i = VWALL[VK].indexOf(d.orig.wall), j = 1 - i, av = VREV[VK][i] ? N - d.orig.a - d.it.w : d.orig.a;
+      const q = i < 0 ? null : nearWallPos(d.it, VWALL[VK][j], VREV[VK][j] ? N - av - d.it.w : av, N, lv);
       np = q && { ...q, floor: d.orig.floor || viewFloor };
     } else np = [1, 2, 3].map(k => ({ ...d.orig, r: ((d.orig.r || 0) + k) % 4 })).find(p => posOK(d.it, p, N, lv, d.id));
     if (np) { D.room.iso[d.id] = np; save(); sfx('tap'); } else sfx('ng');
@@ -2697,7 +2865,7 @@ function itemTop(it, p) {
   if (isWall(it)) return wp(p.wall, p.a + it.w / 2, it.z + it.h);
   const ps = partsOf(it, p), z = Math.max(...ps.map(q => q.z1));
   const [w, d] = foot(it, p);
-  return PX(p.x + w / 2, p.y + d / 2, z);
+  return PW(p.x + w / 2, p.y + d / 2, z);
 }
 function playItem(id) {
   const it = SHOP.find(x => x.id === id), p = D.room.iso[id], svg = $('#roomWrap svg');
@@ -2717,7 +2885,7 @@ function playItem(id) {
   const u = root.viewBox.baseVal.width / (root.getBoundingClientRect().width || 1);
   const [x, y] = itemTop(it, p), fx = [];
   if (kind === 'tv') {
-    const q = partsOf(it, p)[1], f = q.x1 - q.x0 > q.y1 - q.y0
+    const q = viewParts(it, p)[1], f = q.x1 - q.x0 > q.y1 - q.y0
       ? [PX(q.x0, q.y1, q.z0 + .06), PX(q.x1, q.y1, q.z0 + .06), PX(q.x1, q.y1, q.z1 - .06), PX(q.x0, q.y1, q.z1 - .06)]
       : [PX(q.x1, q.y0, q.z0 + .06), PX(q.x1, q.y1, q.z0 + .06), PX(q.x1, q.y1, q.z1 - .06), PX(q.x1, q.y0, q.z1 - .06)];
     fx.push(`<polygon class="bubble" points="${pts(f)}" fill="url(#tvsky)"/>`);
@@ -3010,7 +3178,7 @@ function lkScroll(it) {
 function lkNotice(text) { $('#lkHint').textContent = text; }
 $('#btnLocker').addEventListener('click', () => { sfx('tap'); lkSel = null; renderLocker(); show('Locker'); });
 $('#btnToLocker').addEventListener('click', () => { sfx('tap'); editMode = false; lkSel = null; renderLocker(); show('Locker'); });
-$('#btnToHouse').addEventListener('click', () => { sfx('tap'); editMode = false; renderHouse(); show('House'); });
+$('#btnToHouse').addEventListener('click', () => { sfx('tap'); editMode = false; enterHouse(); });
 $('#btnSeeLocker').addEventListener('click', () => { lkSel = null; renderLocker(true); show('Locker'); });
 $('#lkTabs').addEventListener('click', e => { const t = e.target.closest('.tab'); if (!t) return; lkTab = t.dataset.tab; sfx('tap'); renderLocker(); });
 // Tap a good to pick it (its slots light up); tap a lit slot to move it there (an occupied slot swaps); tap the same good or empty space to let go.

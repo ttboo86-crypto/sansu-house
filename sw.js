@@ -3,7 +3,7 @@
 // manifest, icons, fonts.css and the font files the app's text needs).
 // Never touches localStorage / IndexedDB: the child's records live there, not in this cache.
 const PREFIX = 'kazunoshima-';
-const CACHE = PREFIX + '20261209091455';
+const CACHE = PREFIX + '20261209194711';
 const PRECACHE = [
   './',
   './index.html',
