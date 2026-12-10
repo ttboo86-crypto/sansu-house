@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<meta name="sansu-pwa-version" content="20261209194711">
+<meta name="sansu-pwa-version" content="20261210110542">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="さんすうハウス">
 <meta name="theme-color" content="#1d8e9c">
@@ -294,7 +294,7 @@ table.hissan tfoot td { border-top: 3px solid var(--ink); color: var(--wrong); }
 .grew { background: color-mix(in srgb, var(--leaf) 18%, var(--paper)); border: 2px solid var(--leaf); border-radius: 14px; padding: 8px; font-weight: 900; text-align: center; width: 100%; }
 
 /* ---------- my house ---------- */
-.room { display: block; width: 100%; max-width: 100%; border-radius: 20px; background: radial-gradient(ellipse at 50% 44%, #223045 0%, #151D2B 60%, #0E141E 100%); overflow: hidden; }
+.room { touch-action: pan-y; display: block; width: 100%; max-width: 100%; border-radius: 20px; background: radial-gradient(ellipse at 50% 44%, #223045 0%, #151D2B 60%, #0E141E 100%); overflow: hidden; }
 .roomhold { position: relative; }
 .rotbar { position: absolute; left: 6px; right: 6px; bottom: 6px; display: flex; justify-content: space-between; align-items: flex-end; pointer-events: none; }
 .rotbtn { pointer-events: auto; width: 56px; height: 56px; min-width: 56px; padding: 0; border: 2.5px solid #161B24; border-radius: 50%; background: #fff; box-shadow: 0 3px 0 #161B24; display: grid; place-items: center; cursor: pointer; -webkit-tap-highlight-color: transparent; }
@@ -1403,17 +1403,17 @@ function toNear(wall, a0, a1) {
   const i = VNEAR[VK].indexOf(wall); if (i < 0) return null;
   return VNREV[VK][i] ? { slot: i ? 'L' : 'R', a0: VN - a1, a1: VN - a0 } : { slot: i ? 'L' : 'R', a0, a1 };
 }
-const slotOf = w => { const i = VWALL[VK].indexOf(w); return i < 0 ? null : i ? 'L' : 'B'; };
+const slotOf = w => FREE ? (FTVIS[w] ? FTSL[w] : null) : (i => i < 0 ? null : i ? 'L' : 'B')(VWALL[VK].indexOf(w));
 // A world wall span a0..a1 as (view wall, a'0..a'1); null when that wall is one of the two near walls (not drawn).
 function toView(wall, a0, a1) {
   const i = VWALL[VK].indexOf(wall); if (i < 0) return null;
   return VREV[VK][i] ? { slot: i ? 'L' : 'B', a0: VN - a1, a1: VN - a0 } : { slot: i ? 'L' : 'B', a0, a1 };
 }
-const VW = (x, y) => VK === 0 ? [x, y] : [[x, y], [y, VN - x], [VN - x, VN - y], [VN - y, x]][VK];
-const VWinv = (x, y) => VK === 0 ? [x, y] : [[x, y], [VN - y, x], [VN - x, VN - y], [y, VN - x]][VK]; // view point -> world point
+const VW = (x, y) => FT !== null ? [VN / 2 + (x - VN / 2) * FTc - (y - VN / 2) * FTs, VN / 2 + (x - VN / 2) * FTs + (y - VN / 2) * FTc] : VK === 0 ? [x, y] : [[x, y], [y, VN - x], [VN - x, VN - y], [VN - y, x]][VK];
+const VWinv = (x, y) => FT !== null ? [VN / 2 + (x - VN / 2) * FTc + (y - VN / 2) * FTs, VN / 2 - (x - VN / 2) * FTs + (y - VN / 2) * FTc] : VK === 0 ? [x, y] : [[x, y], [VN - y, x], [VN - x, VN - y], [y, VN - x]][VK]; // view point -> world point
 const PW = (x, y, z = 0) => { const [vx, vy] = VW(x, y); return PX(vx, vy, z); };
 function vbox(q) {
-  if (VK === 0) return q;
+  if (FREE || VK === 0) return q;
   const [ax, ay] = VW(q.x0, q.y0), [bx, by] = VW(q.x1, q.y1);
   return { ...q, x0: Math.min(ax, bx), x1: Math.max(ax, bx), y0: Math.min(ay, by), y1: Math.max(ay, by) };
 }
@@ -1678,6 +1678,7 @@ function viewParts(it, p) {
   });
 }
 function boxEl(q, attr = '') {
+  if (FREE) return boxElR(q, attr);
   const { x0, y0, z0, x1, y1, z1, c, op } = q;
   const top = [PX(x0, y0, z1), PX(x1, y0, z1), PX(x1, y1, z1), PX(x0, y1, z1)];
   const lf = [PX(x0, y1, z0), PX(x1, y1, z0), PX(x1, y1, z1), PX(x0, y1, z1)];
@@ -1687,21 +1688,23 @@ function boxEl(q, attr = '') {
 // Illustrations: height in pixels is s × TW × IMGK; they stand on their point with a soft shadow, like emoji.
 const IMGK = .7;
 function imgSize(q) { const [W, H] = IMG[q.em], h = q.s * TW * IMGK; return [h * W / H, h]; }
+// a standing card: mirrored when it faces the other way, and narrowed (q.sq < 1) while it turns over (4.4)
+const cardTf = (q, sx) => q.sq !== undefined && q.sq < .999 ? ` transform="translate(${sx.toFixed(1)} 0) scale(${((q.flip ? -1 : 1) * Math.max(.03, q.sq)).toFixed(3)} 1) translate(${(-sx).toFixed(1)} 0)"` : q.flip ? ` transform="translate(${(2 * sx).toFixed(1)} 0) scale(-1 1)"` : '';
 function imgEl(q, attr = '') {
   const [sx, sy] = PX(q.cx, q.cy, q.z0), [w, h] = imgSize(q), src = IMG[q.em][2];
-  return `<g${attr}>${q.z0 === 0 ? `<ellipse cx="${sx.toFixed(1)}" cy="${sy.toFixed(1)}" rx="${(w * .4).toFixed(1)}" ry="${(w * .15).toFixed(1)}" fill="#000" opacity=".12"/>` : ''}` +
-    `<image href="${src}" x="${(sx - w / 2).toFixed(1)}" y="${(sy - h * .97).toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}"${q.flip ? ` transform="translate(${(2 * sx).toFixed(1)} 0) scale(-1 1)"` : ''}/></g>`;
+  return `<g${attr}>${q.z0 === 0 && !FSIMPLE ? `<ellipse cx="${sx.toFixed(1)}" cy="${sy.toFixed(1)}" rx="${(w * .4).toFixed(1)}" ry="${(w * .15).toFixed(1)}" fill="#000" opacity=".12"/>` : ''}` +
+    `<image href="${src}" x="${(sx - w / 2).toFixed(1)}" y="${(sy - h * .97).toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}"${cardTf(q, sx)}/></g>`;
 }
 function emojiEl(q, attr = '') {
   if (q.t === 'i') return imgEl(q, attr);
   const [sx, sy] = PX(q.cx, q.cy, q.z0), fs = q.s * TW * .62;
-  return `<g${attr}>${q.z0 === 0 ? `<ellipse cx="${sx.toFixed(1)}" cy="${sy.toFixed(1)}" rx="${(fs * .42).toFixed(1)}" ry="${(fs * .18).toFixed(1)}" fill="#000" opacity=".14"/>` : ''}` +
-    `<text x="${sx.toFixed(1)}" y="${(sy - fs * .12).toFixed(1)}" font-size="${fs.toFixed(1)}" text-anchor="middle"${q.flip ? ` transform="translate(${(2 * sx).toFixed(1)} 0) scale(-1 1)"` : ''}>${q.em}</text></g>`;
+  return `<g${attr}>${q.z0 === 0 && !FSIMPLE ? `<ellipse cx="${sx.toFixed(1)}" cy="${sy.toFixed(1)}" rx="${(fs * .42).toFixed(1)}" ry="${(fs * .18).toFixed(1)}" fill="#000" opacity=".14"/>` : ''}` +
+    `<text x="${sx.toFixed(1)}" y="${(sy - fs * .12).toFixed(1)}" font-size="${fs.toFixed(1)}" text-anchor="middle"${cardTf(q, sx)}>${q.em}</text></g>`;
 }
 // Painter's order for boxes: when two parts overlap on screen, the one separated behind (smaller x, y or z) is drawn first.
-function sortParts(list) {
+function sortParts(list, sbIn) {
   const n = list.length, E = 1e-6;
-  const sb = list.map(q => ({ l: (q.x0 - q.y1) * TW / 2, r: (q.x1 - q.y0) * TW / 2, t: (q.x0 + q.y0) * TH / 2 - q.z1 * ZH, b: (q.x1 + q.y1) * TH / 2 - q.z0 * ZH }));
+  const sb = sbIn || list.map(q => ({ l: (q.x0 - q.y1) * TW / 2, r: (q.x1 - q.y0) * TW / 2, t: (q.x0 + q.y0) * TH / 2 - q.z1 * ZH, b: (q.x1 + q.y1) * TH / 2 - q.z0 * ZH }));
   const sep = (a, c) => a.x1 <= c.x0 + E || a.y1 <= c.y0 + E || a.z1 <= c.z0 + E;
   const key = q => q.x0 + q.y0 + q.z0 * .5;
   const out = list.map(() => []), deg = new Array(n).fill(0);
@@ -1774,6 +1777,7 @@ function featureEl(f) {
 // On the left wall "a" grows toward the viewer, so the picture's left edge is at the larger a (otherwise it would be mirrored).
 const WALL_IMG = { pic: 'picture', clock: 'clock', medal: 'medal', heart: 'heart' };
 function wallImg(key, wall, a0, a1, z0, z1) {
+  if (FREE) return wallImgFree(key, wall, a0, a1, z0, z1);
   const v = toView(wall, a0, a1); if (!v) return '';
   wall = v.slot; a0 = v.a0; a1 = v.a1; // from here on, a is the view's own: it grows rightward on the back-right wall, toward the viewer on the back-left one
   const [W, H, src] = IMG[key];
@@ -1837,6 +1841,11 @@ function lockerFrame(N) {
     P('#2E3744', [N + F, -F, T], [N + I, -I, t], [N + I, -I, -I], [N + F, -F, -F]) + P('#2E3744', [N + F, -F, -F], [N + I, -I, -I], [N + I, N + I, -I], [N + F, N + F, -F]) +
     `<polygon points="${hex(I)}" fill="#384250" stroke="#141922" stroke-width="1.4" stroke-linejoin="round"/>` +
     `<polyline points="${X([-F, N + F, T], [-F, -F, T], [N + F, -F, T])}" fill="none" stroke="#6C7A8E" stroke-width="1.2" opacity=".45" stroke-linejoin="round"/>`;
+  return s + lockerFrameDeco(N);
+}
+function lockerFrameDeco(N) {
+  const F = FR, I = INN, T = WH + F, t = WH + I, X = (...q) => pts(q.map(v => PX(...v))), P = (c, ...q) => `<polygon points="${X(...q)}" fill="${c}"/>`;
+  let s = '';
   // louvre slits on the two vertical sides
   [.34, .5, .66].forEach(k => { const z = WH * k, L = (p, q) => `M${pts([p])} L${pts([q])}`; s += `<path d="${L(PX(-.45, N + .45, z), PX(-.2, N + .2, z))}${L(PX(N + .45, -.45, z), PX(N + .2, -.2, z))}" stroke="#11161E" stroke-width="2" stroke-linecap="round"/>`; });
   // L-shaped corner plates lying on the faces, with rivets
@@ -1894,15 +1903,16 @@ function lockerDeco(N, lv) {
   // The world point on a wall at along-position u and depth d into the room.
   const wd = (wall, u, d) => ({ B: [u, d], L: [d, u], R: [N - d, u], F: [u, N - d] })[wall];
   let s = '';
-  const panel = (wall, w, edge, board, dots, rev, stk) => {
+  const S = { B: '', L: '', R: '', F: '' }, wr = fn => (wall, ...a) => { const n = s.length; const r = fn(wall, ...a); S[wall] += s.slice(n); return r; }; // what was added for each wall
+  const panel = wr((wall, w, edge, board, dots, rev, stk) => {
     const z0 = .7, z1 = 1.94, a = slot(wall, w, z0, z1, rev); if (a === null || !slotOf(wall)) return;
     s += quad(wall, a, z0 - .09, a + w, z1 - .04, '#1A202C', ' opacity=".12"') + quad(wall, a - .055, z0 - .055, a + w + .055, z1 + .055, edge) + quad(wall, a - .02, z0 - .02, a + w + .02, z1 + .02, INK) + quad(wall, a, z0, a + w, z1, board);
     for (let i = 1; i < 6; i++) { const z = z0 + (z1 - z0) * i / 6; s += `<polyline points="${pts([wp(wall, a + .08, z), wp(wall, a + w - .08, z)])}" stroke="${dots}" stroke-width="1.6" stroke-dasharray="0 6.5" stroke-linecap="round" fill="none"/>`; }
     stk.forEach(([key, need, fx, fy, r, size]) => { if (ns < need) return; const [x, y] = wp(wall, a + w * fx, z0 + (z1 - z0) * fy);
-      s += `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) skewY(${slotOf(wall) === 'B' ? 26.57 : -26.57}) rotate(${r})">${picEl(key, size)}</g>`; });
-  };
+      s += `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) skewY(${wskew(wall)}) rotate(${r})">${picEl(key, size)}</g>`; });
+  });
   // choices: [[width, list], ...] tried in order until one fits
-  const shelf = (wall, edgeC, choices) => {
+  const shelf = wr((wall, edgeC, choices) => {
     for (const [w, list] of choices) {
       const z = 2.24, a = slot(wall, w, z, z + .4, 0, .5); if (a === null) continue; // starts clear of the next wall's shelf at the corner
       shelves[wall].push([a, a + w]);
@@ -1914,7 +1924,7 @@ function lockerDeco(N, lv) {
         s += `<ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="${(h * W / H * .36).toFixed(1)}" ry="2.2" fill="#141922" opacity=".22"/><g transform="translate(${x.toFixed(1)} ${(y - h / 2).toFixed(1)})">${picEl(key, h * Math.max(W, H) / H)}</g>`; });
       return;
     }
-  };
+  });
   // New walls' shelves: n figures use .3 + .4n of wall; if that does not fit, the first two alone are tried.
   const figs = list => [[.3 + .4 * list.length, list], ...(list.length > 2 ? [[1.1, list.slice(0, 2)]] : [])];
   panel('L', 1.2, '#556275', '#252D38', '#12171F', 0, [['sticker-whale', 0, .28, .76, -10, 24], ['sticker-splat-pink', 0, .74, .72, 14, 22], ['sticker-star', 0, .66, .44, 12, 20], ['sticker-headphones', 1, .26, .38, -14, 23], ['sticker-bunny', 4, .62, .16, 8, 20]]);
@@ -1928,7 +1938,7 @@ function lockerDeco(N, lv) {
   // F: green shelf (2 figures, a 3rd at 1 trophy, a 4th at 8) and a yellow board (2 stickers, then at 8, 14 and 20 stamps).
   shelf('F', C.green, figs(['dog', 'heart', ...(nb >= 1 ? ['trophy-silver'] : []), ...(nb >= 8 ? ['crown'] : [])]));
   panel('F', 1.1, INK, '#FFF6B8', '#E8CE5A', 0, [['sticker-splat-cyan', 0, .3, .74, 9, 22], ['sticker-headphones', 0, .7, .56, -9, 22], ['sticker-bolt', 8, .3, .36, 12, 20], ['sticker-cat', 14, .7, .24, -8, 22], ['sticker-bunny', 20, .45, .1, 6, 19]]);
-  return { s, shelves };
+  return { s, S, shelves };
 }
 // Slanted street-style LV tag on the top rim.
 function lockerPlate(N) {
@@ -2042,10 +2052,410 @@ function thumbSVG0(it) {
   return `<svg viewBox="${(l - (m - w) / 2).toFixed(1)} ${(t - (m - h) / 2).toFixed(1)} ${m.toFixed(1)} ${m.toFixed(1)}" aria-hidden="true">${s}</svg>`;
 }
 
+/* ======================= FREE ROTATE PROTOTYPE (renderer) =======================
+   theta (degrees) = how far the room is turned. theta = 90*k looks exactly like VK = k (same tables, same numbers).
+   Between those, VW rotates (x, y) about the room's centre by theta before PX; FTc/FTs are cos/sin of that turn.
+   FREE = true while this renderer runs (boxEl/vbox/slotOf/wallImg/wskew switch to their "world coordinates" behaviour). */
+let FREE = false, FSIMPLE = false, FLITE = false, FT = null, FTc = 1, FTs = 0, FTVIS = {}, FTSL = {};
+const FT_TR = .22;   // a wall changes between full height and WAIST while its facing value s is inside (-FT_TR, +FT_TR)
+const WNORM = { B: [0, -1], L: [-1, 0], R: [1, 0], F: [0, 1] }, WALLT = .18;
+const WNEI = { B: ['L', 'R'], L: ['B', 'F'], R: ['B', 'F'], F: ['L', 'R'] }; // the wall at a = 0 and at a = N
+function setView(th) {
+  const k = th / 90, r = Math.round(k);
+  if (Math.abs(k - r) < 1e-9) { const m = ((r % 4) + 4) % 4; FT = null; VK = m; FTc = [1, 0, -1, 0][m]; FTs = [0, -1, 0, 1][m]; }
+  else { const t = ((th % 360) + 360) % 360; FT = t; VK = 0; FTc = Math.cos(-t * Math.PI / 180); FTs = Math.sin(-t * Math.PI / 180); }
+}
+const tq = (c, f) => tint(c, Math.round(f * 100) / 100);
+// A box given in WORLD coordinates, turned by the current view. Of its 4 side faces, only those turned toward the viewer are drawn
+// (normal . (1,1) > 0), lighter for the face looking toward +v, darker for the one looking toward +u (as lf / rt in boxEl).
+function boxElR(q, attr = '', o = null) {
+  const { x0, y0, z0, x1, y1, z1, c, op } = q;
+  const cs = [VW(x0, y0), VW(x1, y0), VW(x1, y1), VW(x0, y1)], vis = [];
+  for (let i = 0; i < 4; i++) {
+    const P = cs[i], Q = cs[(i + 1) % 4], ex = Q[0] - P[0], ey = Q[1] - P[1], len = Math.hypot(ex, ey) || 1, nu = ey / len, nv = -ex / len;
+    if (nu + nv > 1e-6) vis.push([i, nu, nv, (nv - nu + 1) / 2]);
+  }
+  vis.sort((a, b) => b[3] - a[3]);
+  let s = `<g${attr}${op ? ` opacity="${op}"` : ''}${FLITE ? '' : ' stroke="#181E28" stroke-width="1.05" stroke-linejoin="round"'}>`;
+  for (const [i, nu, nv, t] of vis) {
+    const P = cs[i], Q = cs[(i + 1) % 4], fill = o && o.side ? o.side(i, nu, nv) : tq(c, t > .999999 ? -.06 : t < 1e-6 ? -.22 : -.22 + .16 * t);
+    s += `<polygon points="${pts([PX(P[0], P[1], z0), PX(Q[0], Q[1], z0), PX(Q[0], Q[1], z1), PX(P[0], P[1], z1)])}" fill="${fill}"/>`;
+  }
+  if (!(o && o.noTop)) s += `<polygon points="${pts(cs.map(p => PX(p[0], p[1], z1)))}" fill="${tint(c, .14)}"/>`;
+  return s + '</g>';
+}
+function wskew(wall) {
+  if (!FREE) return slotOf(wall) === 'B' ? 26.57 : -26.57;
+  const d = wall === 'B' || wall === 'F' ? [1, 0] : [0, 1], du = d[0] * FTc - d[1] * FTs, dv = d[0] * FTs + d[1] * FTc;
+  let dx = (du - dv) * TW / 2, dy = (du + dv) * TH / 2; if (dx < 0) { dx = -dx; dy = -dy; }
+  const a = Math.atan2(dy, dx) * 180 / Math.PI;
+  return Math.abs(a - 26.565) < .02 ? 26.57 : Math.abs(a + 26.565) < .02 ? -26.57 : a;
+}
+// A picture on a world wall: its left edge goes on whichever end is on the left of the screen (so it is never mirrored).
+function wallImgFree(key, wall, a0, a1, z0, z1) {
+  const [W, H, src] = IMG[key];
+  let w = a1 - a0, h = w * H / W;
+  if (h > z1 - z0) { h = z1 - z0; w = h * W / H; }
+  const ca = (a0 + a1) / 2, cz = (z0 + z1) / 2, lo = ca - w / 2, hi = ca + w / 2;
+  const [l, r] = wp(wall, lo, 0)[0] <= wp(wall, hi, 0)[0] ? [lo, hi] : [hi, lo];
+  const p0 = wp(wall, l, cz + h / 2), p1 = wp(wall, r, cz + h / 2), p2 = wp(wall, l, cz - h / 2);
+  const m = [p1[0] - p0[0], p1[1] - p0[1], p2[0] - p0[0], p2[1] - p0[1], p0[0], p0[1]].map(v => v.toFixed(2)).join(' ');
+  return `<image href="${src}" x="0" y="0" width="1" height="1" preserveAspectRatio="none" transform="matrix(${m})"/>`;
+}
+// wallpaper on a world wall up to height h; f = 0 (lighter, like the back-right wall) .. 1 (darker, like the back-left wall)
+function wallpaperW(wall, N, W, h, f, simple) {
+  let s = quad(wall, 0, 0, N, h, W.base);
+  if (!simple) {
+    if (W.pat === 'stripe') for (let a = 0; a < N; a += .5) s += quad(wall, a, 0, a + .25, h, W.alt);
+    if (W.pat === 'dot' || W.pat === 'star') for (let a = .25; a < N; a += .5) for (let z = .35; z < h; z += .5) {
+      const [x, y] = wp(wall, a + ((z * 2) % 2 ? .25 : 0), z);
+      s += W.pat === 'dot' ? `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3.2" fill="${W.alt}"/>` : `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="1.6" fill="${W.alt}"/>`;
+    }
+  }
+  s += quad(wall, 0, 0, N, Math.min(.14, h), tint(W.base, -.3));
+  if (f > 1 - 1e-9) s += quad(wall, 0, 0, N, h, '#000', ' opacity=".09"');
+  else if (f > 1e-9) s += quad(wall, 0, 0, N, h, '#000', ` opacity="${(.09 * f).toFixed(3)}"`);
+  return s;
+}
+// the neon glow along the top of a full-height back wall (lockerLight for one world wall)
+function glowFree(w, N, full, dark, wl) {
+  const id = 'rf' + (++rfN), H = wl[w].h, g = wl[w].g, f = wl[w].f, k = dark ? [.3, .1] : null;
+  // the colour is mixed between the old right wall (pink, yellow at the top level) and the old left wall (cyan) by the wall's facing value f;
+  // the glow sits on the top of the wall as it is now and fades as the wall goes down
+  const cB = full ? ['#FFE938', k ? k[0] : .46, '#FFF49A', k ? k[1] : .16] : ['#FF3E94', k ? k[0] : .4, '#FF9EC8', k ? k[1] : .14], cL = [NC, k ? k[0] : .44, '#7AF3FF', k ? k[1] : .16];
+  const c = [mixHex(cB[0], cL[0], f), (cB[1] + (cL[1] - cB[1]) * f) * g, mixHex(cB[2], cL[2], f), (cB[3] + (cL[3] - cB[3]) * f) * g];
+  const edgeC = mixHex(full ? NY : NM, NC, f), edgeO = (full ? .58 : .6) + (.62 - (full ? .58 : .6)) * f;
+  const y0 = -H * ZH, y1 = -(H - 1.55) * ZH, [ox, oy] = wp(w, 0, 0), sk = wskew(w);
+  // the back corner end of this wall: the end whose neighbouring wall is also a back wall
+  const nb = WNEI[w], e = wl[nb[0]].s <= 0 ? 0 : wl[nb[1]].s <= 0 ? N : 0, far = e === 0 ? N : 0, dir = e === 0 ? 1 : -1;
+  const cx = wp(w, e, 0)[0], fx = wp(w, e + dir * .65, 0)[0], sgn = fx >= cx ? 1 : -1;
+  let s = `<defs><linearGradient id="${id}${w}" gradientUnits="userSpaceOnUse" y1="${y0.toFixed(1)}" y2="${y1.toFixed(1)}" x1="0" x2="0" gradientTransform="translate(${ox.toFixed(1)} ${oy.toFixed(1)}) skewY(${sk})"><stop offset="0" stop-color="${c[0]}" stop-opacity="${c[1].toFixed(3)}"/><stop offset=".36" stop-color="${c[2]}" stop-opacity="${c[3].toFixed(3)}"/><stop offset="1" stop-color="${c[2]}" stop-opacity="0"/></linearGradient>` +
+    `<linearGradient id="${id}${w}c" gradientUnits="userSpaceOnUse" x1="${cx.toFixed(1)}" x2="${(cx + sgn * 22).toFixed(1)}" y1="0" y2="0"><stop offset="0" stop-color="#1A202C" stop-opacity="${(.3 * g).toFixed(3)}"/><stop offset=".42" stop-color="#1A202C" stop-opacity="${(.1 * g).toFixed(3)}"/><stop offset="1" stop-color="#1A202C" stop-opacity="0"/></linearGradient></defs>`;
+  const seg = (a, b) => [Math.min(a, b), Math.max(a, b)];
+  const [c0, c1] = seg(e, e + dir * .65), [f0, f1] = seg(far, far - dir * .14);
+  s += quad(w, 0, H - 1.55, N, H, `url(#${id}${w})`) + quad(w, c0, 0, c1, H, `url(#${id}${w}c)`) + quad(w, f0, 0, f1, H, '#151c22', ` opacity="${(.09 * g).toFixed(3)}"`) +
+    quad(w, 0, H - .2, N, H, edgeC, ` opacity="${(edgeO * g).toFixed(3)}"`) + quad(w, 0, H - .07, N, H, '#FFFFFF', g < .995 ? ` opacity="${g.toFixed(3)}"` : '');
+  return s;
+}
+const smooth01 = t => { t = Math.min(1, Math.max(0, t)); return t * t * (3 - 2 * t); };
+const mixHex = (a, b, t) => { const p = h => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)], A = p(a), B = p(b); return '#' + A.map((v, i) => Math.round(v + (B[i] - v) * t).toString(16).padStart(2, '0')).join(''); };
+const hullPts = P => { // convex hull (monotone chain) of [x, y] points
+  const a = P.slice().sort((p, q) => p[0] - q[0] || p[1] - q[1]), cr = (o, p, q) => (p[0] - o[0]) * (q[1] - o[1]) - (p[1] - o[1]) * (q[0] - o[0]), lo = [], up = [];
+  for (const p of a) { while (lo.length > 1 && cr(lo[lo.length - 2], lo[lo.length - 1], p) <= 0) lo.pop(); lo.push(p); }
+  for (let i = a.length - 1; i >= 0; i--) { const p = a[i]; while (up.length > 1 && cr(up[up.length - 2], up[up.length - 1], p) <= 0) up.pop(); up.push(p); }
+  lo.pop(); up.pop(); return lo.concat(up);
+};
+// The locker frame as a box that turns with the room (spec 4.1). Its outline is the hull of the box's corners; the bevels on the two
+// back sides (top) and the two front sides (bottom) cross-fade with how far each side faces the viewer, like the walls do.
+function frameFree(N, wl) {
+  const F = FR, I = INN, T = WH + F, t = WH + I;
+  const O = [[-F, -F], [N + F, -F], [N + F, N + F], [-F, N + F]], In = [[-I, -I], [N + I, -I], [N + I, N + I], [-I, N + I]], EW = ['B', 'R', 'F', 'L'];
+  const hex = (C, zt, zb) => pts(hullPts(C.flatMap(c => [PW(c[0], c[1], zt), PW(c[0], c[1], zb)])));
+  const H = hex(O, T, -F);
+  const op = a => a < .995 ? ` opacity="${a.toFixed(3)}"` : '';
+  const face = (c, ...q) => `<polygon points="${pts(q.map(v => PW(...v)))}" fill="${c}"/>`;
+  let s = `<polygon points="${H}" transform="translate(0 13)" fill="#060A10" opacity=".26"/><polygon points="${H}" transform="translate(0 6)" fill="#05080D" opacity=".38"/>` +
+    `<polygon points="${H}" fill="#252C37" stroke="#141922" stroke-width="5.5" stroke-linejoin="round"/>`;
+  const sxs = O.map(c => { const [u, v] = VW(c[0], c[1]); return (u - v) * TW / 2; }), mn = Math.min(...sxs), mx = Math.max(...sxs), DL = 10;
+  for (let i = 0; i < 4; i++) { // top bevels on the back sides
+    const j = (i + 1) % 4, a = smooth01((FT_TR - wl[EW[i]].s) / (2 * FT_TR));
+    if (a > .002) s += `<g${op(a)}>` + face('#4E5A6B', [...O[i], T], [...O[j], T], [...In[j], t], [...In[i], t]) + '</g>';
+  }
+  for (let i = 0; i < 4; i++) { // the vertical bevels at the corners on the left and right of the outline
+    const sx = sxs[i], w = 1 - Math.abs(sx - (sx < 0 ? mn : mx)) / DL;
+    if (w > .01) s += `<g${op(w)}>` + face(sx < 0 ? '#212832' : '#2E3744', [...O[i], T], [...In[i], t], [...In[i], -I], [...O[i], -F]) + '</g>';
+  }
+  for (let i = 0; i < 4; i++) { // bottom bevels on the front sides
+    const j = (i + 1) % 4, a = 1 - smooth01((FT_TR - wl[EW[i]].s) / (2 * FT_TR));
+    if (a > .002) s += `<g${op(a)}>` + face((sxs[i] + sxs[j]) / 2 < 0 ? '#212832' : '#2E3744', [...O[i], -F], [...In[i], -I], [...In[j], -I], [...O[j], -F]) + '</g>';
+  }
+  s += `<polygon points="${hex(In, t, -I)}" fill="#384250" stroke="#141922" stroke-width="1.4" stroke-linejoin="round"/>`;
+  const tp = O.map(c => PW(c[0], c[1], T)), lft = tp.reduce((a, p) => p[0] < a[0] ? p : a), rgt = tp.reduce((a, p) => p[0] > a[0] ? p : a), bk = tp.reduce((a, p) => p[1] < a[1] ? p : a);
+  return s + `<polyline points="${pts([lft, bk, rgt])}" fill="none" stroke="#6C7A8E" stroke-width="1.2" opacity=".45" stroke-linejoin="round"/>`;
+}
+// the small fittings of the frame (slits, corner plates, hazard tape) and the splash behind it are drawn for the settled view only;
+// they fade out while the room is turning (FS.fix = 1 settled .. 0 turning)
+const lockerFixed = (() => {
+  let k1 = '', v1 = '', k2 = '', v2 = '', k3 = '', v3 = '';
+  return {
+    splash: N => { if (k1 !== '' + N) { k1 = '' + N; v1 = lockerSplash(N); } return v1; },
+    deco: N => { if (k3 !== '' + N) { k3 = '' + N; v3 = lockerFrameDeco(N); } return v3; },
+    front: N => { const k = N + '|' + D.stamps.length + '|' + houseLv(totalDays()); if (k2 !== k) { k2 = k; v2 = lockerBomb(N) + lockerPlate(N); } return v2; },
+  };
+})();
+const fixG = (inner, op) => op > .995 ? inner : op < .004 ? '' : `<g opacity="${op.toFixed(3)}">${inner}</g>`;
+/* ---- the picture is built once per scene and then only its numbers are rewritten (spec 5.4) ----
+   The floor tiles and the furniture are kept as elements between angles; only their coordinates, colours and order change.
+   Everything else (frame, walls, what hangs on them, the low walls in front) is small and is rewritten as text, layer by layer. */
+let floorMemo = { k: "", v: null };
+function floorSpec(N, F) { const k = N + JSON.stringify(F); if (floorMemo.k !== k) floorMemo = { k, v: floorSpec0(N, F) }; return floorMemo.v; }
+function floorSpec0(N, F) { // the floor's tiles, merged by colour into a few paths
+  const groups = new Map(), add = (x, y, w, d, fill, stroke, sw) => { const k = fill + '|' + stroke + '|' + sw; let g = groups.get(k); if (!g) groups.set(k, g = { fill, stroke, sw, tiles: [] }); g.tiles.push([x, y, w, d]); };
+  if (F.pat === 'plain') add(0, 0, N, N, F.base, '', 0);
+  else for (let x = 0; x < N; x++) for (let y = 0; y < N; y++) {
+    if (F.pat === 'wood') for (let k = 0; k < 2; k++) add(x, y + k * .5, 1, .5, tint(F.base, [0, -.06, .04][(x + y * 2 + k) % 3]), tint(F.base, -.22), .5);
+    else if (F.pat === 'tatami') add(x, y, 1, 1, tint(F.base, (x + y) % 2 ? -.04 : .03), tint(F.base, -.35), 1);
+    else add(x, y, 1, 1, (x + y) % 2 ? F.alt : F.base, tint(F.base, -.15), .4);
+  }
+  return { paths: [...groups.values()] };
+}
+const SQN = 6; // the narrowing of a card that turns over is shown in 6 steps (changing a text's scale at every frame is costly)
+const RP = { sig: '', svg: null, tpl: null };
+// Rewrites a layer from text without throwing its elements away: the new text is parsed off-screen and, when it has the same shape as what is
+// on screen, only the attributes that differ are changed. (Making new <text> and <image> elements for every frame is what costs the time.)
+function patchLayer(g, html) {
+  const tpl = RP.tpl || (RP.tpl = document.createElementNS('http://www.w3.org/2000/svg', 'g'));
+  tpl.innerHTML = html;
+  if (!sameShape(g, tpl)) { g.replaceChildren(...tpl.childNodes); return; }
+  patchAttrs(g, tpl);
+}
+function sameShape(a, b) {
+  if (a.childElementCount !== b.childElementCount) return false;
+  for (let x = a.firstElementChild, y = b.firstElementChild; x; x = x.nextElementSibling, y = y.nextElementSibling) {
+    if (x.localName !== y.localName || !sameShape(x, y)) return false;
+    if (x.localName === 'text' && x.textContent !== y.textContent) return false;
+  }
+  return true;
+}
+function patchAttrs(a, b) {
+  for (let x = a.firstElementChild, y = b.firstElementChild; x; x = x.nextElementSibling, y = y.nextElementSibling) {
+    const ya = y.attributes, xa = x.attributes;
+    if (ya.length !== xa.length) { for (const at of [...xa]) if (!y.hasAttribute(at.name)) x.removeAttribute(at.name); }
+    for (let i = 0; i < ya.length; i++) { const at = ya[i]; if (x.getAttribute(at.name) !== at.value) x.setAttribute(at.name, at.value); }
+    if (y.firstElementChild) patchAttrs(x, y);
+  }
+}
+const memoTint = new Map();
+const tqm = (c, f) => { const k = c + f; let v = memoTint.get(k); if (v === undefined) memoTint.set(k, v = tq(c, f)); return v; };
+function paintFloor(fl, els) {
+  fl.paths.forEach((g, i) => {
+    let d = '';
+    for (const [x, y, w, h] of g.tiles) {
+      const a = PW(x, y), b = PW(x + w, y), c = PW(x + w, y + h), e = PW(x, y + h);
+      d += `M${a[0].toFixed(1)} ${a[1].toFixed(1)}L${b[0].toFixed(1)} ${b[1].toFixed(1)}L${c[0].toFixed(1)} ${c[1].toFixed(1)}L${e[0].toFixed(1)} ${e[1].toFixed(1)}Z`;
+    }
+    els[i].setAttribute('d', d);
+  });
+}
+// one standing piece of furniture: a box (up to 2 side faces and a top) or a card (emoji / illustration)
+function furnMarkup(q, at) {
+  if (q.t === 'b') return `<g${at}${q.op ? ` opacity="${q.op}"` : ''} stroke="#181E28" stroke-width="1.05" stroke-linejoin="round"><polygon/><polygon/><polygon/></g>`;
+  const shadow = q.z0 === 0 ? (q.t === 'i' ? (() => { const [w] = imgSize(q); return `<ellipse cx="0" cy="0" rx="${(w * .4).toFixed(1)}" ry="${(w * .15).toFixed(1)}" fill="#000" opacity=".12"/>`; })() : (() => { const fs = q.s * TW * .62; return `<ellipse cx="0" cy="0" rx="${(fs * .42).toFixed(1)}" ry="${(fs * .18).toFixed(1)}" fill="#000" opacity=".14"/>`; })()) : '';
+  if (q.t === 'i') { const [w, h] = imgSize(q); return `<g${at}>${shadow}<image href="${IMG[q.em][2]}" x="${(-w / 2).toFixed(1)}" y="${(-h * .97).toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}"/></g>`; }
+  const fs = q.s * TW * .62; return `<g${at}>${shadow}<text x="0" y="${(-fs * .12).toFixed(1)}" font-size="${fs.toFixed(1)}" text-anchor="middle">${q.em}</text></g>`;
+}
+function paintBox(n, q) {
+  const cs = [VW(q.x0, q.y0), VW(q.x1, q.y0), VW(q.x1, q.y1), VW(q.x0, q.y1)], vis = [], ps = n.ps;
+  for (let i = 0; i < 4; i++) {
+    const P = cs[i], Q = cs[(i + 1) % 4], ex = Q[0] - P[0], ey = Q[1] - P[1], len = Math.hypot(ex, ey) || 1, nu = ey / len, nv = -ex / len;
+    if (nu + nv > 1e-6) vis.push([i, (nv - nu + 1) / 2]);
+  }
+  vis.sort((a, b) => b[1] - a[1]);
+  const p3 = (a, b, z0, z1) => { const A = PX(a[0], a[1], z0), B = PX(b[0], b[1], z0), C = PX(b[0], b[1], z1), D = PX(a[0], a[1], z1); return `${A[0].toFixed(1)},${A[1].toFixed(1)} ${B[0].toFixed(1)},${B[1].toFixed(1)} ${C[0].toFixed(1)},${C[1].toFixed(1)} ${D[0].toFixed(1)},${D[1].toFixed(1)}`; };
+  for (let k = 0; k < 2; k++) {
+    const e = ps[k], v = vis[k];
+    if (!v) { if (n.hid[k] !== 1) { e.setAttribute('display', 'none'); n.hid[k] = 1; } continue; }
+    if (n.hid[k] === 1) { e.removeAttribute('display'); n.hid[k] = 0; }
+    const t = v[1], fill = tqm(q.c, Math.round((t > .999999 ? -.06 : t < 1e-6 ? -.22 : -.22 + .16 * t) * 100) / 100);
+    e.setAttribute('points', p3(cs[v[0]], cs[(v[0] + 1) % 4], q.z0, q.z1)); if (n.fill[k] !== fill) { e.setAttribute('fill', fill); n.fill[k] = fill; }
+  }
+  const T = cs.map(p => PX(p[0], p[1], q.z1));
+  ps[2].setAttribute('points', pts(T));
+  if (n.fill[2] === undefined) { ps[2].setAttribute('fill', tint(q.c, .14)); n.fill[2] = 1; }
+}
+function paintCard(n, q, th, pos) {
+  const [cx, cy] = VW(q.cx, q.cy), [sx, sy] = PX(cx, cy, q.z0), ang = (pos(q.id).r || 0) * 90 - th, rv = ((Math.round(ang / 90) % 4) + 4) % 4, m = ((ang % 90) + 90) % 90;
+  const flip = rv === 1 || rv === 2, sq = Math.min(1, Math.round(Math.abs(m - 45) / 15 * SQN) / SQN), k = (flip ? -1 : 1) * (sq < .999 ? Math.max(.03, sq) : 1);
+  n.el.setAttribute('transform', `translate(${sx.toFixed(1)} ${sy.toFixed(1)})`);
+  if (n.k !== k) { n.k = k; (n.el.lastElementChild).setAttribute('transform', k === 1 ? '' : `scale(${k.toFixed(3)} 1)`); if (k === 1) n.el.lastElementChild.removeAttribute('transform'); }
+}
+function roomPaint(th, o) {
+  const w = $('#roomWrap'), L = roomSVGFree(th, o);
+  if (RP.sig !== L.sig || RP.svg !== w.firstElementChild || !RP.svg || !RP.svg.isConnected) { // the scene changed: build it again
+    w.innerHTML = `<svg viewBox="${L.vb}" role="img" aria-label="${L.aria}"><g></g><g></g><g></g><g></g><g></g></svg>`;
+    const svg = w.firstElementChild, g = svg.children;
+    RP.sig = L.sig; RP.svg = svg; RP.g = g;
+    RP.floor = L.floor.paths.map(p => { const e = document.createElementNS('http://www.w3.org/2000/svg', 'path'); e.setAttribute('fill', p.fill); if (p.stroke) { e.setAttribute('stroke', p.stroke); e.setAttribute('stroke-width', p.sw); } g[1].appendChild(e); return e; });
+    const byKey = new Map(), keyOf = q => q.id + '#' + q.i;
+    g[3].innerHTML = L.furn.list.map(q => furnMarkup(q, L.furn.at(SHOP.find(x => x.id === q.id)))).join('');
+    L.furn.list.forEach((q, i) => { const el = g[3].children[i]; byKey.set(keyOf(q), q.t === 'b' ? { el, ps: [...el.children], hid: [0, 0], fill: [], k: 1 } : { el, k: 1 }); });
+    RP.nodes = byKey; RP.order = ''; RP.keyOf = keyOf;
+  } else RP.svg.setAttribute('viewBox', L.vb);
+  const g = RP.g;
+  patchLayer(g[0], L.a); patchLayer(g[2], L.b); patchLayer(g[4], L.c);
+  const order = [], k0 = VK, ft0 = FT, ftc0 = FTc, fts0 = FTs;
+  try { // the floor and the furniture are drawn in the same turned view as the layers above
+    VN = roomN(); setView(th); FREE = true;
+    paintFloor(L.floor, RP.floor);
+    for (const q of L.furn.list) {
+      const n = RP.nodes.get(RP.keyOf(q)); order.push(n.el);
+      if (q.t === 'b') paintBox(n, q); else paintCard(n, q, th, L.furn.pos);
+    }
+  } finally { FREE = false; VK = k0; FT = ft0; FTc = ftc0; FTs = fts0; }
+  const sig = L.furn.list.map(q => q.id + q.i).join();
+  if (sig !== RP.order) { // only the pieces whose place in the stack changed are moved
+    RP.order = sig; const gp = g[3];
+    for (let i = 0, cur = gp.firstElementChild; i < order.length; i++) { if (cur === order[i]) cur = cur.nextElementSibling; else gp.insertBefore(order[i], cur); }
+  }
+}
+function roomSVGFree(th, o = {}) { // the layers of the picture of the room at angle th: { a, b, c: strings, floor, furn, sig, vb, aria }
+  const k0 = VK, ft0 = FT, ftc0 = FTc, fts0 = FTs;
+  try {
+    // Putting new things in the room happens in the view that is settled now (VK), exactly like the shipped app.
+    if (!o.moving) { FREE = false; FT = null; VN = roomN(); ensurePlaced(); if (!o.drag) fixPlaced(); }
+    setView(th); FREE = true;
+    return roomFree0(th, o);
+  } finally { FREE = false; VK = k0; FT = ft0; FTc = ftc0; FTs = fts0; }
+}
+
+// Painter's order in the turned view (spec 4.2): which of two boxes is behind is read from the way the viewer looks (dx, dy in WORLD terms),
+// so it does not jump between the 90-degree rules. At every multiple of 90 degrees it gives the same order as sortParts.
+function sortPartsR(list, sb, dx, dy) {
+  const n = list.length, E = 1e-6, tiny = 1e-9;
+  const behind = (a, c) => (dx > tiny && a.x1 <= c.x0 + E) || (dx < -tiny && c.x1 <= a.x0 + E) || (dy > tiny && a.y1 <= c.y0 + E) || (dy < -tiny && c.y1 <= a.y0 + E) || a.z1 <= c.z0 + E;
+  const key = q => Math.min(dx * q.x0 + dy * q.y0, dx * q.x1 + dy * q.y0, dx * q.x1 + dy * q.y1, dx * q.x0 + dy * q.y1) + q.z0 * .5;
+  const kv = list.map(key), out = list.map(() => []), deg = new Array(n).fill(0);
+  for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) {
+    const A = sb[i], B = sb[j];
+    if (!(A.l < B.r && B.l < A.r && A.t < B.b && B.t < A.b)) continue;
+    const a = list[i], c = list[j], ab = behind(a, c), ba = behind(c, a);
+    let f;
+    if (ab && !ba) f = i; else if (ba && !ab) f = j;
+    else if (a.id === c.id) f = a.i < c.i ? i : j;
+    else f = kv[i] <= kv[j] ? i : j;
+    const s = f === i ? j : i; out[f].push(s); deg[s]++;
+  }
+  const ready = [], res = [];
+  for (let i = 0; i < n; i++) if (!deg[i]) ready.push(i);
+  while (ready.length) {
+    ready.sort((p, q) => kv[q] - kv[p]);
+    const i = ready.pop(); res.push(i);
+    out[i].forEach(s => { if (!--deg[s]) ready.push(s); });
+  }
+  if (res.length < n) { const seen = new Set(res); const rest = []; for (let i = 0; i < n; i++) if (!seen.has(i)) rest.push(i); rest.sort((p, q) => kv[p] - kv[q]).forEach(i => res.push(i)); }
+  return res.map(i => list[i]);
+}
+let rfN = 0;
+function roomFree0(th, o = {}) {
+  rfN = 0; // ids of gradients and clips are numbered from 1 for every picture, so they stay the same from one angle to the next
+  const lv = roomLv(), N = roomN(), dk = roomDeco(), W = WALLS[dk.wall] || WALLS.cream, F = FLOORS[dk.floor] || FLOORS.wood, T = WALLT, simple = !!o.simple, fx = o.fix === undefined ? 1 : o.fix;
+  VN = N;
+  const flMax = floorEntries(viewFloor).length, items = placedItems(), cap = '#4d565f';
+  const pos = id => o.drag && o.drag.id === id ? o.drag.pos : D.room.iso[id];
+  // ---- the four walls: how far each faces the viewer (s < 0: we see its inside = a back wall; s > 0: its outside = a front wall)
+  const wl = {};
+  for (const w of ['B', 'L', 'R', 'F']) {
+    const [nx, ny] = WNORM[w], nu = nx * FTc - ny * FTs, nv = nx * FTs + ny * FTc, s = (nu + nv) * Math.SQRT1_2;
+    const t = Math.min(1, Math.max(0, (FT_TR - s) / (2 * FT_TR))), h = WAIST + (WH - WAIST) * (t * t * (3 - 2 * t));
+    wl[w] = { w, nu, nv, s, f: (nv - nu + 1) / 2, h, g: (h - WAIST) / (WH - WAIST), back: s <= 0, full: s <= -FT_TR };
+    FTVIS[w] = wl[w].back; FTSL[w] = wl[w].f < .5 ? 'B' : 'L';
+  }
+  const backs = ['B', 'L', 'R', 'F'].filter(w => wl[w].back).sort((a, b) => wl[a].f - wl[b].f), fronts = ['B', 'L', 'R', 'F'].filter(w => !wl[w].back).sort((a, b) => wl[a].nu - wl[b].nu);
+  const own = {};
+  [['B', 'L'], ['B', 'R'], ['L', 'F'], ['R', 'F']].forEach(([a, b]) => {
+    let ow = null;
+    if (wl[a].back && wl[b].back) ow = wl[a].nv <= wl[b].nv ? a : b; else if (!wl[a].back && !wl[b].back) ow = wl[a].nu >= wl[b].nu ? a : b;
+    own[a + b] = own[b + a] = ow;
+  });
+  const ext = (w, v) => own[w + v] === w;
+  const foot4 = {
+    B: [ext('B', 'L') ? -T : 0, -T, ext('B', 'R') ? N + T : N, 0], L: [-T, ext('L', 'B') ? -T : 0, 0, ext('L', 'F') ? N + T : N],
+    R: [N, ext('R', 'B') ? -T : 0, N + T, ext('R', 'F') ? N + T : N], F: [ext('F', 'L') ? -T : 0, N, ext('F', 'R') ? N + T : N, N + T],
+  };
+  const wbox = (w, z0, z1, c) => { const [x0, y0, x1, y1] = foot4[w]; return { x0, y0, z0, x1, y1, z1, c }; };
+  // a wall that is sinking or rising hides what hangs on it above its present height
+  const sinking = backs.some(w => wl[w].h < WH - 1e-6);
+  // a wall that is sinking or rises hides what hangs on it above its present height: one clip for each wall
+  const clipDef = sinking ? `<defs>${backs.map(w => `<clipPath id="rc${w}"><polygon points="${pts([wp(w, -.5, -.5), wp(w, N + .5, -.5), wp(w, N + .5, wl[w].h), wp(w, -.5, wl[w].h)])}"/></clipPath>`).join('')}</defs>` : '';
+  const wallGroup = (w, str) => str ? (sinking && wl[w].h < WH - 1e-6 ? `<g clip-path="url(#rc${w})">${str}</g>` : `<g>${str}</g>`) : '';
+  let s = fixG(lockerFixed.splash(N), fx) + frameFree(N, wl) + fixG(lockerFixed.deco(N), fx) + clipDef;
+  backs.forEach(w => { s += boxElR(wbox(w, -.3, wl[w].h, cap)); });
+  s += boxElR({ x0: 0, y0: 0, z0: -.3, x1: N, y1: N, z1: 0, c: '#3a4148' });
+  backs.forEach(w => {
+    s += wallpaperW(w, N, W, wl[w].h, wl[w].f, simple);
+    if (!simple && wl[w].g > .004) s += glowFree(w, N, lv >= flMax, W.pat === 'star', wl);
+  });
+  [['B', 'L', 0, 0], ['B', 'R', N, 0], ['L', 'F', 0, N], ['R', 'F', N, N]].forEach(([a, b, x, y]) => {
+    const g = Math.min(wl[a].back ? wl[a].g : 0, wl[b].back ? wl[b].g : 0);
+    if (!simple && g > .004) s += `<polyline points="${pts([PW(x, y, 0), PW(x, y, WH)])}" stroke="#1A202C" stroke-width=".9" opacity="${(.25 * g).toFixed(3)}" fill="none"/>`;
+  });
+  const per = { B: '', L: '', R: '', F: '' };
+  features(N, lv).forEach(f => { if (slotOf(f.wall)) per[f.wall] += featureEl(f); });
+  const deco = simple ? { s: '', S: { B: '', L: '', R: '', F: '' }, shelves: { B: [], L: [], R: [], F: [] } } : lockerDeco(N, lv);
+  backs.forEach(w => { per[w] += deco.S[w]; });
+  if (!simple && lv >= flMax - 1) ['B', 'L', 'R', 'F'].forEach(wall => {
+    if (!slotOf(wall)) return;
+    for (let a = .15, i = 0; a + .4 <= N; a += .5, i++) if (!deco.shelves[wall].some(([x0, x1]) => a < x1 + .05 && a + .4 > x0 - .05)) per[wall] += `<polygon points="${pts([wp(wall, a, WH - .12), wp(wall, a + .4, WH - .12), wp(wall, a + .2, WH - .5)])}" fill="${[C.red, C.yellow, C.blue, C.green, C.pink][i % 5]}"/>`;
+  });
+  if (!simple && lv >= flMax) [['B', 2.1, 2.3], ['L', 1.6, 2.2], ['B', N - .6, 2.35], ['R', 2.1, 2.3], ['F', 1.6, 2.2], ['R', N - .6, 2.35]].forEach(([wall, a, z]) => { if (!slotOf(wall) || deco.shelves[wall].some(([x0, x1]) => a > x0 - .3 && a < x1 + .3)) return; const [x, y] = wp(wall, a, z); per[wall] += `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" font-size="14" text-anchor="middle">✨</text>`; });
+  backs.forEach(w => { s += wallGroup(w, per[w]); });
+  const A = s; s = '';
+  // floor (drawn by roomPaint: the tiles are merged into a few paths whose outlines are rewritten for every angle)
+  const floor = floorSpec(N, F);
+  if (!simple) [[.55, .05], [.26, .11], [.1, .17]].forEach(([k, op]) => backs.forEach(w => {
+    if (wl[w].g < .004) return;
+    const r = { B: [0, 0, N, k], L: [0, 0, k, N], R: [N - k, 0, N, N], F: [0, N - k, N, N] }[w];
+    s += `<polygon points="${pts([PW(r[0], r[1]), PW(r[2], r[1]), PW(r[2], r[3]), PW(r[0], r[3])])}" fill="#1A202C" opacity="${(op * wl[w].g).toFixed(3)}"/>`;
+  }));
+  if (o.edit) for (let i = 0; i <= N; i++) s += `<line x1="${PW(i, 0)[0].toFixed(1)}" y1="${PW(i, 0)[1].toFixed(1)}" x2="${PW(i, N)[0].toFixed(1)}" y2="${PW(i, N)[1].toFixed(1)}" stroke="#fff" stroke-width="1" opacity=".55"/><line x1="${PW(0, i)[0].toFixed(1)}" y1="${PW(0, i)[1].toFixed(1)}" x2="${PW(N, i)[0].toFixed(1)}" y2="${PW(N, i)[1].toFixed(1)}" stroke="#fff" stroke-width="1" opacity=".55"/>`;
+  // Lamps switched on by touch light up the floor around them.
+  items.filter(it => lit.has(it.id)).forEach(it => {
+    const p = pos(it.id), [w, d] = foot(it, p), [cx, cy] = PW(p.x + w / 2, p.y + d / 2), [hx, hy] = PW(p.x + w / 2, p.y + d / 2, 1.3);
+    s += `<g class="glow"><ellipse cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" rx="${TW * 1.6}" ry="${TH * 1.6}" fill="#fff3b0" opacity=".3"/><ellipse cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" rx="${TW * .9}" ry="${TH * .9}" fill="#fff3b0" opacity=".45"/><circle cx="${hx.toFixed(1)}" cy="${hy.toFixed(1)}" r="${TW * .55}" fill="#fff6c2" opacity=".35"/></g>`;
+  });
+  const at = it => ` data-id="${it.id}"${o.fresh === it.id ? ' class="newi"' : ''}${o.drag && o.drag.id === it.id && !o.drag.ok ? ' opacity=".5"' : ''}`;
+  const art = { B: '', L: '', R: '', F: '' };
+  items.filter(isWall).forEach(it => { art[pos(it.id).wall] += wallArtEl(it, pos(it.id), at(it)); });
+  backs.forEach(w => { s += wallGroup(w, art[w]); });
+  if (o.drag && !isWall(SHOP.find(x => x.id === o.drag.id))) {
+    const it = SHOP.find(x => x.id === o.drag.id), p = o.drag.pos, [w, d] = foot(it, p);
+    s += `<polygon points="${pts([PW(p.x, p.y), PW(p.x + w, p.y), PW(p.x + w, p.y + d), PW(p.x, p.y + d)])}" fill="${o.drag.ok ? '#3fae74' : '#e04f6f'}" opacity=".35"/>`;
+  }
+  const B = s; s = '';
+  // furniture: flat things first, then the rest in painter's order (4.2)
+  const flat = [], parts = [];
+  items.filter(it => !isWall(it)).forEach(it => (it.flat ? flat : parts).push(...partsOf(it, pos(it.id))));
+  let order = flat;
+  if (parts.length) {
+    const sb = parts.map(q => {
+      let l = 1e9, r = -1e9, t = 1e9, b = -1e9;
+      for (const [x, y] of [[q.x0, q.y0], [q.x1, q.y0], [q.x1, q.y1], [q.x0, q.y1]]) { const [u, v] = VW(x, y), sx = (u - v) * TW / 2, sy = (u + v) * TH / 2; if (sx < l) l = sx; if (sx > r) r = sx; if (sy < t) t = sy; if (sy > b) b = sy; }
+      return { l, r, t: t - q.z1 * ZH, b: b - q.z0 * ZH };
+    });
+    order = flat.concat(sortPartsR(parts, sb, FTc + FTs, FTc - FTs));
+  }
+  const furn = { list: order, th, at, pos };
+  if (!items.length) { const [x, y] = PX(N / 2, N / 2); s += `<text x="${x}" y="${y}" font-size="13" font-weight="900" text-anchor="middle" fill="#161B24" stroke="#fff" stroke-width="3" paint-order="stroke" stroke-linejoin="round" font-family="Zen Maru Gothic, sans-serif">🐚で かぐを かおう</text>`; }
+  // front walls (low): drawn after the furniture so they cover the feet of what stands behind them
+  fronts.forEach(w => {
+    const { h, f } = wl[w], zc = Math.min(.08, h / 3), zt = h - zc, base = tint(W.base, .1), [x0, y0, x1, y1] = foot4[w];
+    const owp = (a, z) => PW(...({ B: [a, -T], L: [-T, a], R: [N + T, a], F: [a, N + T] })[w], z);
+    const nq = (a0, z0, a1, z1, c) => `<polygon points="${pts([owp(a0, z0), owp(a1, z0), owp(a1, z1), owp(a0, z1)])}" fill="${c}"/>`;
+    const [wx, wy] = WNORM[w], wu = wx * FTc - wy * FTs, wv = wx * FTs + wy * FTc;
+    let g = '<g class="waist" pointer-events="none">';
+    g += boxElR({ x0, y0, z0: 0, x1, y1, z1: zt, c: base }, '', { noTop: true, side: (i, u, v) => u * wu + v * wv > .99 ? tq(base, -.06 + .10 * f) : tint(base, -.2) });
+    g += nq(0, 0, N, Math.min(.1, zt * .5), tint(W.base, -.2));
+    features(N, lv).forEach(ft => {
+      if (ft.t === 'win' || ft.wall !== w) return;
+      if (ft.t === 'door') { g += nq(ft.a0 - .06, 0, ft.a1 + .06, zt, '#8f5f3a') + nq(ft.a0, 0, ft.a1, zt, '#c58b55'); return; }
+      const up = ft.t === 'up', n = 5, st = (ft.a1 - ft.a0) / n, hh = (ft.z1 - .2) / n, top = Math.min(zt, up ? hh : n * hh);
+      g += nq(ft.a0 - .07, 0, ft.a1 + .07, zt, C.dwood) + nq(ft.a0, 0, ft.a1, zt, '#4a3b30') + nq(ft.a1 - st, 0, ft.a1, top, tint(C.wood, -.1));
+      if (top < zt - .02) g += nq(ft.a1 - st, top - .05, ft.a1, top, tint(C.wood, .25));
+    });
+    g += boxElR({ x0, y0, z0: zt, x1, y1, z1: h, c: cap });
+    s += g + '</g>';
+  });
+  s += fixG(lockerFixed.front(N), fx);
+  const L = PX(-FR, N + FR)[0] - 40, Rr = PX(N + FR, -FR)[0] + 42, Tt = PX(-FR, -FR, WH + FR)[1] - 18, Bt = PX(N + FR, N + FR, -FR)[1] + 26;
+  const sig = [viewFloor, N, lv, dk.floor, o.edit ? 1 : 0, o.fresh || '', o.drag ? o.drag.id + o.drag.ok : '', [...lit].join(), items.map(it => it.id + JSON.stringify(pos(it.id))).join(';')].join('|');
+  return { a: A, b: B, c: s, floor, furn, sig, vb: `${L.toFixed(0)} ${Tt.toFixed(0)} ${(Rr - L).toFixed(0)} ${(Bt - Tt).toFixed(0)}`, aria: `わたしの おへや ${viewFloor}かい レベル${lv}` };
+}
+
 /* ---------- screens ---------- */
 const SCREENS = ['Home', 'Quiz', 'Result', 'House', 'Locker', 'Stamps', 'Calendar', 'Parents'];
 function show(name) {
   if (name === 'Result' && !(S && S.test)) $('#btnSeeHouse').textContent = 'ひろくなった おうちを みにいく';
+  if (name !== 'House') freeStop(); // a turn in progress is dropped when the house screen is left
   SCREENS.forEach(s => { $('#scr' + s).hidden = s !== name; });
   document.body.classList.toggle('is-home', name === 'Home');
   window.scrollTo(0, 0);
@@ -2662,12 +3072,6 @@ $('#btnSeeHouse').addEventListener('click', () => { editMode = false; enterHouse
 
 /* ---------- my house: shop, arranging ---------- */
 let editMode = false, shopTab = 'furn', drag = null, viewFloor = 1;
-function renderRoomScene(fresh) {
-  document.querySelectorAll('#rotDots i').forEach((d, i) => d.classList.toggle('on', i === VK));
-  $('#btnRotBack').classList.toggle('off', VK === 0); $('#btnRotBack').tabIndex = VK === 0 ? -1 : 0; // keeps its place in the row when it is not needed
-  $('#roomWrap').innerHTML = roomSVG({ edit: editMode, drag: drag && drag.moved ? drag : null, fresh });
-  $('#roomWrap').classList.toggle('editing', editMode);
-}
 function renderHouse(newId, grown) {
   const days = totalDays(), lv = houseLv(days), next = HOUSE_LV[lv];
   if (viewFloor > 1 && !roomN(viewFloor)) viewFloor = 1;
@@ -2712,50 +3116,115 @@ function renderHouse(newId, grown) {
 function roomNotice(text) { $('#arrangeHint').hidden = false; $('#arrangeHint').textContent = text; }
 $('#btnHouse').addEventListener('click', () => { sfx('tap'); editMode = false; enterHouse(); });
 $('#shopTabs').addEventListener('click', e => { const t = e.target.closest('.tab'); if (!t) return; shopTab = t.dataset.tab; renderHouse(); });
-// Opening the house screen always starts facing the front (VK = 0, never saved). The first time in a session the right-turn button wiggles twice.
+// Opening the house screen always starts facing the front (theta = 0, never saved). The first time in a session the right-turn button wiggles twice.
 let rotHinted = false;
 function enterHouse(newId, grown) {
-  VK = 0; rotAnimBusy = false; $('#roomWrap').getAnimations().forEach(a => a.cancel());
+  freeStop(); FS.th = 0; VK = 0; FS.fix = 1;
   renderHouse(newId, grown); show('House');
   const b = $('#btnRotR'); b.classList.remove('hint');
   if (!rotHinted) { rotHinted = true; b.classList.add('hint'); const done = () => b.classList.remove('hint'); b.addEventListener('animationend', done, { once: true }); b.addEventListener('animationcancel', done, { once: true }); }
 }
-// Turning the room only redraws: the view is never saved, so no save() here. The picture squeezes sideways (0.15 s), is redrawn,
-// and widens again (0.15 s); with 'reduce motion' it just changes. Presses made meanwhile still count; the motion plays once.
-let rotAnimBusy = false, rotPainted = 0;
+/* ---- turning the room by finger, glide-back and buttons (spec 2) ----
+   FS.th = how far the room is turned (degrees, 90 = the old VK 1). Dragging sideways turns it (one room width = 360 degrees);
+   letting go glides to the nearest 90 degrees in 0.25 s. At most one redraw per animation frame. Nothing is saved: turning never calls save().
+   VK always holds the settled view (the nearest 90 degrees once the room has stopped); things are only moved in a settled view. */
+const FS = { th: 0, anim: null, drag: null, simple: false, dirty: false, raf: 0, rec: null, suppressClick: false, layout: false, fix: 1, tPrev: 0 };
 const calmMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
-function turnRoom(k) {
-  if (drag) return;
-  VK = k; sfx('tap');
-  const w = $('#roomWrap'), paint = () => { rotPainted = VK; renderRoomScene(); $('#roomTip').hidden = editMode || !placedItems().length; };
-  document.querySelectorAll('#rotDots i').forEach((d, i) => d.classList.toggle('on', i === VK));
-  $('#btnRotBack').classList.toggle('off', VK === 0); $('#btnRotBack').tabIndex = VK === 0 ? -1 : 0;
-  if (calmMotion() || !w.animate) { paint(); return; }
-  if (rotAnimBusy) return;
-  rotAnimBusy = true;
-  const a1 = w.animate([{ transform: 'scaleX(1)' }, { transform: 'scaleX(.1)' }], { duration: 150, easing: 'ease-in', fill: 'forwards' });
-  a1.finished.then(() => {
-    if (!rotAnimBusy) return; // the house screen was left meanwhile
-    paint(); a1.cancel();
-    return w.animate([{ transform: 'scaleX(.1)' }, { transform: 'scaleX(1)' }], { duration: 150, easing: 'ease-out' }).finished;
-  }).then(() => { rotAnimBusy = false; if (rotPainted !== VK && !$('#scrHouse').hidden) paint(); }, () => { rotAnimBusy = false; }); // presses made during the widening catch up here
+const snapK = th => ((Math.round(th / 90) % 4) + 4) % 4;
+const freeMoving = () => !!(FS.anim || (FS.drag && FS.drag.moved));
+const freeFx = () => document.querySelectorAll('#roomWrap .fx').forEach(e => e.remove()); // reactions of the things in the room
+function freeDots() {
+  const k = snapK(FS.th);
+  document.querySelectorAll('#rotDots i').forEach((d, i) => d.classList.toggle('on', i === k));
+  const off = Math.abs(FS.th - 360 * Math.round(FS.th / 360)) < .5;
+  $('#btnRotBack').classList.toggle('off', off); $('#btnRotBack').tabIndex = off ? -1 : 0; // keeps its place in the row when it is not needed
 }
-$('#btnRotR').addEventListener('click', () => turnRoom((VK + 3) % 4)); // right: the back-left wall moves to the back-right
-$('#btnRotL').addEventListener('click', () => turnRoom((VK + 1) % 4));
-$('#btnRotBack').addEventListener('click', () => turnRoom(0));
+function renderRoomScene(fresh) { // the full picture of the room at the present angle
+  const w = $('#roomWrap'), moving = freeMoving(), t0 = performance.now();
+  roomPaint(FS.th, { edit: editMode, drag: drag && drag.moved ? drag : null, fresh, moving, fix: FS.fix });
+  const tb = performance.now();
+  if (FS.layout) w.getBoundingClientRect(); // measuring: include style + layout in the time
+  if (FS.rec) { const t1 = performance.now(); FS.rec.n++; FS.rec.ms += t1 - t0; FS.rec.build += tb - t0; FS.rec.stamps.push(t0); }
+  w.classList.toggle('editing', editMode);
+  freeDots();
+}
+function freeSchedule() { if (!FS.raf) FS.raf = requestAnimationFrame(freeFrame); }
+function freeFrame(now) {
+  FS.raf = 0;
+  const dt = FS.tPrev ? Math.min(100, now - FS.tPrev) : 16; FS.tPrev = now;
+  if (FS.anim) {
+    const a = FS.anim, p = Math.min(1, Math.max(0, (now - a.t0) / a.dur));
+    FS.th = a.from + (a.to - a.from) * (1 - Math.pow(1 - p, 3));
+    FS.dirty = true;
+    if (p >= 1) { FS.anim = null; FS.th = ((a.to % 360) + 360) % 360; VK = snapK(FS.th); }
+  }
+  // the fittings of the frame fade out while the room is turning (0.12 s) and back in once it has stopped (0.15 s)
+  const want = freeMoving() ? 0 : 1, fix0 = FS.fix;
+  if (FS.fix !== want) { FS.fix = want ? Math.min(1, FS.fix + dt / 150) : Math.max(0, FS.fix - dt / 120); if (Math.abs(FS.fix - fix0) > 1e-4) FS.dirty = true; }
+  if (FS.dirty) { FS.dirty = false; renderRoomScene(); }
+  if (FS.anim || FS.fix !== want || (FS.drag && FS.drag.moved)) freeSchedule(); else FS.tPrev = 0;
+}
+function freeAnimTo(to, dur = 250) {
+  if (drag) return;
+  freeFx();
+  FS.anim = null;
+  if (calmMotion() || Math.abs(to - FS.th) < 1e-6) { FS.th = ((to % 360) + 360) % 360; VK = snapK(FS.th); FS.fix = 1; renderRoomScene(); return; }
+  FS.anim = { from: FS.th, to, t0: performance.now(), dur };
+  freeSchedule();
+}
+// finish a turn at once (a thing is about to be grabbed, the floor changes, the screen closes)
+function freeSettleNow() {
+  const to = FS.anim ? FS.anim.to : Math.round(FS.th / 90) * 90;
+  FS.anim = null; if (FS.drag) FS.drag.moved = false; FS.drag = null;
+  FS.th = ((to % 360) + 360) % 360; VK = snapK(FS.th); FS.fix = 1;
+  if (FS.raf) { cancelAnimationFrame(FS.raf); FS.raf = 0; }
+  FS.tPrev = 0; FS.dirty = false;
+}
+function freeStop() { freeSettleNow(); }
+function freeSettle() { FS.drag = null; freeAnimTo(Math.round(FS.th / 90) * 90); }
+(() => {
+  const rw = $('#roomWrap');
+  rw.addEventListener('pointerdown', ev => {
+    if (FS.drag || (ev.button && ev.button !== 0)) return;
+    if (editMode && ev.target.closest('[data-id]')) return; // arranging: handled below
+    FS.anim = null;
+    FS.drag = { id: ev.pointerId, x0: ev.clientX, th0: FS.th, moved: false, w: rw.clientWidth || 1 };
+    try { rw.setPointerCapture(ev.pointerId); } catch (_) {}
+  });
+  rw.addEventListener('pointermove', ev => {
+    const d = FS.drag; if (!d || ev.pointerId !== d.id) return;
+    const dx = ev.clientX - d.x0;
+    if (!d.moved && Math.abs(dx) < 6) return;
+    if (!d.moved) freeFx();
+    d.moved = true;
+    FS.th = d.th0 + dx * 360 / d.w; FS.dirty = true; freeSchedule();
+  });
+  const up = ev => {
+    const d = FS.drag; if (!d || (ev.pointerId !== undefined && ev.pointerId !== d.id)) return;
+    if (d.moved) { FS.suppressClick = true; setTimeout(() => { FS.suppressClick = false; }, 60); freeSettle(); freeSchedule(); } else { FS.drag = null; if (FS.th % 90 !== 0) { freeSettle(); freeSchedule(); } } // a tap that stopped a glide lets it finish
+  };
+  rw.addEventListener('pointerup', up); rw.addEventListener('pointercancel', up);
+  rw.addEventListener('click', ev => { if (FS.suppressClick) { ev.stopImmediatePropagation(); ev.preventDefault(); } }, true);
+  const base = () => FS.anim ? FS.anim.to : Math.round(FS.th / 90) * 90;
+  $('#btnRotR').addEventListener('click', () => { sfx('tap'); freeAnimTo(base() - 90); });
+  $('#btnRotL').addEventListener('click', () => { sfx('tap'); freeAnimTo(base() + 90); });
+  $('#btnRotBack').addEventListener('click', () => { sfx('tap'); freeAnimTo(Math.round(FS.th / 360) * 360); });
+})();
 $('#floorBar').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
   const fl = +b.dataset.fl; if (fl === viewFloor) return;
+  freeSettleNow(); // a turn in progress is finished first
   viewFloor = fl; editMode = false; sfx('tap'); renderHouse();
 });
 $('#btnArrange').addEventListener('click', () => {
-  editMode = !editMode; sfx('tap');
+  freeSettleNow(); editMode = !editMode; sfx('tap');
   $('#arrangeHint').textContent = 'かぐを ゆびで ひっぱると マスに そって うごくよ。ちょんと おすと くるっと まわるよ(かべの ものは となりの かべへ)。まわすと ほかの かべにも かざれるよ。あかく なる ところには おけないよ。おわったら「できた!」を おしてね。';
   renderHouse();
 });
 $('#shop').addEventListener('click', e => {
   const b = e.target.closest('.item');
   if (!b || b.disabled) return;
+  freeSettleNow(); // a turn in progress is finished first
   const id = b.dataset.id, kind = b.dataset.kind;
   const it = kind === 'furn' ? SHOP.find(x => x.id === id) : DECO.find(x => x.id === id);
   if (owns(id)) {
@@ -2791,9 +3260,11 @@ function svgPt(ev) {
 const floorPt = p => { VN = roomN(); const [x, y] = VWinv((p.x / (TW / 2) + p.y / (TH / 2)) / 2, (p.y / (TH / 2) - p.x / (TW / 2)) / 2); return { x, y }; };
 $('#roomWrap').addEventListener('pointerdown', ev => {
   if (!editMode) return;
-  const g = ev.target.closest('[data-id]'); if (!g) return;
+  let g = ev.target.closest('[data-id]'); if (!g) return;
   ev.preventDefault();
-  const it = SHOP.find(x => x.id === g.dataset.id), cur = { ...D.room.iso[it.id] }, p = svgPt(ev);
+  const gid = g.dataset.id;
+  if (freeMoving() || FS.drag || FS.th % 90 !== 0) { freeSettleNow(); renderRoomScene(); } // things are only moved in a settled view (spec D8)
+  const it = SHOP.find(x => x.id === gid), cur = { ...D.room.iso[it.id] }, p = svgPt(ev);
   if (!p) return;
   drag = { id: it.id, it, orig: cur, pos: cur, ok: true, moved: false, cx: ev.clientX, cy: ev.clientY };
   if (!isWall(it)) { const f = floorPt(p); drag.ox = f.x - cur.x; drag.oy = f.y - cur.y; }
@@ -2901,7 +3372,7 @@ function playItem(id) {
       `<polygon points="${pts([[tx - 6 * u, by + 12 * u], [tx + 6 * u, by + 12 * u], [x, by + 20 * u]])}" fill="#fff" stroke="#e2d3b8" stroke-width="${(1.5 * u).toFixed(1)}" stroke-linejoin="round"/><rect x="${(tx - 5 * u).toFixed(1)}" y="${(by + 11 * u).toFixed(1)}" width="${(10 * u).toFixed(1)}" height="${(3 * u).toFixed(1)}" fill="#fff"/>` +
       `<text x="${bx.toFixed(1)}" y="${(by + 5 * u).toFixed(1)}" font-size="${fs.toFixed(1)}" font-weight="900" text-anchor="middle" fill="#1c3a44" font-family="Zen Maru Gothic, sans-serif">${say}</text></g>`);
   }
-  const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+  const g = document.createElementNS('http://www.w3.org/2000/svg', 'g'); g.setAttribute('class', 'fx');
   g.innerHTML = (kind === 'tv' ? '<defs><linearGradient id="tvsky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8fd3f4"/><stop offset=".6" stop-color="#f7bfd0"/><stop offset="1" stop-color="#fbe9a0"/></linearGradient></defs>' : '') + fx.join('');
   root.appendChild(g);
   setTimeout(() => g.remove(), 2000);
@@ -2910,7 +3381,7 @@ function playItem(id) {
 $('#roomWrap').addEventListener('click', ev => {
   if (editMode) return;
   const st = ev.target.closest('[data-act="stairs"]');
-  if (st) { viewFloor = +st.dataset.fl; sfx('stairs'); renderHouse(); return; }
+  if (st) { freeSettleNow(); viewFloor = +st.dataset.fl; sfx('stairs'); renderHouse(); return; }
   const g = ev.target.closest('[data-id]');
   if (g) playItem(g.dataset.id);
 });
