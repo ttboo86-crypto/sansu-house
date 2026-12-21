@@ -17,7 +17,8 @@ export function createRoom3D(host, imgs, opts = {}) {
   canvas.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none';
   wrap.appendChild(canvas);
   host.appendChild(wrap);
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
+  let renderer; // no WebGL on this device: leave nothing on top of the picture room
+  try { renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' }); } catch (err) { wrap.remove(); throw err; }
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -44,6 +45,7 @@ export function createRoom3D(host, imgs, opts = {}) {
   canvas.addEventListener('touchmove', e => { if (pinch && e.touches.length === 2) { e.preventDefault(); setZoom(pinch.z * dist2(e.touches) / (pinch.d || 1)); } }, { passive: false });
   const endPinch = e => { if (pinch && e.touches.length < 2) { pinch = null; if (opts.onPinch) opts.onPinch(true); } };
   canvas.addEventListener('touchend', endPinch); canvas.addEventListener('touchcancel', endPinch);
+  canvas.addEventListener('webglcontextrestored', () => draw()); // back from the background: paint the room again
   const texCache = new Map();
 
   const dispose = g => g.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material) (Array.isArray(o.material) ? o.material : [o.material]).forEach(m => m.dispose()); });

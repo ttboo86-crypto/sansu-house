@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<meta name="sansu-pwa-version" content="20261221210930">
+<meta name="sansu-pwa-version" content="20261221212145">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="さんすうハウス">
 <meta name="theme-color" content="#1d8e9c">
@@ -3197,8 +3197,8 @@ function freeDots() {
   const off = Math.abs(FS.th - 360 * Math.round(FS.th / 360)) < .5;
   $('#btnRotBack').classList.toggle('off', off); $('#btnRotBack').tabIndex = off ? -1 : 0; // keeps its place in the row when it is not needed
 }
-// ---- real 3D room (PWA only; switched on by ?3d=1; the file room3d/room3d.js is not in the artifact version) ----
-const R3 = { api: null, loading: false, on: /[?&]3d=1(&|$)/.test(location.search) };
+// ---- real 3D room (the default in the PWA, ?3d=0 turns it off; the file room3d/room3d.js is not in the artifact version, which stays on the picture room) ----
+const R3 = { api: null, loading: false, on: /[?&]3d=1(&|$)/.test(location.search) || (!!document.querySelector('meta[name="sansu-pwa-version"]') && !/[?&]3d=0(&|$)/.test(location.search)) };
 // ---- しまちゃん (the Shimaenaga from ひらがなハウス; one only, five stages that follow the house level: 1-2 egg, 3-4 chick, 5-6 child, 7-8 youth, 9-10 adult) ----
 const SHIMA_STAGE = () => Math.min(4, Math.floor((roomLv() - 1) / 2)), SHIMA_NAMES = ['たまご', 'ひな', 'こども', 'わかもの', 'おとな'];
 const ANIMALS_HIDDEN_3D = new Set(['bear', 'cat', 'dog', 'bird', 'rabbit', 'unicorn', 'hamster']); // real 3D shows しまちゃん instead of these picture animals
@@ -3273,7 +3273,7 @@ function room3dDraw(w) {
 function renderRoomScene(fresh) { // the full picture of the room at the present angle
   const w = $('#roomWrap'), moving = freeMoving(), t0 = performance.now();
   roomPaint(FS.th, { edit: editMode, drag: drag && drag.moved ? drag : null, fresh, moving, fix: FS.fix });
-  room3dDraw(w); // real 3D (PWA, ?3d=1): drawn over the picture room, which stays underneath for arranging
+  room3dDraw(w); // real 3D (PWA): drawn over the picture room, which stays underneath for arranging
   const tb = performance.now();
   if (FS.layout) w.getBoundingClientRect(); // measuring: include style + layout in the time
   if (FS.rec) { const t1 = performance.now(); FS.rec.n++; FS.rec.ms += t1 - t0; FS.rec.build += tb - t0; FS.rec.stamps.push(t0); }
@@ -3517,7 +3517,7 @@ $('#roomWrap').addEventListener('click', ev => {
   if (st) { freeSettleNow(); viewFloor = +st.dataset.fl; sfx('stairs'); renderHouse(); return; }
   const g = ev.target.closest('[data-id]');
   if (g) { playItem(g.dataset.id); return; }
-  if (R3.api && R3.api.canvas.style.display !== 'none') { // real 3D (?3d=1): find what is under the finger
+  if (R3.api && R3.api.canvas.style.display !== 'none') { // real 3D: find what is under the finger
     const h = R3.api.pick(ev.clientX, ev.clientY);
     if (h && h.stairs) { freeSettleNow(); viewFloor = h.stairs; sfx('stairs'); renderHouse(); } else if (h && h.id === '__shima') { R3.api.react('__shima', 'hop', ['ぴよっ!', 'ちゅん♪', 'あそぼう!'][Math.floor(Math.random() * 3)], '💕'); sfx('pop'); } else if (h && h.id) playItem(h.id);
   }
