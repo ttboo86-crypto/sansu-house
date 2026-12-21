@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<meta name="sansu-pwa-version" content="20261221232216">
+<meta name="sansu-pwa-version" content="20261222023553">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="さんすうハウス">
 <meta name="theme-color" content="#1d8e9c">
@@ -631,6 +631,45 @@ body.is-home::before { content: ""; position: fixed; inset: 0; z-index: 0; point
 .gobtn b { font-size: 1.5rem; font-weight: 900; }
 .gobtn span { font-size: 1rem; font-weight: 700; }
 .gobtn:active { transform: translateY(3px); box-shadow: 0 2px 0 #161B24; }
+
+/* ---------- the joy of buying (3D app): a look before buying, a celebration, new arrivals, a thing to save for ---------- */
+.item.short { opacity: .78; }
+.item { position: relative; }
+.item .newtag { position: absolute; top: -8px; left: -4px; background: #ff4f8b; color: #fff; font-weight: 900; font-size: .875rem; border-radius: 10px; padding: 1px 8px; transform: rotate(-8deg); z-index: 1; }
+.item.isnew { border-color: #ff4f8b; animation: newpop .7s ease-out both, newglow 1.6s ease-in-out .7s 3; }
+.item.wished { box-shadow: 0 0 0 3px var(--sun); }
+@keyframes newpop { from { transform: scale(.4); opacity: 0; } 70% { transform: scale(1.08); } to { transform: none; opacity: 1; } }
+@keyframes newglow { 50% { box-shadow: 0 0 14px 4px #ff4f8b88; } }
+.shopnews { display: grid; gap: 8px; }
+.shopnews:empty { display: none; }
+.newsline { text-align: center; font-weight: 900; color: #c2255c; margin: 0; }
+.wishbar { display: grid; gap: 4px; width: 100%; min-height: 56px; padding: 10px 14px; background: var(--paper); border: 3px solid var(--sun); border-radius: 18px; font-weight: 900; text-align: left; color: var(--ink); }
+.gauge { display: block; height: 16px; border-radius: 9px; background: #e8dcc0; overflow: hidden; } .gauge i { display: block; height: 100%; background: linear-gradient(90deg, #ffd34d, #ff8a3d); }
+.shopsheet, .party { position: fixed; inset: 0; display: flex; justify-content: center; overflow-y: auto; padding: 16px 12px; }
+.shopsheet { z-index: 40; background: #10141fcc; align-items: flex-start; }
+.party { z-index: 45; background: radial-gradient(circle at 50% 35%, #fff7c2, #ffb3cf 55%, #8d7bff); align-items: center; }
+.shopsheet[hidden], .party[hidden] { display: none; }
+.sbox { margin: auto; box-sizing: border-box; width: min(100%, 420px); background: var(--paper); color: var(--ink); border-radius: 26px; border: 3px solid #161B24; padding: 14px; display: grid; gap: 10px; text-align: center; }
+.sbox img:not([src]), .party img:not([src]) { visibility: hidden; }
+.sbox h3 { margin: 0; font-size: 1.4rem; }
+.sbig { width: 100%; height: clamp(110px, 18vh, 190px); object-fit: contain; background: radial-gradient(#fff, #e9f4ff); border-radius: 18px; }
+.sswatch { height: 110px; border-radius: 18px; border: 2px solid var(--line); }
+.sroom { width: 100%; height: clamp(150px, 28vh, 340px); object-fit: contain; border-radius: 18px; background: radial-gradient(#2a3550, #10141f); display: block; }
+.sbox p { margin: 0; font-weight: 700; }
+.sbox .bigbtn { min-height: 52px; padding-block: 8px; }
+.sbox .wishbtn[aria-pressed="true"] { background: var(--sun); }
+.party .pbox { display: grid; justify-items: center; gap: 12px; text-align: center; color: #161B24; width: min(100%, 420px); }
+.party h3 { margin: 0; font-size: 2.6rem; font-weight: 900; text-shadow: 0 3px 0 #fff; animation: newpop .6s ease-out both; }
+.party .pstage { position: relative; width: 100%; height: 280px; display: grid; place-items: center; }
+.party .rays { position: absolute; inset: 0; margin: auto; width: 280px; height: 280px; border-radius: 50%; background: repeating-conic-gradient(#ffffffcc 0 12deg, transparent 12deg 30deg); animation: spin 9s linear infinite; }
+.party .pthing { position: relative; width: 80%; height: 230px; object-fit: contain; animation: pdrop 1s cubic-bezier(.3,1.4,.6,1) both, pbob 1.4s ease-in-out 1s infinite; }
+.party .pbird { position: absolute; left: 0; bottom: 0; width: 110px; animation: pbob .5s ease-in-out infinite; }
+.party p { margin: 0; font-size: 1.3rem; font-weight: 900; }
+.party .bigbtn { width: 100%; }
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes pdrop { from { transform: translateY(-320px) scale(.6); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes pbob { 50% { transform: translateY(-14px); } }
+@media (prefers-reduced-motion: reduce) { .item.isnew, .party h3, .party .rays, .party .pthing, .party .pbird { animation: none; } }
 </style>
 </head>
 <body>
@@ -747,6 +786,7 @@ body.is-home::before { content: ""; position: fixed; inset: 0; z-index: 0; point
       <button class="tab" data-tab="deco">かべ・ゆか</button>
     </div>
     <p class="note shopnote" id="shopNote" style="margin:0"></p>
+    <div class="shopnews" id="shopNews"></div>
     <div class="shop" id="shop"></div>
   </section>
 
@@ -851,6 +891,8 @@ body.is-home::before { content: ""; position: fixed; inset: 0; z-index: 0; point
     </div>
   </section>
 </div>
+<div class="shopsheet" id="shopSheet" role="dialog" aria-modal="true" hidden></div>
+<div class="party" id="party" role="dialog" aria-modal="true" hidden></div>
 <canvas id="confetti" hidden></canvas>
 
 <script>
@@ -2701,7 +2743,8 @@ function renderHome() {
       const ok = td.done.includes(m.id);
       return `<li class="${ok ? 'done' : ''}"><span class="ck">${ok ? '✓' : ''}</span><span class="mt">${m.text}</span><span class="pt">🐚+5</span></li>`;
     }).join('') + '</ul>';
-  $('#houseSub').textContent = `レベル ${houseLv(totalDays())} ・ 🐚 ${D.shells} ・ みにいく →`;
+  const wish = ONLY3D && wishThing(), fresh3 = ONLY3D ? newThings().length : 0;
+  $('#houseSub').textContent = wish ? `🎯 ${wish.name}${D.shells >= wish.price ? 'が かえるよ!' : 'まで あと 🐚' + (wish.price - D.shells)} →` : fresh3 ? `✨ あたらしい しなが ${fresh3}こ →` : `レベル ${houseLv(totalDays())} ・ 🐚 ${D.shells} ・ みにいく →`;
   if (ONLY3D) homePreview(); else $('#housePreview').innerHTML = roomSVG({ k0: true });
   $('#petSub').textContent = `${SHIMA_NAMES[SHIMA_STAGE()]} ・ ${petWish()} →`;
   if (ONLY3D) petPreview3d(); else $('#petPreview').innerHTML = shimaSVG({ stage: SHIMA_STAGE(), size: SHIMA_STAGE() * 2, tail: Math.min(5, SHIMA_STAGE() + 1), hunger: 0, asleep: shimaNight() });
@@ -3310,6 +3353,7 @@ function renderHouse(newId, grown) {
   $('#shellNow').textContent = D.shells;
   document.querySelectorAll('#shopTabs .tab').forEach(t => t.classList.toggle('on', t.dataset.tab === shopTab));
   // Locked things show as a silhouette (furniture) or a faded swatch with a 🔒/🎁 badge, so she can look forward to them.
+  const news = new Set(ONLY3D ? newThings().map(it => it.id) : []), newFirst = list => [...list.filter(it => news.has(it.id)), ...list.filter(it => !news.has(it.id))];
   const card = (it, kind) => {
     const have = owns(it.id), locked = !have && (it.gift || it.lv > lv), badge = locked ? `<span class="badge">${it.gift ? '🎁' : '🔒'}</span>` : '';
     let cls = '', label;
@@ -3318,20 +3362,28 @@ function renderHouse(newId, grown) {
     else if (it.gift) { cls = ' locked'; label = `${it.gift}ねんせいの テストで もらえるよ`; }
     else if (locked) { cls = ' locked'; label = `おうちレベル${it.lv}で かえるよ`; }
     else label = '🐚 ' + it.price;
-    const disabled = !have && (locked || D.shells < it.price);
+    // 3D app: a thing she cannot afford yet can still be looked at (and saved for)
+    const short = !have && !locked && D.shells < it.price, disabled = !have && (locked || (!ONLY3D && short));
+    let extra = '';
+    if (ONLY3D && !have && !locked) {
+      if (short) { cls += ' short'; label += '<small>あと ' + (it.price - D.shells) + 'まい</small>'; }
+      if (news.has(it.id)) { cls += ' isnew'; extra = '<span class="newtag">あたらしい!</span>'; }
+      if (D.wish === it.id) cls += ' wished';
+    }
     const visual = kind === 'furn' ? `<span class="thumb${locked ? ' sil' : ''}">${ONLY3D ? `<img alt="" data-thumb="${it.id}"${R3.thumbs[it.id] ? ` src="${R3.thumbs[it.id]}"` : ''}>` : thumbSVG(it)}${badge}</span>`
       : `<span class="swatch" style="background:${locked ? 'var(--star-off)' : swatchCSS(it)}">${badge}</span>`;
     const name = locked && kind === 'furn' ? 'なにかな?' : (it.tag ? `<span class="tag">${it.tag}</span><br>` : '') + it.name;
-    return `<button class="item${cls}" data-id="${it.id}" data-kind="${kind}" ${disabled ? 'disabled' : ''}>${visual}<b>${name}</b><span class="price">${label}</span></button>`;
+    return `<button class="item${cls}" data-id="${it.id}" data-kind="${kind}" ${disabled ? 'disabled' : ''}>${extra}${visual}<b>${name}</b><span class="price">${label}</span></button>`;
   };
   const byLv = list => list.map((s, i) => [s, i]).sort((p, q) => p[0].lv - q[0].lv || p[1] - q[1]).map(p => p[0]);
   $('#shop').innerHTML = shopTab === 'furn'
-    ? SHOP_VIEW.filter(it => (!it.lockerOnly || owns(it.id)) && (ONLY3D ? !ANIMALS.has(it.id) : owns(it.id) || !ANIMALS.has(it.id))).map(it => card(it, 'furn')).join('')
-    : ['wall', 'floor'].map(k => `<h4 class="shophead">${k === 'wall' ? 'かべがみ' : 'ゆか'}</h4>` + byLv(DECO.filter(it => it.kind === k)).map(it => card(it, k)).join('')).join('');
+    ? newFirst(SHOP_VIEW.filter(it => (!it.lockerOnly || owns(it.id)) && (ONLY3D ? !ANIMALS.has(it.id) : owns(it.id) || !ANIMALS.has(it.id)))).map(it => card(it, 'furn')).join('')
+    : ['wall', 'floor'].map(k => `<h4 class="shophead">${k === 'wall' ? 'かべがみ' : 'ゆか'}</h4>` + newFirst(byLv(DECO.filter(it => it.kind === k))).map(it => card(it, k)).join('')).join('');
   if (ONLY3D && shopTab === 'furn') shopThumbs();
+  $('#shopNews').innerHTML = ONLY3D ? shopNewsHTML() : '';
   $('#shopNote').textContent = shopTab === 'furn'
-    ? 'まいにち べんきょうすると おうちが ひろく なって、かえる ものが ふえるよ。かう ときは 2かい おしてね。もっている ものは おすと しまったり だしたり できるよ。'
-    : `かべがみと ゆかを えらべるよ。かう ときは 2かい おしてね。もっている ものは おすと すぐ かわるよ。${fl2 ? `いま みている ${viewFloor}かいが かわるよ。` : ''}`;
+    ? 'まいにち べんきょうすると おうちが ひろく なって、かえる ものが ふえるよ。' + (ONLY3D ? 'ほしい ものを おすと、おへやに おいた ところが みられるよ。' : 'かう ときは 2かい おしてね。') + 'もっている ものは おすと しまったり だしたり できるよ。'
+    : `かべがみと ゆかを えらべるよ。${ONLY3D ? 'ほしい ものを おすと、おへやの ようすが みられるよ。' : 'かう ときは 2かい おしてね。'}もっている ものは おすと すぐ かわるよ。${fl2 ? `いま みている ${viewFloor}かいが かわるよ。` : ''}`;
   $('#roomTip').hidden = editMode || !placedItems().length;
 }
 function roomNotice(text) { $('#arrangeHint').hidden = false; $('#arrangeHint').textContent = text; }
@@ -3384,6 +3436,10 @@ function shimaWorld() { // blocked tiles and the things she can play with
 const shimaOk = (B, N, x0, y0, x1, y1) => { for (let k = 0; k <= 14; k++) { const x = x0 + (x1 - x0) * k / 14, y = y0 + (y1 - y0) * k / 14; if (x < .2 || y < .2 || x > N - .2 || y > N - .2 || B.has(Math.floor(x) + ',' + Math.floor(y))) return false; } return true; };
 // Free tiles she can walk straight to, and the one of them next to a thing.
 const RIDE_MS = 7200;
+// Several ways to play with each thing; she goes through them in turn (starting anywhere), so the same one never comes twice in a row.
+const RIDE_SAY = { tramp: ['ぴょんぴょん!', 'くるりん!', 'もっと たかく!'], swing: ['ゆ〜らゆら', 'おおきく こぐよ!', 'くるくる〜', 'それ、ジャンプ!', 'そらが みえる〜'], slide: ['しゅ〜っ!', 'ころころ〜', 'ぺんぎん すべり!', 'こまみたいに くるくる!', 'よいしょ、よいしょ'] };
+const rideTurn = {};
+const nextWay = it => rideTurn[it.id] = rideTurn[it.id] === undefined ? Math.floor(Math.random() * RIDE_SAY[it.ride].length) : (rideTurn[it.id] + 1) % RIDE_SAY[it.ride].length;
 function shimaReach({ N, B }) {
   const reach = [];
   for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) { const x = i + .5, y = j + .5; if (!B.has(i + ',' + j) && shimaOk(B, N, SW.x, SW.y, x, y)) reach.push([x, y]); }
@@ -3411,7 +3467,7 @@ function shimaStep(now, W) {
     if (dist <= step) {
       SW.x = SW.tx; SW.y = SW.ty;
       if (SW.next === 'sleep') { SW.st = 'sleep'; SW.anim = 'sleep'; SW.until = now + 9000; }
-      else if (SW.next === 'ride') { SW.st = 'ride'; SW.anim = 'ride'; SW.lastRide = SW.target.id; SW.t0 = now; SW.until = now + RIDE_MS; if (R3.api) R3.api.react('__shima', 'none', '', ['🎵', '✨', '💕', '⭐'][Math.floor(Math.random() * 4)]); }
+      else if (SW.next === 'ride') { SW.st = 'ride'; SW.anim = 'ride'; SW.lastRide = SW.target.id; SW.t0 = now; SW.way = nextWay(SW.target); SW.until = now + RIDE_MS; if (R3.api) R3.api.react('__shima', 'none', RIDE_SAY[SW.target.ride][SW.way], ['🎵', '✨', '💕', '⭐'][Math.floor(Math.random() * 4)]); }
       else if (SW.next === 'play') { SW.st = 'play'; SW.anim = SHIMA_ANIMS[(SW.target ? SW.target.id.length : 0) % 3 === 0 ? Math.floor(Math.random() * 3) : (SW.target.id.length) % 3]; SW.until = now + 3200; if (R3.api) R3.api.react('__shima', 'none', '', ['🎵', '✨', '💕', '⭐'][Math.floor(Math.random() * 4)]); }
       else { SW.st = 'idle'; SW.anim = ''; SW.until = now + 1500 + Math.random() * 2500; }
     } else { SW.x += dx / dist * step; SW.y += dy / dist * step; SW.hx = dx; SW.hy = dy; SW.anim = 'walk'; }
@@ -3423,7 +3479,7 @@ function shimaRide(W) {
   const it = W.items.find(x => x === SW.target);
   if (!it || shimaNight()) { SW.st = 'idle'; SW.anim = ''; SW.until = 0; return null; }
   const p = D.room.iso[it.id], [w, d] = foot(it, p);
-  return { id: it.id, kind: it.ride, x: p.x + w / 2, y: p.y + d / 2, r: (p.r || 0) % 4, t0: SW.t0, dur: RIDE_MS };
+  return { id: it.id, kind: it.ride, x: p.x + w / 2, y: p.y + d / 2, r: (p.r || 0) % 4, t0: SW.t0, dur: RIDE_MS, v: SW.way };
 }
 // Tapping a play thing calls her over to it.
 function shimaCall(id) {
@@ -3467,7 +3523,7 @@ let studioLoading = null;
 function studio() {
   return studioLoading || (studioLoading = import('./room3d/room3d.js').then(m => {
     const host = document.createElement('div'); host.style.cssText = 'position:fixed;left:-2000px;top:0;width:520px;height:440px;visibility:hidden'; host.setAttribute('aria-hidden', 'true'); document.body.appendChild(host);
-    return R3.studio = m.createRoom3D(host, IMG, { onDraw: canvas => { const img = $('#housePreview img'); if (img) img.src = canvas.toDataURL(); } });
+    return R3.studio = m.createRoom3D(host, IMG, { onDraw: canvas => { if (previewShot) { previewShot(canvas.toDataURL()); return; } const img = $('#housePreview img'); if (img) img.src = canvas.toDataURL(); } });
   }));
 }
 function homePreview() {
@@ -3598,6 +3654,7 @@ $('#shop').addEventListener('click', e => {
     save(); sfx('tap'); renderHouse(); return;
   }
   if (kind === 'furn' && ANIMALS.has(id)) return; // not sold
+  if (ONLY3D) { openSheet(id); return; }
   if (!b.classList.contains('arm')) {
     renderHouse();
     const nb = document.querySelector(`#shop .item[data-id="${CSS.escape(id)}"]`);
@@ -3613,6 +3670,100 @@ $('#shop').addEventListener('click', e => {
   if (!fit) roomNotice('おへやが いっぱいなので、しまって おいたよ。なにかを しまうと だせるよ。');
   sfx('fan'); confetti();
 });
+/* ---------- the joy of buying (3D app only; the drawn-room version keeps its two taps) ---------- */
+// Nothing is random and nothing runs out: she sees what she gets, and can take her time.
+const thingById = id => SHOP.find(x => x.id === id) || DECO.find(x => x.id === id);
+const forSale = (it, lv) => !!it.price && !it.gift && !it.lockerOnly && !ANIMALS.has(it.id) && it.lv <= lv && !owns(it.id);
+// New arrivals: things that opened since she last looked. The first time, everything already open counts as seen.
+function newThings() {
+  const lv = houseLv(totalDays()), open = [...SHOP, ...DECO].filter(it => forSale(it, lv));
+  if (!Array.isArray(D.seen)) D.seen = open.map(it => it.id);
+  return open.filter(it => !D.seen.includes(it.id));
+}
+const wishThing = () => { const it = D.wish && thingById(D.wish); return it && !owns(it.id) ? it : null; };
+const gaugeHTML = price => '<span class="gauge"><i style="width:' + Math.min(100, Math.round(D.shells / price * 100)) + '%"></i></span>';
+function shopNewsHTML() {
+  const w = wishThing(), n = newThings().filter(it => shopTab === 'furn' ? !it.kind : it.kind).length;
+  return (n ? '<p class="newsline">✨ あたらしい しなものが ' + n + 'こ とどいたよ!</p>' : '') +
+    (w ? '<button class="wishbar" data-wish="' + w.id + '"><span>🎯 めあて: ' + w.name + (D.shells >= w.price ? ' … かえるよ! 🎉' : ' … あと 🐚' + (w.price - D.shells)) + '</span>' + gaugeHTML(w.price) + '</button>' : '');
+}
+let sheetId = null, sheetSpin = 0, previewShot = null;
+// A picture of the room as it would look with the thing in it. Nothing is kept: the room is put back before this returns.
+function previewRoom(v, it) {
+  const items = D.items, room = JSON.stringify(D.room); let fit = true;
+  try {
+    D.items = [...items, it.id];
+    if (it.kind) setDeco(it.kind, it.key); else fit = placeNew(it);
+    const snap = room3dSnap(true), p = !it.kind && fit && D.room.iso[it.id];
+    if (p) { if (isWall(it)) snap.ghost = { wall: p.wall, a0: p.a, a1: p.a + it.w, z0: it.z, z1: it.z + it.h, ok: true }; else { const [w, d] = foot(it, p); snap.ghost = { x0: p.x, y0: p.y, x1: p.x + w, y1: p.y + d, ok: true }; } }
+    // stays listening until the sheet is closed: the wood floor arrives a moment later and the picture is taken again
+    previewShot = u => { const img = $('#sheetRoom'); if (img) img.src = u; }; v.render(snap, 0);
+  } finally { D.items = items; D.room = JSON.parse(room); }
+  return { fit };
+}
+function closeSheet() { sheetId = null; previewShot = null; clearInterval(sheetSpin); $('#shopSheet').hidden = true; $('#shopSheet').innerHTML = ''; }
+async function openSheet(id) {
+  const it = thingById(id); if (!it || owns(id)) return;
+  closeSheet(); sheetId = id; sfx('pop');
+  if (Array.isArray(D.seen) && !D.seen.includes(id)) { D.seen.push(id); save(); }
+  const short = it.price - D.shells, box = $('#shopSheet');
+  box.innerHTML = '<div class="sbox"><h3>' + it.name + '</h3>' +
+    (it.kind ? '<div class="sswatch" style="background:' + swatchCSS(it) + '"></div>' : '<img class="sbig" id="sheetPic" alt="">') +
+    (it.ride ? '<p>🐥 しまちゃんが いろんな あそびかたを するよ!</p>' : '') +
+    '<p>👀 おへやに ' + (it.kind ? 'すると' : 'おくと') + '…</p><img class="sroom" id="sheetRoom" alt="かった あとの おへや"><p id="sheetFit" hidden>おへやが いっぱいだから、かったら しまって おくよ</p>' +
+    (short > 0 ? '<p>🐚' + it.price + ' … あと <b>' + short + 'まい</b>!</p>' + gaugeHTML(it.price) + '<button class="bigbtn" data-act="study">さんすうして ためる ▶</button>'
+      : '<p>🐚' + it.price + ' … かったら のこり 🐚' + (D.shells - it.price) + '</p><button class="bigbtn" data-act="buy">かう!</button>') +
+    '<button class="bigbtn alt wishbtn" data-act="wish" aria-pressed="' + (D.wish === id) + '">' + (D.wish === id ? '🎯 めあてに しているよ' : '🎯 めあてに する') + '</button>' +
+    '<button class="bigbtn alt" data-act="close">やめる</button></div>';
+  box.hidden = false; box.scrollTop = 0;
+  let v; try { v = await studio(); } catch (err) { return; }
+  if (sheetId !== id) return;
+  const shot = previewRoom(v, it); $('#sheetFit').hidden = shot.fit;
+  if (it.kind) return;
+  // the thing itself turns round (wall things only sway)
+  const spec = thumbSpec(it), frames = [], N = spec.wall ? 8 : 12;
+  for (let i = 0; i < N; i++) {
+    frames.push(await v.thumb({ ...spec, size: 2, turn: spec.wall ? Math.sin(i / N * Math.PI * 2) * .5 : i / N * Math.PI * 2 }));
+    if (sheetId !== id) return;
+    if (!i) $('#sheetPic').src = frames[0];
+  }
+  let k = 0;
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) sheetSpin = setInterval(() => { const img = $('#sheetPic'); if (img) img.src = frames[k = (k + 1) % N]; }, 220);
+}
+async function partyOpen(it, fit) {
+  const box = $('#party');
+  box.innerHTML = '<div class="pbox"><h3>やったー!</h3><div class="pstage"><span class="rays"></span>' + (it.kind ? '<span class="pthing sswatch" style="width:200px;height:200px;background:' + swatchCSS(it) + '"></span>' : '<img class="pthing" id="partyThing" alt="">') +
+    '<img class="pbird" id="partyBird" alt=""></div><p>' + it.name + 'を かったよ!</p>' +
+    (fit ? '' : '<p>おへやが いっぱいなので、しまって おいたよ</p>') + '<button class="bigbtn" id="partyOk">' + (it.ride && fit ? 'しまちゃんと あそぶ ▶' : 'おへやで みる ▶') + '</button></div>';
+  box.hidden = false; box.dataset.id = it.id; box.dataset.fit = fit ? '1' : '';
+  sfx('fan'); setTimeout(() => sfx('bell'), 550); confetti();
+  let v; try { v = await studio(); } catch (err) { return; }
+  const bird = await v.thumb({ pet: SHIMA_STAGE(), size: 2 }), pic = it.kind ? '' : await v.thumb({ ...thumbSpec(it), size: 2 });
+  if (box.hidden || box.dataset.id !== it.id) return;
+  $('#partyBird').src = bird; if (pic) $('#partyThing').src = pic;
+}
+function buyThing(it) {
+  if (owns(it.id) || ANIMALS.has(it.id) || D.shells < it.price) return;
+  freeSettleNow();
+  D.shells -= it.price; D.items.push(it.id); if (D.wish === it.id) delete D.wish;
+  let fit = true;
+  if (it.kind) setDeco(it.kind, it.key); else fit = placeNew(it);
+  save(); closeSheet(); renderHouse(); window.scrollTo(0, 0); partyOpen(it, fit);
+}
+$('#shopSheet').addEventListener('click', e => {
+  const b = e.target.closest('button'), act = b ? b.dataset.act : e.target.id === 'shopSheet' ? 'close' : '', it = sheetId && thingById(sheetId);
+  if (!act || !it) return;
+  if (act === 'buy') buyThing(it);
+  else if (act === 'wish') { if (D.wish === it.id) delete D.wish; else D.wish = it.id; save(); sfx('pop'); const on = D.wish === it.id; b.setAttribute('aria-pressed', on); b.textContent = on ? '🎯 めあてに しているよ' : '🎯 めあてに する'; renderHouse(); }
+  else if (act === 'study') { const x = nextLevel(curGrade()); closeSheet(); if (x) { sfx('tap'); startSet(x.ci, x.li); } }
+  else { sfx('tap'); closeSheet(); }
+});
+$('#party').addEventListener('click', e => {
+  if (!e.target.closest('#partyOk')) return;
+  const box = $('#party'), it = thingById(box.dataset.id), fit = !!box.dataset.fit; box.hidden = true; box.innerHTML = ''; sfx('tap');
+  if (!it.kind && fit && R3.api) { R3.api.react(it.id, 'drop', 'とどいたよ!', '✨'); if (it.ride) setTimeout(() => shimaCall(it.id), 1000); }
+});
+$('#shopNews').addEventListener('click', e => { const b = e.target.closest('[data-wish]'); if (b) openSheet(b.dataset.wish); });
 // Arranging: drag to move (snaps to tiles, or slides along a wall), tap to turn. Positions are kept in tile units.
 function svgPt(ev) {
   const svg = $('#roomWrap svg'); if (!svg) return null;
@@ -3831,7 +3982,7 @@ $('#btnReset').addEventListener('click', e => {
   D = { ...fresh(), sound: D.sound, name: D.name };
   save(); renderParents();
 });
-document.querySelectorAll('.back').forEach(b => b.addEventListener('click', () => { editMode = false; petGameEnd(); renderHome(); show('Home'); }));
+document.querySelectorAll('.back').forEach(b => b.addEventListener('click', () => { editMode = false; closeSheet(); petGameEnd(); renderHome(); show('Home'); }));
 
 /* ---------- しまちゃん の おせわ ---------- */
 // Three meters (おなか・きげん・きれい, 0-100) that go down with time. Nothing bad ever happens: she only looks a bit weak (no death, no illness).

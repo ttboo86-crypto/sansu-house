@@ -305,31 +305,98 @@ export function createRoom3D(host, imgs, opts = {}) {
     return { y, ahead, tilt, flap };
   }
   function endBath() { if (!bathObj) return; dispose(bathObj.g); petGrp.remove(bathObj.g); bathObj = null; }
-  // Where she is while riding a play thing: { u, v (tiles from its centre, v = its front), z, hu, hv (where she faces), lean, flap }
-  function ridePose(kind, s) {
-    if (kind === 'tramp') { const k = Math.abs(Math.sin(s * 4.6)); return { u: 0, v: 0, z: .22 + k * .7, flap: k * 1.1, spin: (s % 4.1) > 3.42 ? ((s % 4.1) - 3.42) / .68 * Math.PI * 2 : 0 }; }
-    if (kind === 'swing') { const a = swingAngle(s); return { u: 0, v: 1.2 * Math.sin(a), z: 1.55 - 1.2 * Math.cos(a) - .0, hu: 0, hv: 1, lean: -a * .7, flap: .15 }; }
-    const q = s % 3.6, mix = (a, b, k) => a + (b - a) * k; // slide: climb, wait at the top, slide down, cheer
-    if (q < 1.2) { const k = q / 1.2; return { u: mix(-1.0, -.56, k), v: 0, z: mix(0, .7, k) + Math.abs(Math.sin(k * Math.PI * 3)) * .07, hu: 1, hv: 0 }; }
-    if (q < 1.7) return { u: -.5, v: 0, z: .7, flap: .2 };
-    if (q < 2.6) { const k = ((q - 1.7) / .9) ** 2; return { u: mix(-.42, .85, k), v: 0, z: mix(.7, .14, k), hu: 1, hv: 0, lean: -.3, flap: 1 }; }
-    const k = (q - 2.6) / 1; return { u: .85, v: 0, z: .14 + Math.abs(Math.sin(k * Math.PI * 2)) * .25, flap: Math.abs(Math.sin(k * Math.PI * 6)) };
+  // Where she is while riding a play thing, for each of the ways she plays with it (v = 0, 1, …):
+  // { u, v (tiles from its centre, v = its front), z, hu, hv (where she faces), lean, flap, spin, flip (tumble about her middle), tilt, squash, shut, swing, twist }
+  const mix = (a, b, k) => a + (b - a) * k, smooth = k => k * k * (3 - 2 * k), TAU = Math.PI * 2;
+  function ridePose(kind, s, way, amp, land) {
+    if (kind === 'tramp') return trampPose(s, way);
+    if (kind === 'swing') return way === 3 ? jumpPose(s, land) : swingPose(s, way, amp);
+    return slidePose(s, way);
   }
-  const swingAngle = s => Math.sin(s * 2.8) * .55 * Math.min(1, s / 1.2);
+  function trampPose(s, way) {
+    const at = (z, o) => ({ u: 0, v: 0, z: .22 + z, ...o });
+    if (way === 1) { // a small bounce, then a big one with a somersault
+      const q = s % 1.5;
+      if (q < .45) { const h = Math.sin(q / .45 * Math.PI); return at(h * .3, { flap: h * .6, squash: 1 - (1 - h) * .14 }); }
+      const k = (q - .45) / 1.05, h = Math.sin(k * Math.PI);
+      return at(h * 1.05, { flap: .35, flip: smooth(Math.min(1, Math.max(0, (k - .12) / .76))) * TAU });
+    }
+    if (way === 2) { // higher and higher: small, middle, BIG
+      let q = s % 1.95, i = 0; const T = [.45, .6, .9], H = [.3, .65, 1.2];
+      while (q > T[i]) q -= T[i++];
+      const h = Math.sin(q / T[i] * Math.PI);
+      return at(h * H[i], { flap: h * (i + 1) * .45, squash: 1 - Math.max(0, .35 - h) * .5, shut: i === 2 && h > .8 });
+    }
+    const k = Math.abs(Math.sin(s * 4.6)); // bouncing, with a turn now and then
+    return at(k * .7, { flap: k * 1.1, spin: (s % 4.1) > 3.42 ? ((s % 4.1) - 3.42) / .68 * TAU : 0 });
+  }
+  const swingAngle = (s, way, amp) => way === 2 ? 0 : Math.sin(s * (way === 1 ? 3.1 : 2.8)) * amp * Math.min(1, s / (way === 1 ? 2.4 : 1.2));
+  const swingTwist = s => s < 2.2 ? smooth(s / 2.2) * TAU * 2 : s < 3.8 ? (1 - ((s - 2.2) / 1.6) ** 2) * TAU * 2 : 0; // wound up slowly, let go fast
+  function jumpPose(s, land) { // swing, leap off the front, land, hop back on
+    const q = s % 3.5, a = q < 3.1 ? Math.sin(q * 3.3) * .55 * Math.min(1, q / .8) * Math.max(0, 1 - Math.max(0, q - 1.9) / 1.1) : 0;
+    const base = { hu: 0, hv: 1, swing: a, twist: 0 };
+    if (q < 1.9) { const b = { ...base, u: 0, v: 1.2 * Math.sin(a), z: 1.55 - 1.2 * Math.cos(a), lean: -a * .7, flap: .2 };
+      if (s > 3.5 && q < .4) { const k = q / .4; b.v = mix(land, b.v, k); b.z = mix(0, b.z, k) + Math.sin(k * Math.PI) * .5; } // back onto the seat
+      return b; }
+    if (q < 2.7) { const t = (q - 1.9) / .8; return { ...base, u: 0, v: mix(0, land, t), z: mix(.35, 0, t) + Math.sin(t * Math.PI) * .85, flap: 1.3, lean: .25 }; }
+    return { ...base, u: 0, v: land, z: Math.abs(Math.sin((q - 2.7) * Math.PI * 2.5)) * .18, flap: q < 3.2 ? .9 : .2, shut: q < 3.2 };
+  }
+  function swingPose(s, way, amp) {
+    if (way === 2) { // twisting the ropes, spinning back, then dizzy
+      const tw = swingTwist(s), dizzy = s >= 3.8 ? Math.sin(s * 7) * .3 * Math.max(0, 1 - (s - 3.8) / 2.6) : 0;
+      return { u: 0, v: 0, z: .35, hu: 0, hv: 1, spin: tw, twist: tw, swing: 0, tilt: dizzy, shut: s >= 3.8, flap: s > 2.2 && s < 3.8 ? .9 : .15 };
+    }
+    const a = swingAngle(s, way, amp), big = way === 1;
+    if (way === 4) { const back = smooth(Math.min(1, Math.max(0, (s - .7) / .8))); return { u: 0, v: 1.2 * Math.sin(a), z: 1.55 - 1.2 * Math.cos(a), hu: 0, hv: 1, lean: -a * .5, flip: -1.25 * back, flap: .15 + back * .7, swing: a, twist: 0 }; } // leaning right back to look at the sky
+    return { u: 0, v: 1.2 * Math.sin(a), z: 1.55 - 1.2 * Math.cos(a), hu: 0, hv: 1, lean: -a * (big ? .95 : .7), flap: big ? .25 + Math.abs(a) * 1.1 : .15, shut: big && a > .55, swing: a, twist: 0 };
+  }
+  function slidePose(s, way) { // climb, wait at the top, go down, cheer
+    const q = s % 3.6;
+    if (way === 4) { // up the slide itself, step by step, then whoosh back down
+      if (q < 1.7) { const k = q / 1.7; return { u: mix(.85, -.42, k), v: 0, z: mix(.14, .7, k) + Math.abs(Math.sin(k * Math.PI * 5)) * .06, hu: -1, hv: 0, lean: .35, tilt: Math.sin(k * Math.PI * 5) * .16, flap: .6 }; }
+      if (q < 2.1) return { u: -.42, v: 0, z: .7, hu: -1, hv: 0, flap: .9 };
+      if (q < 2.7) { const k = ((q - 2.1) / .6) ** 2; return { u: mix(-.42, .85, k), v: 0, z: mix(.7, .14, k), hu: -1, hv: 0, lean: .3, flap: 1.3, shut: true }; }
+      return { u: .85, v: 0, z: .14 + Math.abs(Math.sin((q - 2.7) * Math.PI * 2)) * .2, hu: -1, hv: 0, flap: .3 };
+    }
+    if (q < 1.2) { const k = q / 1.2; return { u: mix(-1.0, -.56, k), v: 0, z: mix(0, .7, k) + Math.abs(Math.sin(k * Math.PI * 3)) * .07, hu: 1, hv: 0 }; }
+    if (q < 1.7) return { u: -.5, v: 0, z: .7, hu: 1, hv: 0, flap: .2, lean: way === 2 ? (q - 1.2) * 2.6 : 0 };
+    if (q < 2.6) {
+      const t = (q - 1.7) / .9;
+      if (way === 1) return { u: mix(-.42, .85, t), v: 0, z: mix(.7, .14, t), hu: 1, hv: 0, flip: t * TAU * 2, flap: .2, shut: true }; // head over heels
+      const k = t * t;
+      if (way === 3) return { u: mix(-.42, .85, k), v: 0, z: mix(.7, .14, k), hu: 1, hv: 0, spin: k * TAU * 3, flap: 1.3 }; // spinning like a top
+      if (way === 2) return { u: mix(-.42, .85, k), v: 0, z: mix(.6, .08, k), hu: 1, hv: 0, flip: 1.3, flap: 1.2 }; // on her tummy, head first
+      return { u: mix(-.42, .85, k), v: 0, z: mix(.7, .14, k), hu: 1, hv: 0, lean: -.3, flap: 1 };
+    }
+    const k = q - 2.6, hop = Math.abs(Math.sin(k * Math.PI * 2));
+    if (way === 1) return { u: .85, v: 0, z: .14, tilt: Math.sin(k * 14) * .32 * (1 - k), shut: k < .6 }; // giddy at the bottom
+    if (way === 2) return { u: .85, v: 0, z: .08 + hop * .05, hu: 1, hv: 0, flip: 1.3 * Math.max(0, 1 - k / .6), tilt: Math.sin(k * 18) * .18, flap: .8 }; // a wiggle, then up
+    return { u: .85, v: 0, z: .14 + hop * .25, flap: Math.abs(Math.sin(k * Math.PI * 6)) };
+  }
+  // How far the swing may go: less when a wall is close in front of or behind it.
+  function swingAmp(R) {
+    const N = lastSnap ? lastSnap.N : 8, room = R.r % 2 ? Math.min(R.x, N - R.x) : Math.min(R.y, N - R.y);
+    return Math.max(.45, Math.min(R.v === 1 ? .9 : .55, Math.asin(Math.min(1, room / 1.2))));
+  }
+  // Where she lands after jumping off: in front, but inside the room.
+  function swingLand(R) {
+    const N = lastSnap ? lastSnap.N : 8, ahead = [N - R.y, R.x, R.y, N - R.x][R.r]; // the front turns with the swing
+    return Math.max(.3, Math.min(1.2, ahead - .35));
+  }
   function rideAt(P) {
     const R = P.ride, el = (performance.now() - R.t0) / 1000, end = R.dur / 1000, IN = .5, OUT = .5;
-    const s = Math.max(0, el - IN), o = ridePose(R.kind, s);
+    const s = Math.max(0, el - IN), o = ridePose(R.kind, s, R.v || 0, swingAmp(R), swingLand(R));
     const turnR = (u, v) => { for (let i = 0; i < R.r; i++) [u, v] = [-v, u]; return [u, v]; };
     const [du, dv] = turnR(o.u, o.v), face = o.hu === undefined ? null : turnR(o.hu, o.hv);
     let x = R.x + du, y = R.y + dv, z = o.z;
     const k = el < IN ? el / IN : el > end - OUT ? Math.max(0, (end - el) / OUT) : 1; // hop on from the floor, hop back off
     if (k < 1) { x = P.x + (x - P.x) * k; y = P.y + (y - P.y) * k; z = z * k + Math.sin(k * Math.PI) * .35; }
-    return { x, y, z, face, lean: (o.lean || 0) * k, flap: o.flap || 0, spin: o.spin || 0, k };
+    return { x, y, z, face, lean: (o.lean || 0) * k, flip: k < 1 ? 0 : o.flip || 0, tilt: (o.tilt || 0) * k, squash: k < 1 ? 1 : o.squash || 1, shut: !!o.shut, flap: o.flap || 0, spin: (o.spin || 0) * (k < 1 && el > end - OUT ? k : 1), k };
   }
   function moveSwing() { // the seat swings with her; still when she is not on it
     if (!world) return;
     const R = pet && pet.ride;
-    world.traverse(o => { if (o.name === 'swing') { const on = R && R.kind === 'swing' && o.parent.userData.id === R.id; o.rotation.x = on ? -swingAngle(Math.max(0, (performance.now() - R.t0) / 1000 - .5)) : 0; } });
+    world.traverse(o => { if (o.name !== 'swing') return; const on = R && R.kind === 'swing' && o.parent.userData.id === R.id, q = on ? ridePose('swing', Math.max(0, (performance.now() - R.t0) / 1000 - .5), R.v || 0, swingAmp(R), swingLand(R)) : null; o.rotation.x = q ? -q.swing : 0; o.rotation.y = q ? q.twist : 0; });
   }
   function applyPet() {
     moveSwing();
@@ -350,15 +417,17 @@ export function createRoom3D(host, imgs, opts = {}) {
     else if (P.anim === 'sleep') sy = .9 + Math.sin(t * 2) * .03;
     // walking: she faces where she goes; otherwise she turns to whoever is looking
     const want = P.anim === 'walk' ? Math.atan2(P.hx, P.hy) : camYaw, diff = Math.atan2(Math.sin(want - petObj.yaw), Math.cos(want - petObj.yaw)); petObj.yaw += diff * .35;
-    let px = P.x, py = P.y, pz = P.z || 0, size = h, spin = 0;
+    let px = P.x, py = P.y, pz = P.z || 0, size = h, spin = 0, flip = 0, shut = false;
     if (P.anim === 'bath' && P.bath !== null && P.bath !== undefined) { const q = bathPose(P, h); px += Math.sin(camYaw) * q.ahead; py += Math.cos(camYaw) * q.ahead; pz = q.y; rz = q.tilt; flap = q.flap; }
     else if (P.anim === 'ride' && P.ride) {
-      const q = rideAt(P); px = q.x; py = q.y; pz = q.z; rx = q.lean; flap = q.flap; spin = q.spin; size = h * (1 - .28 * q.k); // a little smaller so she fits on it
+      const q = rideAt(P); px = q.x; py = q.y; pz = q.z; rx = q.lean; flip = q.flip; rz = q.tilt; sy = q.squash; shut = q.shut; flap = q.flap; spin = q.spin; size = h * (1 - .28 * q.k); // a little smaller so she fits on it
       if (q.face) petObj.yaw = Math.atan2(q.face[0], q.face[1]);
     }
     D.root.position.set(px, pz + (P.anim === 'bath' || P.anim === 'ride' ? 0 : off), py); D.root.rotation.y = petObj.yaw + spin; D.root.scale.setScalar(size * .92);
-    D.body.rotation.set(rx, 0, rz); D.body.scale.set(1, sy, 1);
-    const blink = (t % 4.3) < .13; D.eyes.forEach(e => { e.scale.y = P.asleep ? .14 : blink ? .2 : 1; });
+    // a tumble turns about her middle, not her feet
+    const mid = [.43, .29, .35, .38, .4][P.stage];
+    D.body.rotation.set(rx + flip, 0, rz); D.body.scale.set(1, sy, 1); D.body.position.set(0, mid * (Math.cos(rx) - Math.cos(rx + flip)), mid * (Math.sin(rx) - Math.sin(rx + flip)));
+    const blink = (t % 4.3) < .13; D.eyes.forEach(e => { e.scale.y = P.asleep || shut ? .14 : blink ? .2 : 1; });
     D.wings.forEach(w => { w.g.rotation.z = w.s * (.12 + flap); });
     if (D.tail) D.tail.rotation.y = Math.sin(t * (P.anim === 'walk' ? 12 : 2.4)) * .22;
     petObj.bl.scale.set(h * .8 * (1 - off * .8), h * .8 * (1 - off * .8), 1); petObj.bl.position.set(px, (P.z || 0) + .015, py); petObj.bl.visible = P.anim !== 'bath' && !(P.anim === 'ride' && P.ride);
@@ -478,9 +547,9 @@ export function createRoom3D(host, imgs, opts = {}) {
     else if (spec.pet !== undefined) g.add(makeDoll(spec.pet).root);
     else addParts(g, spec.parts);
     const bb = new THREE.Box3().setFromObject(g), c = bb.getCenter(new THREE.Vector3()), rad = bb.getSize(new THREE.Vector3()).length() / 2;
-    const cam = new THREE.PerspectiveCamera(28, 200 / 170, .1, 200), az = spec.wall ? 0 : spec.pet !== undefined ? .35 : Math.PI / 4, el = spec.wall ? 0 : (spec.pet !== undefined ? 10 : 28) * Math.PI / 180, dist = rad / Math.sin(14 * Math.PI / 180) * (spec.pet !== undefined ? .7 : .92);
+    const cam = new THREE.PerspectiveCamera(28, 200 / 170, .1, 200), az = (spec.turn || 0) + (spec.wall ? 0 : spec.pet !== undefined ? .35 : Math.PI / 4), el = spec.wall ? 0 : (spec.pet !== undefined ? 10 : 28) * Math.PI / 180, dist = rad / Math.sin(14 * Math.PI / 180) * (spec.pet !== undefined ? .7 : .92);
     cam.position.set(c.x + Math.cos(el) * Math.sin(az) * dist, c.y + Math.sin(el) * dist, c.z + Math.cos(el) * Math.cos(az) * dist); cam.lookAt(c);
-    renderer.setSize(200, 170, false); renderer.render(sc, cam); const url = canvas.toDataURL(); size = [0, 0];
+    renderer.setSize(200 * (spec.size || 1), 170 * (spec.size || 1), false); renderer.render(sc, cam); const url = canvas.toDataURL(); size = [0, 0];
     g.traverse(o => { if (o.geometry) o.geometry.dispose(); });
     return url;
   }
@@ -511,10 +580,11 @@ export function createRoom3D(host, imgs, opts = {}) {
     const bb = new THREE.Box3(); objs.forEach(o => bb.expandByObject(o));
     const v = new THREE.Vector3((bb.min.x + bb.max.x) / 2, bb.max.y, (bb.min.z + bb.max.z) / 2).project(camera);
     const r = canvas.getBoundingClientRect(), x = (v.x + 1) / 2 * r.width, y = (1 - v.y) / 2 * r.height;
-    const t0 = performance.now(), D = anim === 'shake' ? 420 : 480;
+    const t0 = performance.now(), D = anim === 'drop' ? 900 : anim === 'shake' ? 420 : 480;
+    const lift = k => anim === 'drop' ? (k < .65 ? 2.2 * (1 - (k / .65) ** 2) : Math.sin((k - .65) / .35 * Math.PI) * .18) : Math.sin(k * Math.PI) * .35;
     (function step(now) {
       const k = Math.min(1, (now - t0) / D);
-      if (id !== '__shima') objs.forEach(o => { const b = o.userData.baseY || 0; o.position.y = b + (anim === 'shake' ? 0 : Math.sin(k * Math.PI) * .35); o.rotation.z = anim === 'shake' ? Math.sin(k * Math.PI * 6) * .06 * (1 - k) : o.rotation.z; });
+      if (id !== '__shima') objs.forEach(o => { const b = o.userData.baseY || 0; o.position.y = b + (anim === 'shake' ? 0 : lift(k)); o.rotation.z = anim === 'shake' ? Math.sin(k * Math.PI * 6) * .06 * (1 - k) : o.rotation.z; });
       draw();
       if (k < 1) requestAnimationFrame(step); else if (id !== '__shima') objs.forEach(o => { o.position.y = o.userData.baseY || 0; if (anim === 'shake') o.rotation.z = 0; draw(); });
     })(t0);
