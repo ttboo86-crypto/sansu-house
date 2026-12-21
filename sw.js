@@ -3,7 +3,7 @@
 // manifest, icons, fonts.css and the font files the app's text needs).
 // Never touches localStorage / IndexedDB: the child's records live there, not in this cache.
 const PREFIX = 'kazunoshima-';
-const CACHE = PREFIX + '20261210151112';
+const CACHE = PREFIX + '20261221210930';
 const PRECACHE = [
   './',
   './index.html',
@@ -13,6 +13,11 @@ const PRECACHE = [
   './icons/icon-512.png',
   './icons/icon-maskable-512.png',
   './fonts/fonts.css',
+  './room3d/room3d.js',
+  './room3d/three.module.min.js',
+  './room3d/tex/floor-wood.png',
+  './room3d/tex/wallpaper-cream.png',
+  './room3d/tex/frame-walnut.png',
   './fonts/fredoka-X7n64b87HvSqjb_WIi2yDCRwoQ_k7367_DWu89U.woff2',
   './fonts/zenmarugothic-o-0XIpIxzW5b-RxT-6A8jWAtCp-cGWtCOfKK_7mX3yPCWUgO7n9RJZk8vDuG3WM.3.woff2',
   './fonts/zenmarugothic-o-0XIpIxzW5b-RxT-6A8jWAtCp-cGWtCOfKK_7mX3yPCWUgO7n9RJZk8vDuG3WM.54.woff2',
