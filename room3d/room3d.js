@@ -45,6 +45,7 @@ export function createRoom3D(host, imgs, opts = {}) {
   canvas.addEventListener('touchmove', e => { if (pinch && e.touches.length === 2) { e.preventDefault(); setZoom(pinch.z * dist2(e.touches) / (pinch.d || 1)); } }, { passive: false });
   const endPinch = e => { if (pinch && e.touches.length < 2) { pinch = null; if (opts.onPinch) opts.onPinch(true); } };
   canvas.addEventListener('touchend', endPinch); canvas.addEventListener('touchcancel', endPinch);
+  let over = null; // while arranging: the floor grid and the green / red patch under the dragged thing
   canvas.addEventListener('webglcontextrestored', () => draw()); // back from the background: paint the room again
   const texCache = new Map();
 
@@ -125,6 +126,17 @@ export function createRoom3D(host, imgs, opts = {}) {
     if (wall === 'F' || wall === 'L') { m.scale.x = -1; }
     return m;
   };
+  function addParts(grp, parts) {
+    for (const p of parts) {
+      if (p.t === 'b') { const bx = box(p.x0, p.y0, p.z0, p.x1, p.y1, p.z1, p.c, p.op, false); bx.userData.id = p.id; grp.add(bx); continue; }
+      if (p.t === 'm') { const g = new THREE.Group(); if (MODELS[p.m]) MODELS[p.m](g); const k = Math.min(p.w, p.d); g.scale.setScalar(k * (p.m === 'xmas' ? 1.05 : 1)); g.position.set(p.cx, p.z || 0, p.cy); g.rotation.y = -(p.r || 0) * Math.PI / 2; g.userData.id = p.id; g.userData.baseY = 0; grp.add(g); continue; }
+      const isImg = p.t === 'i', tex = isImg ? imgTex(p.em) : emojiTex(p.em); if (!tex) continue;
+      const h = isImg ? p.s * (64 * .7) / 34 : p.s * .9, ar = isImg && imgs[p.em] ? imgs[p.em][0] / imgs[p.em][1] : 1, w = h * ar;
+      const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, alphaTest: .05 }));
+      sp.center.set(.5, 0); sp.scale.set(w, h, 1); sp.position.set(p.cx, p.z0, p.cy); sp.userData.id = p.id; sp.userData.baseY = sp.position.y; grp.add(sp);
+      const bl = new THREE.Mesh(new THREE.CircleGeometry(Math.max(.18, w * .32), 20), new THREE.MeshBasicMaterial({ color: 0x3a2a20, transparent: true, opacity: .22, depthWrite: false })); bl.rotation.x = -Math.PI / 2; bl.position.set(p.cx, p.z0 + .012, p.cy); grp.add(bl);
+    }
+  }
   function build(S) {
     const grp = new THREE.Group(), N = S.N, WH = S.WH, walls = {};
     // floor slab + top
@@ -182,16 +194,8 @@ export function createRoom3D(host, imgs, opts = {}) {
       const t = q.img ? imgTex(q.img) : null;
       const wp = wallPanel(q.wall, q.a, q.a + q.w, q.z, q.z + q.h, N, q.color || '#d6dbe2', .035, t); wp.userData.id = q.id; wp.userData.baseY = wp.position.y; g.add(wp);
     }
-    // furniture
-    for (const p of S.parts) {
-      if (p.t === 'b') { const bx = box(p.x0, p.y0, p.z0, p.x1, p.y1, p.z1, p.c, p.op, false); bx.userData.id = p.id; grp.add(bx); continue; }
-      if (p.t === 'm') { const g = new THREE.Group(); if (MODELS[p.m]) MODELS[p.m](g); const k = Math.min(p.w, p.d); g.scale.setScalar(k * (p.m === 'xmas' ? 1.05 : 1)); g.position.set(p.cx, 0, p.cy); g.rotation.y = -(p.r || 0) * Math.PI / 2; g.userData.id = p.id; g.userData.baseY = 0; grp.add(g); continue; }
-      const isImg = p.t === 'i', tex = isImg ? imgTex(p.em) : emojiTex(p.em); if (!tex) continue;
-      const h = isImg ? p.s * (64 * .7) / 34 : p.s * .9, ar = isImg && imgs[p.em] ? imgs[p.em][0] / imgs[p.em][1] : 1, w = h * ar;
-      const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, alphaTest: .05 }));
-      sp.center.set(.5, 0); sp.scale.set(w, h, 1); sp.position.set(p.cx, p.z0, p.cy); sp.userData.id = p.id; sp.userData.baseY = sp.position.y; grp.add(sp);
-      const bl = new THREE.Mesh(new THREE.CircleGeometry(Math.max(.18, w * .32), 20), new THREE.MeshBasicMaterial({ color: 0x3a2a20, transparent: true, opacity: .22, depthWrite: false })); bl.rotation.x = -Math.PI / 2; bl.position.set(p.cx, p.z0 + .012, p.cy); grp.add(bl);
-    }
+    addParts(grp, S.parts);
+    for (const l of S.lights || []) { const p = new THREE.PointLight(0xffd98a, 6, 4, 1.6); p.position.set(l.x, l.z + .25, l.y); grp.add(p); const h = new THREE.Sprite(new THREE.SpriteMaterial({ map: emojiTex('\u2728'), transparent: true, depthWrite: false })); h.scale.set(.5, .5, 1); h.position.set(l.x, l.z + .3, l.y); grp.add(h); }
     grp.userData.walls = walls; grp.userData.N = N;
     return grp;
   }
@@ -257,31 +261,129 @@ export function createRoom3D(host, imgs, opts = {}) {
   let pet = null, petObj = null;
   const blobTex = canvasTex(64, 64, (g, W, H) => { const r = g.createRadialGradient(W / 2, H / 2, 2, W / 2, H / 2, W / 2); r.addColorStop(0, 'rgba(58,42,32,.55)'); r.addColorStop(1, 'rgba(58,42,32,0)'); g.fillStyle = r; g.fillRect(0, 0, W, H); });
   let camYaw = Math.PI / 4;
+  // ---- her bath (care screen): a tub around the doll, foam, a shower and a towel. P.bath = seconds since she was asked in.
+  let bathObj = null;
+  function makeBath(st, h) {
+    const g = new THREE.Group(), top = [.86, .59, .71, .76, .8][st] * h * .92, water = .08 + top * .4, rim = water + .09, R = Math.max(.5, top * .72);
+    const oval = o => { o.scale.z *= .78; return o; };
+    g.add(oval(cyl(R, R * .84, rim - .06, '#ffffff', 0, (rim + .06) / 2, 0, 40, true))); g.add(oval(cyl(R * .84, R * .84, .03, '#dcecf7', 0, .07, 0, 40)));
+    const lip = ring(R, .045, '#bfe0f5', 0, rim, 0); lip.rotation.x = Math.PI / 2; lip.scale.y = .78; g.add(lip);
+    const w = oval(mesh(new THREE.CylinderGeometry(R * .97, R * .97, .02, 40), '#79c8ee', 0, water, 0, { transparent: true, opacity: .72 })); w.castShadow = false; g.add(w);
+    for (const [x, z] of [[-.6, -.45], [.6, -.45], [-.6, .45], [.6, .45]]) g.add(ball(.07, '#f6c640', x * R, .05, z * R));
+    const foamAt = (a, k, y, r) => ball(r, '#ffffff', Math.sin(a) * R * k, y, Math.cos(a) * R * k * .78);
+    const rimFoam = new THREE.Group(), headFoam = new THREE.Group(), bubbles = new THREE.Group(), rain = new THREE.Group(), towel = new THREE.Group();
+    for (let i = 0; i < 12; i++) rimFoam.add(foamAt(i * .53 + .3, .82, water + .02, .055 + (i % 3) * .022));
+    for (const [x, y, z, r] of [[0, 1, 0, .13], [-.13, .95, .06, .09], [.14, .94, .04, .1], [-.05, .97, .14, .08], [.07, 1.06, -.04, .08]]) headFoam.add(ball(r * h * .8, '#ffffff', x * h * .9, .08 + top * y, z * h));
+    for (let i = 0; i < 9; i++) bubbles.add(ball(.03 + (i % 3) * .014, '#d9f3ff', 0, 0, 0));
+    for (let i = 0; i < 18; i++) rain.add(ball(.028, '#4fb6e8', 0, 0, 0, 1, 2.2, 1));
+    const head = .08 + top + .5; rain.userData.head = head;
+    const shower = new THREE.Group(); shower.add(cyl(.16, .1, .09, '#c9d3dd', 0, head, 0, 24)); shower.add(tube([0, head + .03, 0], [-.45, head + .2, 0], .028, '#c9d3dd'));
+    const cloth = mesh(new THREE.SphereGeometry(top * .57, 32, 16, 0, Math.PI * 2, 0, Math.PI * .31), '#ff9fc0', 0, 0, 0, { side: THREE.DoubleSide }); towel.add(cloth); // wider than her head, so it sits on top of it
+    const hem = ring(top * .57 * Math.sin(Math.PI * .31), top * .035, '#ffffff', 0, top * .57 * Math.cos(Math.PI * .31), 0); hem.rotation.x = Math.PI / 2; towel.add(hem);
+    for (const x of [-1, 1]) towel.add(ball(top * .11, '#ff9fc0', x * top * .5, top * .22, 0, .55, 1.7, .9)); // the two ends hang down
+    const duck = new THREE.Group(); duck.add(ball(.11, '#ffd93b', 0, 0, 0, 1.25, .85, 1)); duck.add(ball(.07, '#ffd93b', .07, .11, 0)); duck.add(ball(.032, '#ff8a3d', .14, .1, 0, 1.4, .6, 1)); duck.position.set(R * .66, water + .05, R * .26);
+    g.add(rimFoam, headFoam, bubbles, rain, shower, towel, duck);
+    return { g, key: st + '|' + h, top, water, rim, R, rimFoam, headFoam, bubbles, rain, shower, towel, duck };
+  }
+  function bathPose(P, h) { // moves the bath things and says where she is: { y, ahead (towards the camera), tilt, flap }
+    const t = P.bath, s = performance.now() / 1000;
+    if (!bathObj || bathObj.key !== P.stage + '|' + h) { endBath(); bathObj = makeBath(P.stage, h); petGrp.add(bathObj.g); }
+    const B = bathObj, IN = 1.3, sit = .08;
+    B.g.position.set(P.x, 0, P.y); B.g.rotation.y = camYaw;
+    B.headFoam.visible = t > 1.7 && t < 3.9; B.bubbles.visible = t >= 1.3 && t < 3.9; B.rain.visible = B.shower.visible = t >= 3.9 && t < 5.6; B.towel.visible = t >= 5.6; B.rimFoam.visible = t < 5.6;
+    B.bubbles.children.forEach((b, i) => { const k = (s * .55 + i / 9) % 1, a = i * 2.4; b.position.set(Math.sin(a) * B.R * .8, B.water + k * 1.1, Math.cos(a) * B.R * .5); b.scale.setScalar(1 - k * .5); });
+    B.rain.children.forEach((b, i) => { const k = (s * 1.7 + i * .137) % 1, a = i * 2.4, r = .05 + (i % 3) * .07; b.position.set(Math.sin(a) * r, B.rain.userData.head - .05 - k * (B.rain.userData.head - B.water - .15), Math.cos(a) * r); });
+    B.duck.position.y = B.water + .05 + Math.sin(s * 3) * .015;
+    let y = sit, ahead = 0, tilt = 0, flap = 0;
+    if (t < IN) { // a big hop over the rim, from in front
+      const k = Math.min(1, t / .95); ahead = (1 - k) * (B.R + .35); y = sit * k + Math.sin(k * Math.PI) * (B.rim + .45); flap = Math.abs(Math.sin(s * 18)) * 1.1;
+      if (t >= .95) y = sit - Math.sin((t - .95) / (IN - .95) * Math.PI) * .1; // plop
+    } else if (t < 3.9) { tilt = Math.sin(s * 7) * .16; flap = Math.abs(Math.sin(s * 8)) * .35; }
+    else if (t < 5.6) { tilt = Math.sin(s * 14) * .07; }
+    else { y = sit + .05 + Math.abs(Math.sin(s * 7)) * .12; flap = .3; }
+    B.towel.position.set(0, y + B.top * .5, 0); B.towel.rotation.z = Math.sin(s * 11) * .12; // she is being rubbed dry
+    return { y, ahead, tilt, flap };
+  }
+  function endBath() { if (!bathObj) return; dispose(bathObj.g); petGrp.remove(bathObj.g); bathObj = null; }
+  // Where she is while riding a play thing: { u, v (tiles from its centre, v = its front), z, hu, hv (where she faces), lean, flap }
+  function ridePose(kind, s) {
+    if (kind === 'tramp') { const k = Math.abs(Math.sin(s * 4.6)); return { u: 0, v: 0, z: .22 + k * .7, flap: k * 1.1, spin: (s % 4.1) > 3.42 ? ((s % 4.1) - 3.42) / .68 * Math.PI * 2 : 0 }; }
+    if (kind === 'swing') { const a = swingAngle(s); return { u: 0, v: 1.2 * Math.sin(a), z: 1.55 - 1.2 * Math.cos(a) - .0, hu: 0, hv: 1, lean: -a * .7, flap: .15 }; }
+    const q = s % 3.6, mix = (a, b, k) => a + (b - a) * k; // slide: climb, wait at the top, slide down, cheer
+    if (q < 1.2) { const k = q / 1.2; return { u: mix(-1.0, -.56, k), v: 0, z: mix(0, .7, k) + Math.abs(Math.sin(k * Math.PI * 3)) * .07, hu: 1, hv: 0 }; }
+    if (q < 1.7) return { u: -.5, v: 0, z: .7, flap: .2 };
+    if (q < 2.6) { const k = ((q - 1.7) / .9) ** 2; return { u: mix(-.42, .85, k), v: 0, z: mix(.7, .14, k), hu: 1, hv: 0, lean: -.3, flap: 1 }; }
+    const k = (q - 2.6) / 1; return { u: .85, v: 0, z: .14 + Math.abs(Math.sin(k * Math.PI * 2)) * .25, flap: Math.abs(Math.sin(k * Math.PI * 6)) };
+  }
+  const swingAngle = s => Math.sin(s * 2.8) * .55 * Math.min(1, s / 1.2);
+  function rideAt(P) {
+    const R = P.ride, el = (performance.now() - R.t0) / 1000, end = R.dur / 1000, IN = .5, OUT = .5;
+    const s = Math.max(0, el - IN), o = ridePose(R.kind, s);
+    const turnR = (u, v) => { for (let i = 0; i < R.r; i++) [u, v] = [-v, u]; return [u, v]; };
+    const [du, dv] = turnR(o.u, o.v), face = o.hu === undefined ? null : turnR(o.hu, o.hv);
+    let x = R.x + du, y = R.y + dv, z = o.z;
+    const k = el < IN ? el / IN : el > end - OUT ? Math.max(0, (end - el) / OUT) : 1; // hop on from the floor, hop back off
+    if (k < 1) { x = P.x + (x - P.x) * k; y = P.y + (y - P.y) * k; z = z * k + Math.sin(k * Math.PI) * .35; }
+    return { x, y, z, face, lean: (o.lean || 0) * k, flap: o.flap || 0, spin: o.spin || 0, k };
+  }
+  function moveSwing() { // the seat swings with her; still when she is not on it
+    if (!world) return;
+    const R = pet && pet.ride;
+    world.traverse(o => { if (o.name === 'swing') { const on = R && R.kind === 'swing' && o.parent.userData.id === R.id; o.rotation.x = on ? -swingAngle(Math.max(0, (performance.now() - R.t0) / 1000 - .5)) : 0; } });
+  }
   function applyPet() {
+    moveSwing();
     if (!pet) return;
-    if (!petObj || petObj.stage !== pet.stage) {
+    if (!petObj || petObj.stage !== pet.stage + (pet.dirty ? 'd' : '')) {
       if (petObj) { dispose(petObj.doll.root); petGrp.remove(petObj.doll.root); petGrp.remove(petObj.bl); }
       const doll = makeDoll(pet.stage); doll.root.userData.id = '__shima';
+      if (pet.dirty) for (const [x, y, z] of [[-.22, .28, .29], [.24, .46, .25], [.08, .17, .31]]) doll.body.add(ball(.055, '#9b7a52', x, y, z, 1.3, .8, .5)); // smudges until her bath
       const bl = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: blobTex, transparent: true, depthWrite: false })); bl.rotation.x = -Math.PI / 2;
-      petGrp.add(doll.root); petGrp.add(bl); petObj = { stage: pet.stage, doll, bl, yaw: camYaw };
+      petGrp.add(doll.root); petGrp.add(bl); petObj = { stage: pet.stage + (pet.dirty ? 'd' : ''), doll, bl, yaw: camYaw };
     }
     const t = performance.now() / 1000, P = pet, D = petObj.doll, h = P.h || 1.2; let off = 0, rx = 0, rz = 0, sy = 1, flap = 0;
     if (P.anim === 'walk') { off = Math.abs(Math.sin(t * 10)) * .05; rz = Math.sin(t * 10) * .07; }
     else if (P.anim === 'hop') { off = Math.abs(Math.sin(t * 6)) * .32; flap = Math.abs(Math.sin(t * 18)) * 1.1; }
     else if (P.anim === 'peck') rx = Math.max(0, Math.sin(t * 9)) * .45;
     else if (P.anim === 'roll') rz = Math.sin(t * 5) * .42;
+    else if (P.anim === 'rub') { flap = -.45 - Math.sin(t * 8) * .25; rx = .14; } // hungry: she rubs her tummy
     else if (P.anim === 'sleep') sy = .9 + Math.sin(t * 2) * .03;
     // walking: she faces where she goes; otherwise she turns to whoever is looking
     const want = P.anim === 'walk' ? Math.atan2(P.hx, P.hy) : camYaw, diff = Math.atan2(Math.sin(want - petObj.yaw), Math.cos(want - petObj.yaw)); petObj.yaw += diff * .35;
-    D.root.position.set(P.x, (P.z || 0) + off, P.y); D.root.rotation.y = petObj.yaw; D.root.scale.setScalar(h * .92);
+    let px = P.x, py = P.y, pz = P.z || 0, size = h, spin = 0;
+    if (P.anim === 'bath' && P.bath !== null && P.bath !== undefined) { const q = bathPose(P, h); px += Math.sin(camYaw) * q.ahead; py += Math.cos(camYaw) * q.ahead; pz = q.y; rz = q.tilt; flap = q.flap; }
+    else if (P.anim === 'ride' && P.ride) {
+      const q = rideAt(P); px = q.x; py = q.y; pz = q.z; rx = q.lean; flap = q.flap; spin = q.spin; size = h * (1 - .28 * q.k); // a little smaller so she fits on it
+      if (q.face) petObj.yaw = Math.atan2(q.face[0], q.face[1]);
+    }
+    D.root.position.set(px, pz + (P.anim === 'bath' || P.anim === 'ride' ? 0 : off), py); D.root.rotation.y = petObj.yaw + spin; D.root.scale.setScalar(size * .92);
     D.body.rotation.set(rx, 0, rz); D.body.scale.set(1, sy, 1);
     const blink = (t % 4.3) < .13; D.eyes.forEach(e => { e.scale.y = P.asleep ? .14 : blink ? .2 : 1; });
     D.wings.forEach(w => { w.g.rotation.z = w.s * (.12 + flap); });
     if (D.tail) D.tail.rotation.y = Math.sin(t * (P.anim === 'walk' ? 12 : 2.4)) * .22;
-    petObj.bl.scale.set(h * .8 * (1 - off * .8), h * .8 * (1 - off * .8), 1); petObj.bl.position.set(P.x, (P.z || 0) + .015, P.y);
+    petObj.bl.scale.set(h * .8 * (1 - off * .8), h * .8 * (1 - off * .8), 1); petObj.bl.position.set(px, (P.z || 0) + .015, py); petObj.bl.visible = P.anim !== 'bath' && !(P.anim === 'ride' && P.ride);
   }
   // ---- the five things that are only pictures in the flat room, built in 3D (local space: centred on their tiles, y up, 1 = one tile)
   const MODELS = {
+    sh_tramp(g) {
+      for (let i = 0; i < 6; i++) { const a = i / 6 * Math.PI * 2; g.add(tube([Math.sin(a) * .34, 0, Math.cos(a) * .34], [Math.sin(a) * .38, .18, Math.cos(a) * .38], .03, '#b9c2cc')); }
+      const rim = ring(.4, .055, '#5fc8ee', 0, .2, 0); rim.rotation.x = Math.PI / 2; g.add(rim); g.add(cyl(.37, .37, .025, '#3d4357', 0, .2, 0, 32)); g.add(cyl(.11, .11, .005, '#ffd166', 0, .216, 0, 5));
+    },
+    sh_swing(g) {
+      for (const x of [-.46, .46]) { g.add(tube([x, 0, -.34], [x, 1.55, 0], .035, '#6fd3b6')); g.add(tube([x, 0, .34], [x, 1.55, 0], .035, '#6fd3b6')); g.add(ball(.05, '#6fd3b6', x, 1.55, 0)); }
+      g.add(tube([-.48, 1.55, 0], [.48, 1.55, 0], .04, '#6fd3b6'));
+      const sw = new THREE.Group(); sw.name = 'swing'; sw.position.y = 1.55; g.add(sw);
+      for (const x of [-.25, .25]) sw.add(tube([x, 0, 0], [x, -1.2, 0], .012, '#b9a58c'));
+      sw.add(mesh(new THREE.BoxGeometry(.58, .07, .28), '#ff8fb8', 0, -1.22, 0));
+    },
+    sh_slide(g) {
+      for (const z of [-.2, .2]) { g.add(tube([-.95, 0, z], [-.72, .72, z], .03, '#b79cf0')); g.add(tube([-.45, 0, z], [-.45, .66, z], .035, '#b79cf0')); g.add(tube([-.74, .72, z], [-.74, .98, z], .025, '#b79cf0')); g.add(tube([-.74, .98, z], [-.3, .92, z], .025, '#b79cf0')); g.add(tube([-.3, .7, z], [-.3, .92, z], .025, '#b79cf0')); }
+      for (const k of [.28, .56]) g.add(tube([-.95 + .23 * k / .72 * 1, k, -.2], [-.95 + .23 * k / .72 * 1, k, .2], .025, '#b79cf0'));
+      g.add(mesh(new THREE.BoxGeometry(.52, .07, .5), '#ffe27a', -.5, .66, 0));
+      const chute = new THREE.Group(); chute.position.set(.33, .39, 0); chute.rotation.z = Math.atan2(-.56, 1.16); g.add(chute);
+      chute.add(mesh(new THREE.BoxGeometry(1.29, .05, .38), '#ff8fb8')); for (const z of [-.2, .2]) chute.add(mesh(new THREE.BoxGeometry(1.29, .11, .045), '#ff6f9f', 0, .045, z));
+      g.add(tube([.55, 0, 0], [.55, .24, 0], .035, '#b79cf0'));
+    },
     crown(g) {
       g.add(box(-.3, -.3, 0, .3, .3, .16, '#d9566a'));
       g.add(cyl(.25, .22, .17, '#f6c640', 0, .26, 0, 32, true)); const base = ring(.225, .025, '#e0a824', 0, .18, 0); base.rotation.x = Math.PI / 2; g.add(base);
@@ -318,14 +420,14 @@ export function createRoom3D(host, imgs, opts = {}) {
       g.add(tube(H, [.16, .66, 0], .018, frame)); g.add(tube([.16, .66, -.14], [.16, .66, .14], .018, dark)); g.add(ball(.032, '#e8645a', .16, .66, -.15)); g.add(ball(.032, '#e8645a', .16, .66, .15));
     }
   };
-  function setPet(P) { pet = P; applyPet(); draw(); }
+  function setPet(P) { pet = P; petGrp.visible = !!P; applyPet(); draw(); }
   let lastTh = 0, lastSnap = null;
   function draw() { if (lastSnap) render(lastSnap, lastTh); }
   function render(S, th) {
     lastSnap = S; lastTh = th;
     const r = canvas.getBoundingClientRect(), w = Math.max(2, Math.round(r.width)), h = Math.max(2, Math.round(r.height));
     if (size[0] !== w || size[1] !== h) { size = [w, h]; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); }
-    const s = JSON.stringify([S.N, S.lv, S.wall, S.floor, S.features, S.wallArt, S.parts]);
+    const s = JSON.stringify([S.N, S.lv, S.wall, S.floor, S.features, S.wallArt, S.parts, S.lights]);
     if (s !== sig) { if (world) { scene.remove(world); dispose(world); } world = build(S); scene.add(world); sig = s; }
     // the app's angle th (0 = the original view, +th turns the room the same way as the picture room)
     const N = S.N, c = new THREE.Vector3(N / 2, S.WH * .3, N / 2), az = (45 - th) * Math.PI / 180, el = 33 * Math.PI / 180, dist = fitDist(N, WHs(S), camera.aspect) / zoom;
@@ -342,7 +444,45 @@ export function createRoom3D(host, imgs, opts = {}) {
       if (best) best.userData.sign.visible = true;
     }
     applyPet();
+    overlay(S);
     renderer.render(scene, camera);
+    if (opts.onDraw) opts.onDraw(canvas);
+  }
+  function overlay(S) {
+    if (over) { scene.remove(over); dispose(over); over = null; }
+    if (!S.grid && !S.ghost) return;
+    over = new THREE.Group(); const N = S.N, G = S.ghost;
+    if (S.grid) { const pts = []; for (let i = 0; i <= N; i++) pts.push(new THREE.Vector3(i, .02, 0), new THREE.Vector3(i, .02, N), new THREE.Vector3(0, .02, i), new THREE.Vector3(N, .02, i)); over.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({ color: 0xfff3d6, transparent: true, opacity: .55 }))); }
+    if (G) {
+      const mat = new THREE.MeshBasicMaterial({ color: G.ok ? 0x2ecc71 : 0xe5484d, transparent: true, opacity: .6, side: THREE.DoubleSide, depthWrite: false, depthTest: false }); // drawn over the things, so a red patch is seen under the one in the way
+      if (G.wall) { const m = wallPanel(G.wall, G.a0 - .1, G.a1 + .1, G.z0 - .1, G.z1 + .1, N, '#ffffff', .05); m.material.dispose(); m.material = mat; over.add(m); }
+      else { const m = new THREE.Mesh(new THREE.PlaneGeometry(G.x1 - G.x0, G.y1 - G.y0), mat); m.rotation.x = -Math.PI / 2; m.position.set((G.x0 + G.x1) / 2, .04, (G.y0 + G.y1) / 2); over.add(m); const edge = new THREE.LineSegments(new THREE.EdgesGeometry(m.geometry), new THREE.LineBasicMaterial({ color: G.ok ? 0x2ecc71 : 0xff2a35, depthTest: false, transparent: true })); edge.rotation.copy(m.rotation); edge.position.copy(m.position); edge.scale.setScalar(1.12); over.add(edge); }
+    }
+    scene.add(over);
+  }
+  const rayAt = (cx, cy) => { const r = canvas.getBoundingClientRect(); ndc.set((cx - r.left) / r.width * 2 - 1, -((cy - r.top) / r.height * 2 - 1)); camera.updateMatrixWorld(); ray.setFromCamera(ndc, camera); return ray.ray; };
+  function ground(cx, cy) { const p = rayAt(cx, cy).intersectPlane(new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), new THREE.Vector3()); return p ? { x: p.x, y: p.z } : null; }
+  function wallAt(cx, cy, names) { // the nearer of these walls under the finger (beyond its ends counts too, so dragging never gets stuck)
+    if (!world) return null;
+    const N = world.userData.N, R = rayAt(cx, cy), P = { B: [[0, 0, 1], 0], F: [[0, 0, -1], N], L: [[1, 0, 0], 0], R: [[-1, 0, 0], N] };
+    let best = null;
+    for (const w of names) { const p = R.intersectPlane(new THREE.Plane(new THREE.Vector3(...P[w][0]), P[w][1]), new THREE.Vector3()); if (!p) continue; const a = w === 'B' || w === 'F' ? p.x : p.z, out = Math.max(0, -a, a - N), dist = p.distanceTo(R.origin) + out * 100; if (!best || dist < best.dist) best = { wall: w, a, dist }; }
+    return best;
+  }
+  // a small picture of one thing on its own, for the shop
+  async function thumb(spec) {
+    const keys = spec.pet !== undefined ? [] : spec.wall ? [spec.wall.img] : spec.parts.filter(p => p.t === 'i').map(p => p.em);
+    for (const k of keys) if (k && imgs[k]) { const t = imgTex(k); for (let i = 0; i < 100 && !(t.image && t.image.complete); i++) await new Promise(res => setTimeout(res, 20)); }
+    const sc = new THREE.Scene(), g = new THREE.Group(); sc.add(g); sc.add(new THREE.HemisphereLight(0xfff4e4, 0xe8cdb4, 1.9)); const d = new THREE.DirectionalLight(0xffe9c8, 1); d.position.set(-3, 6, 4); sc.add(d);
+    if (spec.wall) { const W = spec.wall, t = W.img ? imgTex(W.img) : null; g.add(wallPanel('B', 0, W.w, 0, W.h, 1, W.color, 0, t)); }
+    else if (spec.pet !== undefined) g.add(makeDoll(spec.pet).root);
+    else addParts(g, spec.parts);
+    const bb = new THREE.Box3().setFromObject(g), c = bb.getCenter(new THREE.Vector3()), rad = bb.getSize(new THREE.Vector3()).length() / 2;
+    const cam = new THREE.PerspectiveCamera(28, 200 / 170, .1, 200), az = spec.wall ? 0 : spec.pet !== undefined ? .35 : Math.PI / 4, el = spec.wall ? 0 : (spec.pet !== undefined ? 10 : 28) * Math.PI / 180, dist = rad / Math.sin(14 * Math.PI / 180) * (spec.pet !== undefined ? .7 : .92);
+    cam.position.set(c.x + Math.cos(el) * Math.sin(az) * dist, c.y + Math.sin(el) * dist, c.z + Math.cos(el) * Math.cos(az) * dist); cam.lookAt(c);
+    renderer.setSize(200, 170, false); renderer.render(sc, cam); const url = canvas.toDataURL(); size = [0, 0];
+    g.traverse(o => { if (o.geometry) o.geometry.dispose(); });
+    return url;
   }
   // ---- tap: which item (or stairs) is under this screen point? -> { id } | { stairs: floor } | null
   const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
@@ -392,5 +532,5 @@ export function createRoom3D(host, imgs, opts = {}) {
       fl(b, [{ opacity: 0, transform: 'translateY(6px)' }, { opacity: 1, transform: 'translateY(0)', offset: .12 }, { opacity: 1, offset: .85 }, { opacity: 0 }], 1900);
     }
   }
-  return { render, canvas: wrap, pick, react, setZoom, setPet, get zoom() { return zoom; }, destroy() { if (world) dispose(world); renderer.dispose(); wrap.remove(); } };
+  return { render, canvas: wrap, pick, ground, wallAt, thumb, react, setZoom, setPet, get zoom() { return zoom; }, destroy() { if (world) dispose(world); renderer.dispose(); wrap.remove(); } };
 }
