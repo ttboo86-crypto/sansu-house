@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<meta name="sansu-pwa-version" content="20261222023553">
+<meta name="sansu-pwa-version" content="20261222232307">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="さんすうハウス">
 <meta name="theme-color" content="#1d8e9c">
@@ -619,6 +619,10 @@ body.is-home::before { content: ""; position: fixed; inset: 0; z-index: 0; point
 .note { font-size: .92rem; }
 #scrHome .lvl .ld { font-size: .88rem; }
 #scrHome .gtab small, #scrHome .navbtn small, #scrHome .isle .sub, #scrHome #houseSub, #scrHome #petSub, #scrHome .ta span span { font-size: .875rem; }
+/* the parents' screen opens after a 2 s press; the button fills up meanwhile */
+#scrHome #btnParents { background: linear-gradient(var(--sun), var(--sun)) no-repeat 0 0 / 0 100%, var(--card); -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+#scrHome #btnParents.holding { background-size: 100% 100%, auto; transition: background-size 2s linear; }
+.undobox { display: grid; gap: 8px; }
 #scrHome .navbtn { font-size: .92rem; padding-inline: 2px; min-height: 72px; align-content: center; }
 .item .tag { font-size: .8rem; }
 .item .price small, .item.have .price, .item.stored .price, .item.locked .price, .item.arm .price { font-size: .875rem; }
@@ -879,7 +883,9 @@ body.is-home::before { content: ""; position: fixed; inset: 0; z-index: 0; point
       <div class="row"><label for="optSound">おと</label><input type="checkbox" id="optSound"></div>
       <div class="row"><label for="optUnlock">すべての 学年・レベルを ひらく</label><input type="checkbox" id="optUnlock"></div>
       <div class="row"><label for="optReplay">クリアした レベルも もういちど あそべるように する</label><input type="checkbox" id="optReplay"></div>
-      <div class="row"><span class="note">きろく・スタンプ・おうち・しまちゃんを すべて けします</span><button class="danger" id="btnReset">きろくを けす</button></div>
+      <div class="row"><span class="note">きろく・スタンプ・おうち・しまちゃんを すべて けします(7日以内なら、この端末で元に戻せます)</span><button class="danger" id="btnReset">きろくを けす</button></div>
+      <div class="undobox" id="undoBox"></div>
+      <p class="note" id="undoMsg" role="status"></p>
     </div>
     <div class="panel">
       <h3>内容について</h3>
@@ -961,7 +967,8 @@ function storeLocal() {
   idb.set(STORE, s);
 }
 function save() { D.savedAt = Date.now(); storeLocal(); cloudSave(); }
-const hasProgress = x => !!x && (x.solved > 0 || Object.keys(x.days || {}).length > 0 || (x.stamps || []).length > 0);
+// A day that only holds its three missions (see dayMissions) is not progress.
+const hasProgress = x => !!x && (x.solved > 0 || Object.values(x.days || {}).some(d => d && (d.sets > 0 || d.ta > 0)) || (x.stamps || []).length > 0);
 
 const STAMPS = ['🐶','🐱','🐭','🐹','🐰','🦊','🐻','🐼','🐨','🐯','🦁','🐮','🐷','🐸','🐵','🐔','🐧','🐤','🦆','🦉','🐺','🐴','🦄','🐝','🐞','🦋','🐢','🐙','🦀','🐳'];
 
@@ -1419,11 +1426,12 @@ function seeded(str) {
   for (const ch of str) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619); }
   return () => { h = Math.imul(h ^ (h >>> 15), 2246822507); h = Math.imul(h ^ (h >>> 13), 3266489909); h ^= h >>> 16; return (h >>> 0) / 4294967296; };
 }
-// Same three missions all day long: the first is always easy, the other two change with the date.
-function missionsFor(k) {
+// Three missions for a day: the first is always easy, the other two change with the date. `kept` = the ids saved for that day.
+function missionsFor(k, kept) {
   // The unit mission only names a unit that still has a level left to play.
   const rnd = seeded(k), us = unitsOf(topGrade()), av = us.filter(x => [0, 1, 2].some(li => playable(x.ci, li))), pool0 = av.length ? av : us;
-  const u = pool0[Math.floor(rnd() * pool0.length)].c;
+  const drawn = pool0[Math.floor(rnd() * pool0.length)].c, keptUnit = kept && kept.find(x => x.startsWith('unit:')), u = keptUnit ? COURSES.find(c => 'unit:' + c.id === keptUnit) : drawn;
+  if (!u) return missionsFor(k);
   const pool = [
     { id: 'sets2', text: 'セットを 2かい やりきる', ok: d => d.sets >= 2 },
     { id: 'ta', text: '60びょう チャレンジを 1かい', ok: d => d.ta >= 1 },
@@ -1432,9 +1440,18 @@ function missionsFor(k) {
     { id: 'combo5', text: '5れんぞくで せいかい', ok: d => d.maxCombo >= 5 },
     { id: 'unit', text: `「${u.name}」(${u.g}ねん)で 1セット`, ok: d => d.courses.includes(u.id) },
   ];
+  const set1 = { id: 'set1', text: 'セットを 1かい やりきる', ok: d => d.sets + d.ta >= 1 };
+  if (kept) { const ms = kept.map(x => [set1, ...pool].find(m => m.id === x.split(':')[0])); return ms.length === 3 && ms.every(Boolean) ? ms : missionsFor(k); }
   const a = pool.splice(Math.floor(rnd() * pool.length), 1)[0];
   const b = pool.splice(Math.floor(rnd() * pool.length), 1)[0];
-  return [{ id: 'set1', text: 'セットを 1かい やりきる', ok: d => d.sets + d.ta >= 1 }, a, b];
+  return [set1, a, b].map(m => m.id === 'unit' ? { ...m, key: 'unit:' + u.id } : m);
+}
+// Today's three missions, chosen once and kept in the day's record: clearing a level later that day must not swap them.
+// Only memory is changed here (like ensurePlaced); the next real save stores it, and until then the choice comes out the same.
+function dayMissions() {
+  const d = today();
+  if (!Array.isArray(d.missions)) d.missions = missionsFor(todayKey()).map(m => m.key || m.id);
+  return missionsFor(todayKey(), d.missions);
 }
 const BADGES = [
   { id: 's3', em: '🥉', name: '3にち れんぞく', pts: 20, ok: () => D.bestStreak >= 3 },
@@ -1456,7 +1473,7 @@ function reward(kind, { correct = 0, solved = 0, stars = 0, combo = 0, cid = nul
   if (correct) gains.push([kind === 'set' ? `1かいめで せいかい ${correct}もん` : `せいかい ${correct}もん`, correct]);
   if (stars) gains.push([`★ ${stars}こ`, stars * 2]);
   if (first) gains.push(['きょう はじめての べんきょう', 10]);
-  missionsFor(todayKey()).forEach(m => {
+  dayMissions().forEach(m => {
     if (!d.done.includes(m.id) && m.ok(d)) { d.done.push(m.id); gains.push([`ミッション「${m.text}」`, 5]); }
   });
   if (!d.all && d.done.length >= 3) { d.all = true; gains.push(['ミッション ぜんぶ たっせい!', 10]); }
@@ -2724,8 +2741,9 @@ function glyphHTML(c) {
   const cls = /^[ぁ-ん]+$/.test(c.glyph) ? ' jp' : c.glyph.length > 2 ? ' sm' : '';
   return `<div class="glyph${cls}">${c.glyph}</div>`;
 }
+let homeDay = ''; // the date the home screen was drawn for
 function renderHome() {
-  const tk = todayKey(), td = dayOf(tk), st = streak(), left = 3 - td.done.length, g = curGrade();
+  const tk = homeDay = todayKey(), td = dayOf(tk), st = streak(), left = 3 - td.done.length, g = curGrade();
   const nm = D.name ? `${D.name}さん、` : '';
   let line;
   if (D.note) { line = D.note; D.note = ''; save(); }
@@ -2739,7 +2757,7 @@ function renderHome() {
   $('#chipStamps').textContent = D.stamps.length;
   $('#navStamps').textContent = D.stamps.length;
   $('#missionCard').innerHTML = '<div class="mhead"><b>きょうの ミッション</b><span>ぜんぶ たっせいで 🐚+10 ボーナス</span></div><ul>' +
-    missionsFor(tk).map(m => {
+    dayMissions().map(m => {
       const ok = td.done.includes(m.id);
       return `<li class="${ok ? 'done' : ''}"><span class="ck">${ok ? '✓' : ''}</span><span class="mt">${m.text}</span><span class="pt">🐚+5</span></li>`;
     }).join('') + '</ul>';
@@ -2798,7 +2816,9 @@ $('#gtabs').addEventListener('click', e => {
 $('#testArea').addEventListener('click', e => { const b = e.target.closest('[data-test]'); if (b) { sfx('tap'); startTest(+b.dataset.test); } });
 
 /* ---------- quiz flow ---------- */
-let S = null, taTimer = null;
+let S = null, taTimer = null, nextTimer = 0;
+// The short wait before the next question; dropped when the set is left or another one starts.
+function nextSoon(ms) { clearTimeout(nextTimer); nextTimer = setTimeout(() => { S.pos++; nextQ(); }, ms); }
 function buildSet(gen) {
   const keys = new Set(), qs = [];
   let guard = 0;
@@ -2807,6 +2827,7 @@ function buildSet(gen) {
   return qs;
 }
 function beginSet(extra) {
+  clearTimeout(nextTimer);
   S = { mode: 'set', pos: 0, first: 0, combo: 0, maxCombo: 0, ...extra };
   S.marks = Array(S.queue.length).fill('');
   $('#dots').hidden = false; $('#timer').hidden = true; $('#taCount').hidden = true;
@@ -2820,6 +2841,7 @@ function startTest(g) {
   beginSet({ test: g, queue: shuffle(qs).map((q, n) => ({ ...q, n })) });
 }
 function startTA() {
+  clearTimeout(nextTimer);
   const g = curGrade();
   S = { mode: 'ta', g, count: 0, tries: 0, combo: 0, maxCombo: 0, end: Date.now() + 60000, pos: 0, queue: [] };
   $('#dots').hidden = true; $('#timer').hidden = false; $('#taCount').hidden = false;
@@ -3234,12 +3256,12 @@ function judge(ok, picked) {
     comboEl.textContent = S.combo >= 3 ? `${S.combo}れんぞく せいかい!` : '';
     comboEl.classList.remove('pop'); void comboEl.offsetWidth; if (S.combo >= 3) comboEl.classList.add('pop');
     showFb(`<div class="fb ok"><b>${pick(PRAISE)}</b></div>`);
-    setTimeout(() => { S.pos++; nextQ(); }, S.mode === 'ta' ? 350 : 850);
+    nextSoon(S.mode === 'ta' ? 350 : 850);
   } else {
     S.combo = 0; comboEl.textContent = ''; sfx('ng'); shakeCard();
     if (S.mode === 'ta') {
       showFb(`<div class="fb ng"><div class="fbhead">こたえは <b>${q.ansText}</b></div></div>`);
-      setTimeout(() => { S.pos++; nextQ(); }, 1000);
+      nextSoon(1000);
       return;
     }
     if (!q.isRetry) S.queue.push({ ...q, isRetry: true });
@@ -3256,7 +3278,7 @@ function showFb(html) {
   $('#inputArea').hidden = true;
   $('#fb').innerHTML = html; $('#fb').hidden = false;
 }
-$('#btnQuit').addEventListener('click', () => { clearInterval(taTimer); clearTimeout(KZ.t); S = null; renderHome(); show('Home'); });
+$('#btnQuit').addEventListener('click', () => { clearInterval(taTimer); clearTimeout(nextTimer); clearTimeout(KZ.t); S = null; renderHome(); show('Home'); });
 
 /* ---------- results ---------- */
 function awardStamp() {
@@ -3266,6 +3288,7 @@ function awardStamp() {
 }
 const stampHTML = s => `<div class="stampbox"><span class="em">${s}</span><small>あたらしい スタンプ ゲット!</small></div>`;
 function finishSet() {
+  dayMissions(); // fixed before the stars change (the day may have turned during the set)
   if (S.test) return finishTest();
   const total = S.marks.length, sc = S.first;
   const stars = sc === total ? 3 : sc >= 8 ? 2 : sc >= 6 ? 1 : 0;
@@ -3414,8 +3437,8 @@ function freeDots() {
 }
 // ---- real 3D room (the only room in the PWA; the file room3d/room3d.js is not in the artifact version) ----
 const R3 = { api: null, loading: false, on: ONLY3D, studio: null, thumbs: {} };
-// ---- しまちゃん (the Shimaenaga from ひらがなハウス; one only, five stages that follow the house level: 1-2 egg, 3-4 chick, 5-6 child, 7-8 youth, 9-10 adult) ----
-const SHIMA_STAGE = () => Math.min(4, Math.floor((roomLv() - 1) / 2)), SHIMA_NAMES = ['たまご', 'ひな', 'こども', 'わかもの', 'おとな'];
+// ---- しまちゃん (the Shimaenaga from ひらがなハウス; one only, five stages that follow the level of floor 1, whichever floor is on screen: 1-2 egg, 3-4 chick, 5-6 child, 7-8 youth, 9-10 adult) ----
+const SHIMA_STAGE = () => Math.min(4, Math.floor((roomLv(1) - 1) / 2)), SHIMA_NAMES = ['たまご', 'ひな', 'こども', 'わかもの', 'おとな'];
 const ANIMALS_HIDDEN_3D = ANIMALS; // real 3D shows しまちゃん instead of these picture animals
 // Real 3D draws only what it can build well (boxes, wall pictures). A thing made only of flat emoji / pictures (the fountain, the bike, the guitar, the crown...) is left out of the 3D room (Tatsuya, 12-21: what cannot be made well is not needed); the picture room still has it.
 const MODELS_3D = new Set(['crown', 'fountain', 'xmas', 'guitar', 'bike', 'sh_tramp', 'sh_swing', 'sh_slide']); // picture-only things that have their own 3D model in room3d.js
@@ -3970,17 +3993,76 @@ function renderParents() {
   $('#optReplay').checked = D.replay;
   $('#btnReset').textContent = 'きろくを けす';
   delete $('#btnReset').dataset.arm;
+  renderUndo();
 }
-$('#btnParents').addEventListener('click', () => { renderParents(); show('Parents'); });
+// A tap only shows how to get in (written for grown-ups); pressing for 2 seconds opens the screen.
+const HOLD_MS = 2000;
+(() => {
+  const b = $('#btnParents'); let t = 0;
+  const stop = () => { if (!t) return; clearTimeout(t); t = 0; b.classList.remove('holding'); const s = b.querySelector('small'); s.textContent = '保護者の方は2秒長押し'; };
+  const start = () => { if (t) return; b.classList.add('holding'); t = setTimeout(() => { t = 0; b.classList.remove('holding'); sfx('tap'); renderParents(); show('Parents'); }, HOLD_MS); };
+  b.addEventListener('pointerdown', e => { if (e.button) return; start(); });
+  ['pointerup', 'pointercancel', 'pointerleave', 'blur'].forEach(n => b.addEventListener(n, stop));
+  b.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); if (!e.repeat) start(); } });
+  b.addEventListener('keyup', stop);
+  b.addEventListener('contextmenu', e => e.preventDefault());
+})();
+/* ---- erased records are kept for 7 days, apart from the record itself (localStorage + IndexedDB, this device only) ---- */
+const UNDO = 'kazunoshima-undo', UNDO_MS = 7 * 864e5;
+const undoLive = l => (Array.isArray(l) ? l : []).filter(u => u && u.state && u.at > Date.now() - UNDO_MS).sort((a, b) => b.at - a.at);
+const undoParse = s => { try { return undoLive(JSON.parse(s)); } catch (e) { return []; } };
+let undoList = [];
+// -> true only when the copy can really be read back from one of the two stores
+async function undoStore(list) {
+  const s = JSON.stringify(list); let ok = false;
+  try { localStorage.setItem(UNDO, s); ok = localStorage.getItem(UNDO) === s; } catch (e) {}
+  idb.set(UNDO, s);
+  if (!ok) ok = await idb.get(UNDO) === s;
+  if (ok) undoList = list;
+  return ok;
+}
+async function undoLoad() {
+  let l = []; try { l = undoParse(localStorage.getItem(UNDO)); } catch (e) {}
+  undoList = l;
+  const raw = await idb.get(UNDO), more = undoParse(raw).filter(u => !undoList.some(x => x.at === u.at));
+  if (more.length) undoList = undoLive([...undoList, ...more]);
+  if (raw && JSON.stringify(undoList) !== raw) undoStore(undoList); // also drops what is older than 7 days
+}
+// The list with the present record added (an empty record is not worth a place).
+const undoWith = list => hasProgress(D) || D.shells > 0 || D.items.length > 0 ? undoLive([{ at: Date.now(), state: JSON.parse(JSON.stringify(D)) }, ...list]) : undoLive(list);
+function renderUndo() {
+  undoList = undoLive(undoList);
+  $('#undoMsg').textContent = '';
+  $('#undoBox').innerHTML = undoList.map(u => {
+    const t = new Date(u.at).toLocaleString('ja-JP', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' }), days = Object.values(u.state.days || {}).filter(x => x.sets + x.ta > 0).length;
+    return `<button class="bigbtn alt" data-undo="${u.at}">元に戻す<br><small>${t} までの記録(学習${days}日・🐚${+u.state.shells || 0})</small></button>`;
+  }).join('');
+}
+$('#undoBox').addEventListener('click', async e => {
+  const b = e.target.closest('[data-undo]'), u = b && undoLive(undoList).find(x => x.at === +b.dataset.undo);
+  if (!u || b.disabled) return;
+  b.disabled = true;
+  // the present record takes the place of the one that comes back, so nothing is lost either way
+  if (!await undoStore(undoWith(undoList.filter(x => x !== u)))) { b.disabled = false; $('#undoMsg').textContent = '今の記録を残せなかったため、元に戻すのを中止しました。端末の空き容量を確認してください。'; return; }
+  D = { ...migrate(u.state), sound: D.sound }; viewFloor = 1;
+  save(); renderParents();
+  $('#undoMsg').textContent = '記録を元に戻しました。';
+});
 $('#kidName').addEventListener('change', e => { D.name = e.target.value.trim(); save(); });
 $('#optSound').addEventListener('change', e => { D.sound = e.target.checked; save(); });
 $('#optUnlock').addEventListener('change', e => { D.unlockAll = e.target.checked; save(); });
 $('#optReplay').addEventListener('change', e => { D.replay = e.target.checked; save(); });
-$('#btnReset').addEventListener('click', e => {
+$('#btnReset').addEventListener('click', async e => {
   const b = e.currentTarget;
+  if (b.disabled) return;
   if (!b.dataset.arm) { b.dataset.arm = '1'; b.textContent = 'ほんとうに けす?(もう1かい おす)'; return; }
-  D = { ...fresh(), sound: D.sound, name: D.name };
+  b.disabled = true;
+  const kept = await undoStore(undoWith(undoList));
+  b.disabled = false;
+  if (!kept) { renderParents(); $('#undoMsg').textContent = '元に戻すための控えを残せなかったため、消すのを中止しました。端末の空き容量を確認してください。'; return; }
+  D = { ...fresh(), sound: D.sound, name: D.name }; viewFloor = 1;
   save(); renderParents();
+  $('#undoMsg').textContent = '記録を消しました。7日以内なら「元に戻す」で戻せます。';
 });
 document.querySelectorAll('.back').forEach(b => b.addEventListener('click', () => { editMode = false; closeSheet(); petGameEnd(); renderHome(); show('Home'); }));
 
@@ -4087,12 +4169,13 @@ function petDraw() { // the doll (real 3D when it is on) or the drawing
     stage.innerHTML = '<div class="petart" data-anim="' + anim + '">' + sv + '</div>';
   }
 }
+const PET_FULL = 95; // the meter looks full from here on: a meal would only waste shells
 function renderPet() {
-  const m = petNow();
+  const m = petNow(), full = m.onaka >= PET_FULL;
   $('#petShells').textContent = D.shells;
   $('#petMeters').innerHTML = [['onaka', '🍚 おなか'], ['kigen', '🎵 きげん'], ['kirei', '✨ きれい']].map(([k, n]) => '<div class="meter' + (m[k] < 34 ? ' low' : '') + '"><span>' + n + '</span><i><b style="width:' + Math.round(m[k]) + '%"></b></i></div>').join('');
-  $('#feedNote').textContent = D.pet.fed >= MEALS_A_DAY ? 'きょうは おしまい' : '🐚' + MEAL_PRICE + ' あと' + (MEALS_A_DAY - D.pet.fed) + 'かい';
-  $('#btnFeed').disabled = !!petBath || D.pet.fed >= MEALS_A_DAY || D.shells < MEAL_PRICE;
+  $('#feedNote').textContent = D.pet.fed >= MEALS_A_DAY ? 'きょうは おしまい' : full ? 'おなか いっぱい' : '🐚' + MEAL_PRICE + ' あと' + (MEALS_A_DAY - D.pet.fed) + 'かい';
+  $('#btnFeed').disabled = !!petBath || full || D.pet.fed >= MEALS_A_DAY || D.shells < MEAL_PRICE;
   petDraw();
 }
 function openPet() { sfx('tap'); editMode = false; petBath = null; petBathButtons(); petGameEnd(); show('Pet'); $('#petStage').dataset.key = ''; renderPet(); $('#petSay').textContent = shimaNight() ? 'すやすや… (よるは ねる じかん)' : petWish(); }
@@ -4106,7 +4189,7 @@ function gameNext() {
   $('#gameAns').innerHTML = [...set].sort(() => Math.random() - .5).map(v => '<button class="bigbtn" data-v="' + v + '">' + v + '</button>').join('');
   $('#gameNote').textContent = (petGame.n + 1) + ' / 5もん';
 }
-$('#btnFeed').addEventListener('click', () => { petNow(); if (D.pet.fed >= MEALS_A_DAY || D.shells < MEAL_PRICE) return; D.shells -= MEAL_PRICE; D.pet.fed++; petAdd('onaka', 40); sfx('pop'); petDo('peck', 2200, 'もぐもぐ… おいしい!'); renderPet(); });
+$('#btnFeed').addEventListener('click', () => { if (petNow().onaka >= PET_FULL || D.pet.fed >= MEALS_A_DAY || D.shells < MEAL_PRICE) return; D.shells -= MEAL_PRICE; D.pet.fed++; petAdd('onaka', 40); sfx('pop'); petDo('peck', 2200, 'もぐもぐ… おいしい!'); renderPet(); });
 $('#btnBath').addEventListener('click', petBathStart);
 $('#btnPlay').addEventListener('click', () => { sfx('tap'); petGame = { n: 0, good: 0 }; $('#petGame').hidden = false; petDo('hop', 1500, 'さんすうで あそぼう!'); gameNext(); $('#petGame').scrollIntoView({ block: 'nearest' }); });
 $('#gameAns').addEventListener('click', e => {
@@ -4218,7 +4301,7 @@ function prepRestore() {
 }
 $('#bkLoad').addEventListener('click', () => {
   if (!pending) return prepRestore();
-  D = { ...migrate(pending), sound: D.sound };
+  D = { ...migrate(pending), sound: D.sound }; viewFloor = 1;
   save(); renderParents();
   $('#bkMsg').textContent = 'バックアップから もとに戻しました!';
   $('#bkText').closest('details').open = true;
@@ -4325,13 +4408,16 @@ async function cloudInit() {
     await cloudPull();
   } catch (e) { setCloud('off'); }
 }
+// Back in the app on another day: the home screen shows that day's missions and streak.
 document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible' && !$('#scrHome').hidden && homeDay !== todayKey()) renderHome();
   if (document.visibilityState === 'visible' && cloud.ref && !cloud.busy && !drag && $('#scrQuiz').hidden) cloudPull();
 });
 
 renderHome();
 spritesInit();
 setCloud('checking');
+undoLoad();
 // Recover from the IndexedDB copy when it is newer than localStorage, then sync with the cloud copy.
 idb.get(STORE).then(s => {
   if (!s) { if (hasProgress(D)) storeLocal(); return; }
