@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<meta name="sansu-pwa-version" content="20261223000301">
+<meta name="sansu-pwa-version" content="20261223061418">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="さんすうハウス">
-<meta name="theme-color" content="#1d8e9c">
+<meta name="theme-color" content="#ffb0c6">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -24,46 +24,40 @@ img { max-width: 100%; }
 <style>
 /* Layout: one column — home (missions, my house, grade tabs, units) → question card with a big number pad under it */
 :root {
-  --bg: #fdf5e2;
-  --paper: #ffffff;
-  --ink: #1c3a44;
-  --muted: #5f7a82;
-  --line: #eadcbc;
-  --sea: #1d8e9c;
-  --sea-ink: #ffffff;
-  --sea-soft: #d5eff0;
-  --coral: #f2644d;
-  --sun: #ffbf2e;
-  --leaf: #33a874;
-  --plum: #8d6ad8;
-  --wrong: #d9434a;
-  --wrong-soft: #fde7e4;
-  --ok-soft: #e1f5ea;
-  --hand-min: #1f5f9e;
-  --star-off: #e6dcc6;
-  --sky: #bfe8f2; --sky2: #eaf7f2; --grass: #6cc56f;
-  --room1: #fff8ec; --room2: #f1e1c6;
+  --bg: #fff1ee; --paper: #fffdfa; --ink: #553f4c; --muted: #7b6371; --line: #f3d5d4;
+  --sea: #b5446d; --sea-ink: #ffffff; --sea-soft: #ffe3eb; /* the accent: her cheeks */
+  --coral: #b5402c; --sun: #ffcf5c; --leaf: #1f7350; --plum: #8663c9;
+  --wrong: #c93f3a; --wrong-soft: #ffe6da; --ok-soft: #dcf5e6; --hand-min: #3f74b5; --star-off: #f0dcd6;
+  --sky: #cfe9ff; --sky2: #eef8ff; --grass: #8fd6a4;
+  --room1: #fff8ec; --room2: #f6e2d6;
+  /* felt: the soft thickness under cards, the stitches, and the coloured pieces (always with dark letters) */
+  --edge: #f0c6cb; --stitch: #f3c3cc; --fill: #ffe9ec; --glow: #d98a9a2e;
+  --pink: #ffb0c6; --pink-e: #ea86a3; --butter: #ffdf8f; --butter-e: #ecbd58; --mint: #b5ecd0; --mint-e: #7fcba6; --lav: #dccbf8; --lav-e: #b59be3; --skyb: #c3e4fb; --skyb-e: #8fc3e8; --on: #53303f;
+  --ok-ink: #1f7350; --stage: radial-gradient(circle at 50% 38%, #fffaf0 0%, #ffe6ee 45%, #cfe9ff 100%);
+  --felt: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='f' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.55 .7' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .55 0 0 0 0 .36 0 0 0 0 .4 0 0 0 .55 -.2'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23f)' opacity='.3'/%3E%3C/svg%3E");
   --font-ui: "Zen Maru Gothic", "Hiragino Maru Gothic ProN", "BIZ UDPGothic", "Meiryo", sans-serif;
   --font-num: "Fredoka", "Zen Maru Gothic", "Arial Rounded MT Bold", sans-serif;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --bg: #0e2a31; --paper: #153a43; --ink: #eef7f5; --muted: #a2c0c4; --line: #26535d;
-    --sea: #3cc0cc; --sea-ink: #062126; --sea-soft: #1c4a53;
-    --coral: #ff8470; --sun: #ffcb52; --leaf: #4ccf91; --plum: #b39bf0;
-    --wrong: #ff7b80; --wrong-soft: #4a2a2f; --ok-soft: #1d4a3a; --hand-min: #8cc4ff; --star-off: #2f5a63;
-    --sky: #1b3a5c; --sky2: #2a5570; --grass: #3f8f52;
-    --room1: #2c4c55; --room2: #163238;
+    --bg: #2c222e; --paper: #3b2f3d; --ink: #fff0f2; --muted: #d0b8c6; --line: #57455a;
+    --sea: #ffa6c1; --sea-ink: #45202f; --sea-soft: #573a4c;
+    --coral: #ff9d86; --sun: #ffd36b; --leaf: #7fdcae; --plum: #c4aef5;
+    --wrong: #ff9a90; --wrong-soft: #55353a; --ok-soft: #2f4d42; --hand-min: #9ccbff; --star-off: #5d4a5d;
+    --sky: #3d3a5c; --sky2: #4a4568; --grass: #5b9c74;
+    --room1: #4a3b4a; --room2: #372b39;
+    --edge: #1f1721; --stitch: #6d5569; --fill: #4a3a4a; --glow: #0000002e; --ok-ink: #7fdcae;
     color-scheme: dark;
   }
 }
 :root[data-theme="dark"] {
-  --bg: #0e2a31; --paper: #153a43; --ink: #eef7f5; --muted: #a2c0c4; --line: #26535d;
-  --sea: #3cc0cc; --sea-ink: #062126; --sea-soft: #1c4a53;
-  --coral: #ff8470; --sun: #ffcb52; --leaf: #4ccf91; --plum: #b39bf0;
-  --wrong: #ff7b80; --wrong-soft: #4a2a2f; --ok-soft: #1d4a3a; --hand-min: #8cc4ff; --star-off: #2f5a63;
-  --sky: #1b3a5c; --sky2: #2a5570; --grass: #3f8f52;
-  --room1: #2c4c55; --room2: #163238;
+  --bg: #2c222e; --paper: #3b2f3d; --ink: #fff0f2; --muted: #d0b8c6; --line: #57455a;
+    --sea: #ffa6c1; --sea-ink: #45202f; --sea-soft: #573a4c;
+    --coral: #ff9d86; --sun: #ffd36b; --leaf: #7fdcae; --plum: #c4aef5;
+    --wrong: #ff9a90; --wrong-soft: #55353a; --ok-soft: #2f4d42; --hand-min: #9ccbff; --star-off: #5d4a5d;
+    --sky: #3d3a5c; --sky2: #4a4568; --grass: #5b9c74;
+    --room1: #4a3b4a; --room2: #372b39;
+    --edge: #1f1721; --stitch: #6d5569; --fill: #4a3a4a; --glow: #0000002e; --ok-ink: #7fdcae;
   color-scheme: dark;
 }
 
@@ -297,11 +291,11 @@ table.hissan tfoot td { border-top: 3px solid var(--ink); color: var(--wrong); }
 .room { touch-action: pan-y; display: block; width: 100%; max-width: 100%; border-radius: 20px; background: radial-gradient(ellipse at 50% 44%, #223045 0%, #151D2B 60%, #0E141E 100%); overflow: hidden; }
 .roomhold { position: relative; }
 .rotbar { position: absolute; left: 6px; right: 6px; bottom: 6px; display: flex; justify-content: space-between; align-items: flex-end; pointer-events: none; }
-.rotbtn { pointer-events: auto; width: 56px; height: 56px; min-width: 56px; padding: 0; border: 2.5px solid #161B24; border-radius: 50%; background: #fff; box-shadow: 0 3px 0 #161B24; display: grid; place-items: center; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.rotbtn { pointer-events: auto; width: 56px; height: 56px; min-width: 56px; padding: 0; border: 2.5px solid #553f4c; border-radius: 50%; background: #fff; box-shadow: 0 3px 0 #553f4c; display: grid; place-items: center; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .rotbtn svg { width: 38px; height: 38px; }
-.rotbtn:active { transform: translateY(2px); box-shadow: 0 1px 0 #161B24; }
+.rotbtn:active { transform: translateY(2px); box-shadow: 0 1px 0 #553f4c; }
 .rotrow { display: flex; justify-content: center; align-items: center; gap: 14px; height: 48px; margin-top: 4px; }
-.rotback { display: inline-flex; align-items: center; gap: 4px; min-height: 40px; padding: 4px 12px 4px 8px; border: 2.5px solid #161B24; border-radius: 20px; background: #fff; color: #161B24; font: 900 .9rem 'Zen Maru Gothic', sans-serif; box-shadow: 0 3px 0 #161B24; cursor: pointer; }
+.rotback { display: inline-flex; align-items: center; gap: 4px; min-height: 40px; padding: 4px 12px 4px 8px; border: 2.5px solid #553f4c; border-radius: 20px; background: #fff; color: #553f4c; font: 900 .9rem 'Zen Maru Gothic', sans-serif; box-shadow: 0 3px 0 #553f4c; cursor: pointer; }
 .rotback.off { visibility: hidden; }
 .rotback svg { width: 22px; height: 22px; }
 .rotdots { display: flex; gap: 10px; padding: 6px 4px; }
@@ -426,63 +420,6 @@ table.prog td.st { white-space: nowrap; }
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
 
-/* ---------- Phase 2: neon-pop x street home screen (only #scrHome; the quiz and other screens are untouched) ---------- */
-:root { --spc: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpolygon points='94.0,50.0 73.6,55.8 86.6,69.2 70.3,68.0 77.4,89.7 59.3,74.5 54.8,89.7 47.3,72.1 33.6,93.1 39.7,64.9 16.6,79.6 35.1,57.8 10.4,59.8 30.7,50.0 3.0,38.4 29.0,39.0 19.9,23.3 34.7,27.8 33.9,7.4 46.8,23.7 55.5,5.0 58.1,28.7 72.9,16.8 63.8,37.8 92.9,27.5 66.2,46.0' fill='%2300E5FF' stroke='%23161B24' stroke-width='3' stroke-linejoin='round'/%3E%3Ccircle cx='9' cy='20' r='5' fill='%2300E5FF' stroke='%23161B24' stroke-width='2'/%3E%3Ccircle cx='92' cy='84' r='4' fill='%2300E5FF' stroke='%23161B24' stroke-width='2'/%3E%3C/svg%3E"); --spm: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpolygon points='94.0,50.0 73.6,55.8 86.6,69.2 70.3,68.0 77.4,89.7 59.3,74.5 54.8,89.7 47.3,72.1 33.6,93.1 39.7,64.9 16.6,79.6 35.1,57.8 10.4,59.8 30.7,50.0 3.0,38.4 29.0,39.0 19.9,23.3 34.7,27.8 33.9,7.4 46.8,23.7 55.5,5.0 58.1,28.7 72.9,16.8 63.8,37.8 92.9,27.5 66.2,46.0' fill='%23FF2E88' stroke='%23161B24' stroke-width='3' stroke-linejoin='round'/%3E%3Ccircle cx='9' cy='20' r='5' fill='%23FF2E88' stroke='%23161B24' stroke-width='2'/%3E%3Ccircle cx='92' cy='84' r='4' fill='%23FF2E88' stroke='%23161B24' stroke-width='2'/%3E%3C/svg%3E"); --spy: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpolygon points='94.0,50.0 73.6,55.8 86.6,69.2 70.3,68.0 77.4,89.7 59.3,74.5 54.8,89.7 47.3,72.1 33.6,93.1 39.7,64.9 16.6,79.6 35.1,57.8 10.4,59.8 30.7,50.0 3.0,38.4 29.0,39.0 19.9,23.3 34.7,27.8 33.9,7.4 46.8,23.7 55.5,5.0 58.1,28.7 72.9,16.8 63.8,37.8 92.9,27.5 66.2,46.0' fill='%23EEFF22' stroke='%23161B24' stroke-width='3' stroke-linejoin='round'/%3E%3Ccircle cx='9' cy='20' r='5' fill='%23EEFF22' stroke='%23161B24' stroke-width='2'/%3E%3Ccircle cx='92' cy='84' r='4' fill='%23EEFF22' stroke='%23161B24' stroke-width='2'/%3E%3C/svg%3E"); }
-#scrHome { --card: #fff; --edge: #161B24; --edge2: #161B24; position: relative; z-index: 1; }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) #scrHome { --card: var(--paper); --edge: #0B0F15; --edge2: #070A0F; } }
-:root[data-theme="dark"] #scrHome { --card: var(--paper); --edge: #0B0F15; --edge2: #070A0F; }
-body.is-home { background: #F4F6FA radial-gradient(rgba(22,27,36,.07) 1.5px, transparent 1.5px) 0 0 / 16px 16px; }
-body.is-home::before { content: ""; position: fixed; inset: 0; z-index: 0; pointer-events: none; opacity: .5; background-repeat: no-repeat; background-size: 130px 130px;
-  background-image: var(--spc), var(--spm), var(--spy), var(--spc); background-position: left -62px top 6%, right -62px top 38%, left -66px bottom 18%, right -60px bottom 2%; }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) body.is-home { background: var(--bg); } :root:not([data-theme="light"]) body.is-home::before { display: none; } }
-:root[data-theme="dark"] body.is-home { background: var(--bg); }
-:root[data-theme="dark"] body.is-home::before { display: none; }
-#scrHome .brand { position: relative; isolation: isolate; padding-top: 4px; }
-#scrHome .brand::before { content: ""; position: absolute; z-index: -1; left: -8px; top: -8px; width: 232px; height: 60px; opacity: .9; background-repeat: no-repeat; background-size: 56px 56px;
-  background-image: var(--spc), var(--spm), var(--spy); background-position: 2px 2px, 86px -2px, 166px 2px; }
-#scrHome .brand h1 { color: #fff; -webkit-text-stroke: 5px #161B24; paint-order: stroke fill; text-shadow: 0 3px 0 #161B24; }
-#scrHome .brand h1 span { color: #EEFF22; }
-#scrHome .brand small { color: #161B24; font-weight: 900; }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) #scrHome .brand small { color: var(--muted); } }
-:root[data-theme="dark"] #scrHome .brand small { color: var(--muted); }
-#scrHome .hero { background-color: #161B24; background-repeat: no-repeat; background-size: 120px 120px; background-image: var(--spc), var(--spm), var(--spy); background-position: left -46px top -46px, right -46px top -42px, right -42px bottom -46px;
-  color: #fff; border: 3px solid #161B24; border-radius: 26px; box-shadow: 0 6px 0 #0A0D12; position: relative; overflow: hidden; }
-#scrHome .hero > * { position: relative; z-index: 1; }
-#scrHome .whale { filter: drop-shadow(0 2px 0 #0A0D12); }
-#scrHome .hero .bubble { background: #fff; color: #161B24; border: 3px solid #161B24; border-radius: 18px; font-weight: 900; }
-#scrHome .hero .bubble::before { left: -15px; border-width: 10px; border-right-color: #161B24; }
-#scrHome .hero .bubble::after { content: ""; position: absolute; left: -8px; top: 50%; translate: 0 -50%; border: 7px solid transparent; border-right-color: #fff; border-left: 0; }
-#scrHome .chip { border: 2px solid #161B24; color: #161B24; font-weight: 900; }
-#scrHome .chips .chip:nth-child(1) { background: #FF8A1F; }
-#scrHome .chips .chip:nth-child(2) { background: #FF3B9A; color: #fff; }
-#scrHome .chips .chip:nth-child(3) { background: #EEFF22; }
-#scrHome .chips .chip:nth-child(4) { background: #00E5FF; }
-#scrHome .mission, #scrHome .housecard, #scrHome .isle { background: var(--card); border: 3px solid var(--edge); box-shadow: 0 5px 0 var(--edge); }
-#scrHome .mhead b { display: inline-block; white-space: nowrap; background: #EEFF22; color: #161B24; padding: 3px 14px; border: 2.5px solid #161B24; border-radius: 6px; transform: rotate(-1.5deg); box-shadow: 2px 2px 0 #161B24; }
-#scrHome .mission li { background: #F4F6FA; border: 2px solid #DCE2EC; }
-#scrHome .mission li.done { background: #D6FCEC; border-color: #1AC982; }
-#scrHome .mission .ck { border-radius: 8px; border: 2.5px solid #161B24; }
-#scrHome .mission li.done .ck { background: #1AC982; border-color: #161B24; }
-#scrHome .mission .pt { background: #FF3B9A; color: #fff; padding: 2px 10px; border-radius: 999px; border: 2px solid #161B24; }
-#scrHome .mission li.done .pt { background: #1AC982; color: #161B24; }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) #scrHome .mission li { background: var(--bg); border-color: var(--line); } :root:not([data-theme="light"]) #scrHome .mission li.done { background: var(--ok-soft); } }
-:root[data-theme="dark"] #scrHome .mission li { background: var(--bg); border-color: var(--line); }
-:root[data-theme="dark"] #scrHome .mission li.done { background: var(--ok-soft); }
-#scrHome .housecard .row2 { flex-wrap: wrap; }
-#scrHome .housecard .row2 small { white-space: nowrap; font-size: .8rem; background: #00E5FF; color: #161B24; padding: 3px 10px; border-radius: 999px; border: 2px solid #161B24; font-weight: 900; }
-#scrHome .gtab { background: var(--card); color: var(--ink); border: 3px solid var(--edge); border-radius: 18px; box-shadow: 0 3px 0 var(--edge); }
-@media (max-width: 340px) { #scrHome .gtab { font-size: .88rem; padding: 9px 1px; } }
-#scrHome .gtab.on { background: #161B24; color: #EEFF22; border-color: #161B24; }
-#scrHome .gtab.on small { color: #fff; opacity: 1; }
-#scrHome .glyph { border: 3px solid #161B24; box-shadow: 0 3px 0 #161B24; }
-#scrHome .lvl { border: 2.5px solid var(--edge); border-bottom-width: 5px; }
-#scrHome .lvl.clear[disabled] { background: #D6FCEC; border-color: #1AC982; border-bottom-color: #1AC982; }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) #scrHome .lvl.clear[disabled] { background: var(--ok-soft); } }
-:root[data-theme="dark"] #scrHome .lvl.clear[disabled] { background: var(--ok-soft); }
-#scrHome .ta { background: repeating-linear-gradient(-45deg, #F5EE24 0 14px, #EBDF0A 14px 28px); color: #161B24; border: 3px solid #161B24; box-shadow: 0 5px 0 #161B24; }
-#scrHome .navbtn { background: var(--card); border: 3px solid var(--edge); box-shadow: 0 4px 0 var(--edge); }
-@media (max-width: 360px) { #scrHome .hero { grid-template-columns: 72px 1fr; padding: 14px 12px; gap: 6px 10px; } #scrHome .whale { width: 72px; } #scrHome .hero .bubble { font-size: .95rem; padding: 8px 10px; min-width: 0; overflow-wrap: break-word; } }
-
 /* ---------- kaisetsu (the figure shown after a wrong answer) ---------- */
 .kz { background: var(--paper); border-radius: 18px; padding: 8px; display: grid; gap: 8px; }
 .kzsvg { width: 100%; height: auto; display: block; max-height: 260px; }
@@ -574,10 +511,10 @@ body.is-home::before { content: ""; position: fixed; inset: 0; z-index: 0; point
 .meter i { display: block; height: 16px; border-radius: 9px; background: #e8dcc0; overflow: hidden; } .meter b { display: block; height: 100%; background: #5cc98a; } .meter.low b { background: #f08a5a; }
 .petbtns { display: grid; grid-template-columns: 1fr; gap: 10px; }
 .petgame { text-align: center; } .petgame .q { font-size: 2rem; font-weight: 900; margin: 6px 0; } .petgame .ans { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-.only3d #roomWrap { aspect-ratio: 1 / 1; max-height: 68vh; width: 100%; border-radius: 24px; overflow: hidden; touch-action: none; }
+.only3d #roomWrap { aspect-ratio: 1 / 1; max-height: 68vh; width: 100%; border-radius: 24px; overflow: hidden; touch-action: pan-y; } /* sideways = turn the room, up / down = scroll the page (also while arranging: a finger on a thing holds the page still, see holdsThing) */
 .only3d #roomWrap > svg { display: none; }
-.only3d #roomWrap.empty3d::after { content: "🐚で かぐを かおう"; position: absolute; left: 0; right: 0; bottom: 12px; text-align: center; color: #161B24; font-weight: 900; pointer-events: none; }
-.only3d .no3d::before { content: "3Dの おへやを ひょうじ できません。アプリを とじて もういちど ひらいてね"; position: absolute; inset: 0; display: grid; place-items: center; padding: 20px; text-align: center; color: #161B24; font-weight: 900; }
+.only3d #roomWrap.empty3d::after { content: "🐚で かぐを かおう"; position: absolute; left: 0; right: 0; bottom: 12px; text-align: center; color: #553f4c; font-weight: 900; pointer-events: none; }
+.only3d .no3d::before { content: "3Dの おへやを ひょうじ できません。アプリを とじて もういちど ひらいてね"; position: absolute; inset: 0; display: grid; place-items: center; padding: 20px; text-align: center; color: #553f4c; font-weight: 900; }
 .home3d { display: block; width: 100%; aspect-ratio: 520 / 440; border-radius: 18px; background: radial-gradient(#2a3550, #10141f); }
 #housePreview { position: relative; }
 .thumb img { width: 100%; height: 100%; object-fit: contain; display: block; }
@@ -614,41 +551,38 @@ body.is-home::before { content: ""; position: fixed; inset: 0; z-index: 0; point
 .row { min-height: 48px; }
 .row input[type="text"], .danger, .bkrestore summary { min-height: 48px; }
 .row input[type="checkbox"] { width: 34px; height: 34px; }
+.row:has(> input[type="checkbox"]) { position: relative; }
+.row > label:has(+ input[type="checkbox"]) { flex: 1; align-self: stretch; display: flex; align-items: center; cursor: pointer; } /* the words are part of the switch */
+.row > label:has(+ input[type="checkbox"])::after { content: ""; position: absolute; inset: 0; }
+#bkFile { width: 100%; min-height: 56px; padding: 4px; box-sizing: border-box; border: 2px dashed var(--line); border-radius: 14px; font: inherit; font-size: .92rem; cursor: pointer; }
+#bkFile::file-selector-button { min-height: 48px; margin-right: 10px; padding: 0 16px; border: 2px solid var(--line); border-radius: 12px; background: var(--paper); color: var(--ink); font: inherit; font-weight: 900; }
+/* the shop shows a few things of each kind; the rest unfolds */
+.shopmore { grid-column: 1 / -1; min-height: 52px; border: 2px dashed var(--line); border-radius: 16px; background: var(--paper); font-weight: 900; }
+#backTip { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); z-index: 70; background: var(--ink); color: var(--paper); border-radius: 18px; padding: 12px 20px; font-weight: 900; white-space: nowrap; }
 .bkrestore summary { padding-block: 10px; }
 /* small print: not under 14px */
 .note { font-size: .92rem; }
 #scrHome .lvl .ld { font-size: .88rem; }
 #scrHome .gtab small, #scrHome .navbtn small, #scrHome .isle .sub, #scrHome #houseSub, #scrHome #petSub, #scrHome .ta span span { font-size: .875rem; }
 /* the parents' screen opens after a 2 s press; the button fills up meanwhile */
-#scrHome #btnParents { background: linear-gradient(var(--sun), var(--sun)) no-repeat 0 0 / 0 100%, var(--card); -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+#scrHome #btnParents { background: linear-gradient(var(--butter), var(--butter)) no-repeat 0 0 / 0 100%, var(--paper); -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
 #scrHome #btnParents.holding { background-size: 100% 100%, auto; transition: background-size 2s linear; }
 .undobox { display: grid; gap: 8px; }
 #scrHome .navbtn { font-size: .92rem; padding-inline: 2px; min-height: 72px; align-content: center; }
-.item .tag { font-size: .8rem; }
+.item .tag, .stats small, table.prog th, .mhead span, .roomtip, .lvbox small, #scrHome .brand small { font-size: .875rem; }
 .item .price small, .item.have .price, .item.stored .price, .item.locked .price, .item.arm .price { font-size: .875rem; }
 .cal .dow, .cday .dn { font-size: .875rem; }
 .trophy small { font-size: .875rem; }
 .app { box-sizing: border-box; } /* the page is exactly one screen tall when its content fits (no 42px of empty scroll) */
 @media (max-height: 760px) { #scrQuiz:not(:has(#fb:not([hidden]))) .key { height: 54px; } #scrQuiz .story { line-height: 1.7; } }
 /* home: one big button straight to the next question */
-.gobtn { display: grid; justify-items: center; gap: 2px; width: 100%; min-height: 84px; padding: 12px; background: var(--sea); color: var(--sea-ink); border: 3px solid #161B24; border-radius: 22px; box-shadow: 0 5px 0 #161B24; }
+.gobtn { display: grid; justify-items: center; gap: 2px; width: 100%; min-height: 84px; padding: 12px; background: var(--sea); color: var(--sea-ink); }
 .gobtn b { font-size: 1.5rem; font-weight: 900; }
 .gobtn span { font-size: 1rem; font-weight: 700; }
-.gobtn:active { transform: translateY(3px); box-shadow: 0 2px 0 #161B24; }
 
-/* ---------- 3D app: the home screen's ink outlines meet the soft felt room — outlines on every stage and card, pastel inside ---------- */
-.only3d { --stage: radial-gradient(circle at 50% 38%, #fffaf0 0%, #ffe6ee 45%, #cfe9ff 100%); --inkline: #161B24; }
-.only3d .room, .only3d .petstage { background: var(--stage); border: 3px solid var(--inkline); border-radius: 24px; box-shadow: 0 5px 0 var(--inkline); box-sizing: border-box; }
-.only3d .room.editing { outline: 3px dashed #ff4f8b; outline-offset: -9px; }
-.only3d .home3d, .only3d .sroom { background: var(--stage); }
-.only3d #scrHouse .lvbox, .only3d #scrPet .meters { background: var(--paper); border: 3px solid var(--inkline); border-radius: 22px; box-shadow: 0 4px 0 var(--inkline); padding: 12px 14px; }
-.only3d #scrHouse .item, .only3d #scrHouse .tab { border-color: var(--inkline); border-width: 2.5px; border-bottom-width: 5px; }
-.only3d #scrHouse .item.have { border-color: var(--leaf); } .only3d #scrHouse .item.isnew { border-color: #ff4f8b; }
-.only3d #scrHouse .bigbtn, .only3d #scrPet .bigbtn, .only3d #scrHouse .iconbtn, .only3d #scrPet .iconbtn { border: 3px solid var(--inkline); box-shadow: 0 4px 0 var(--inkline); }
+/* ---------- 3D app: her stages ---------- */
+.only3d .room.editing { outline: 3px dashed #f2799c; outline-offset: -9px; }
 .only3d #scrPet .petstage { height: clamp(300px, 42vh, 380px); cursor: pointer; }
-.only3d #scrPet .petsay { justify-self: center; align-self: center; position: relative; background: #fff; color: #161B24; border: 3px solid var(--inkline); border-radius: 18px; padding: 6px 18px; margin-top: 2px; }
-.only3d #scrPet .petsay::before { content: ""; position: absolute; left: 50%; top: -11px; width: 14px; height: 14px; background: #fff; border: solid var(--inkline); border-width: 3px 0 0 3px; transform: translateX(-50%) rotate(45deg); }
-.only3d .meter i { height: 18px; border: 2px solid var(--inkline); box-sizing: border-box; } .only3d .meter b { background: linear-gradient(#8be3ae, #55c98a); transition: width .5s; } .only3d .meter.low b { background: linear-gradient(#ffb58a, #f0835a); }
 .petprev.p3d { position: relative; width: 100%; height: 168px; border-radius: 18px; background: var(--stage); overflow: hidden; }
 .petprev.p3d::after { content: ""; position: absolute; left: 50%; bottom: 12px; width: 104px; height: 14px; transform: translateX(-50%); border-radius: 50%; background: #3a2a2022; }
 .petprev.p3d img { position: absolute; left: 0; right: 0; bottom: 8px; margin: auto; width: 184px; height: 156px; transform-origin: 50% 92%; z-index: 1; }
@@ -679,7 +613,7 @@ body.is-home::before { content: ""; position: fixed; inset: 0; z-index: 0; point
 .shopsheet { z-index: 40; background: #10141fcc; align-items: flex-start; }
 .party { z-index: 45; background: radial-gradient(circle at 50% 35%, #fff7c2, #ffb3cf 55%, #8d7bff); align-items: center; }
 .shopsheet[hidden], .party[hidden] { display: none; }
-.sbox { margin: auto; box-sizing: border-box; width: min(100%, 420px); background: var(--paper); color: var(--ink); border-radius: 26px; border: 3px solid #161B24; padding: 14px; display: grid; gap: 10px; text-align: center; }
+.sbox { margin: auto; box-sizing: border-box; width: min(100%, 420px); background: var(--paper); color: var(--ink); border-radius: 26px; border: 3px solid #553f4c; padding: 14px; display: grid; gap: 10px; text-align: center; }
 .sbox img:not([src]), .party img:not([src]) { visibility: hidden; }
 .sbox h3 { margin: 0; font-size: 1.4rem; }
 .sbig { width: 100%; height: clamp(110px, 18vh, 190px); object-fit: contain; background: radial-gradient(#fff, #e9f4ff); border-radius: 18px; }
@@ -688,7 +622,7 @@ body.is-home::before { content: ""; position: fixed; inset: 0; z-index: 0; point
 .sbox p { margin: 0; font-weight: 700; }
 .sbox .bigbtn { min-height: 52px; padding-block: 8px; }
 .sbox .wishbtn[aria-pressed="true"] { background: var(--sun); }
-.party .pbox { display: grid; justify-items: center; gap: 12px; text-align: center; color: #161B24; width: min(100%, 420px); }
+.party .pbox { display: grid; justify-items: center; gap: 12px; text-align: center; color: #553f4c; width: min(100%, 420px); }
 .party h3 { margin: 0; font-size: 2.6rem; font-weight: 900; text-shadow: 0 3px 0 #fff; animation: newpop .6s ease-out both; }
 .party .pstage { position: relative; width: 100%; height: 280px; display: grid; place-items: center; }
 .party .rays { position: absolute; inset: 0; margin: auto; width: 280px; height: 280px; border-radius: 50%; background: repeating-conic-gradient(#ffffffcc 0 12deg, transparent 12deg 30deg); animation: spin 9s linear infinite; }
@@ -700,6 +634,104 @@ body.is-home::before { content: ""; position: fixed; inset: 0; z-index: 0; point
 @keyframes pdrop { from { transform: translateY(-320px) scale(.6); opacity: 0; } to { transform: none; opacity: 1; } }
 @keyframes pbob { 50% { transform: translateY(-14px); } }
 @media (prefers-reduced-motion: reduce) { .item.isnew, .party h3, .party .rays, .party .pthing, .party .pbird { animation: none; } }
+/* ---------- the look of the whole app: soft felt pieces like しまちゃん and her room — round, light, warm; no black lines ---------- */
+body { background: var(--felt), radial-gradient(circle at 24px 24px, var(--fill) 7px, transparent 7.5px) 0 0 / 96px 96px, radial-gradient(circle at 72px 72px, var(--fill) 4px, transparent 4.5px) 0 0 / 96px 96px, var(--bg); }
+.mission, .housecard, .isle, .panel, .qcard, .res, .lvbox, .meters, .testcard, .hero, .ta, .gobtn, .sbox, .wishbar {
+  position: relative; background: var(--felt), var(--paper); border: 0; border-radius: 28px; box-shadow: 0 5px 0 var(--edge), 0 10px 18px var(--glow); }
+/* the stitches along the edge */
+.mission::after, .housecard::after, .isle::after, .panel::after, .qcard::after, .res::after, .lvbox::after, .meters::after, .testcard::after, .hero::after, .ta::after, .gobtn::after, .sbox::after {
+  content: ""; position: absolute; inset: 5px; border: 2px dashed var(--stitch); border-radius: 23px; pointer-events: none; }
+.mission, .lvbox, .meters { padding: 17px 18px; } .housecard, .isle { padding: 17px 16px; } .panel { padding: 20px 18px; }
+#scrQuiz:has(#fb:not([hidden])) .qcard::after { display: none; }
+
+/* title and mascot */
+.brand h1 { color: #ee7599; -webkit-text-stroke: 7px #fff; paint-order: stroke fill; filter: drop-shadow(0 3px 0 var(--edge)); }
+.brand h1 span { color: #6fa9dc; }
+.hero { background: var(--felt), linear-gradient(150deg, #ffd3df, #ffe6d9 48%, #cfe8fb); color: var(--on); --stitch: #fff; padding: 20px 18px 18px; }
+.whale .body { fill: #9ccdf0; } .whale .belly { fill: #fffaf2; } .whale .eye { fill: #4a3442; } .whale .shine { fill: #fff; } .whale .cheek { fill: #ff9fb8; opacity: 1; } .whale .smile { fill: none; stroke: #4a3442; stroke-width: 2.4; stroke-linecap: round; } .whale .spout { stroke: #9ccdf0; stroke-width: 5; }
+.whale { filter: drop-shadow(0 4px 0 #7fb2d855); animation: sway 4s ease-in-out infinite; transform-origin: 50% 80%; }
+@keyframes sway { 50% { transform: rotate(-3deg) translateY(-3px); } }
+.hero .bubble { background: #fffdfa; color: #553f4c; font-weight: 900; border-radius: 22px; box-shadow: 0 3px 0 #e8a9b855; }
+.hero .bubble::before { border-right-color: #fffdfa; }
+.chip { color: var(--on); font-weight: 900; box-shadow: 0 2px 0 #b8647c33; }
+.chips .chip:nth-child(1) { background: #ffcfa8; } .chips .chip:nth-child(2) { background: var(--pink); } .chips .chip:nth-child(3) { background: var(--butter); } .chips .chip:nth-child(4) { background: var(--mint); }
+
+/* coloured pieces to press */
+.gobtn, .bigbtn, .key.go { background: var(--felt), var(--pink); color: var(--on); }
+.gobtn { --stitch: #fff; border-radius: 30px; box-shadow: 0 6px 0 var(--pink-e), 0 11px 18px var(--glow); }
+.gobtn:active, .ta:active { transform: translateY(4px); box-shadow: 0 2px 0 var(--pink-e); }
+.bigbtn, .bigbtn.alt { border: 0; border-radius: 24px; box-shadow: 0 5px 0 var(--pink-e); }
+.bigbtn.alt { background: var(--felt), var(--paper); color: var(--ink); box-shadow: 0 5px 0 var(--edge), inset 0 0 0 2px var(--line); }
+.bigbtn.sun, .sbox .wishbtn[aria-pressed="true"] { background: var(--felt), var(--butter); color: var(--on); box-shadow: 0 5px 0 var(--butter-e); }
+.roombar .bigbtn.on { background: var(--felt), var(--mint); color: #1f4a37; box-shadow: 0 5px 0 var(--mint-e); }
+.bigbtn:active { transform: translateY(3px); box-shadow: 0 2px 0 var(--edge); }
+.bigbtn:disabled { filter: saturate(.35); opacity: .65; cursor: not-allowed; }
+.iconbtn, .rotbtn, .rotback { background: var(--felt), var(--paper); color: var(--ink); border: 0; box-shadow: 0 4px 0 var(--edge), inset 0 0 0 2px var(--line); }
+.rotbtn, .rotback { background: #fffdfa; color: #553f4c; box-shadow: 0 4px 0 #e3a9b8, inset 0 0 0 2px #f7d6dc; }
+.rotbtn:active, .iconbtn:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--edge), inset 0 0 0 2px var(--line); }
+.ta { background: var(--felt), linear-gradient(120deg, #ffe7a6, #ffd3b0); color: var(--on); --stitch: #fff; box-shadow: 0 5px 0 var(--butter-e), 0 10px 18px var(--glow); padding: 18px; }
+.ta .big { color: #a8492f; white-space: nowrap; }
+.navbtn { background: var(--felt), var(--paper); border: 0; border-radius: 24px; box-shadow: 0 5px 0 var(--edge), inset 0 0 0 2px var(--line); }
+.danger { border-radius: 18px; }
+
+/* home cards */
+.mhead b, .housecard .row2 > span { color: var(--sea); }
+.mission li { background: var(--fill); border-radius: 18px; }
+.mission li.done { background: var(--ok-soft); }
+.mission .ck { background: var(--paper); border-color: var(--stitch); } .mission li.done .ck { background: var(--mint); border-color: var(--mint-e); color: #1f4a37; }
+.mission .pt { background: var(--pink); color: var(--on); padding: 2px 10px; border-radius: 999px; } .mission li.done .pt { background: var(--mint); color: #1f4a37; }
+.housecard .row2 { flex-wrap: wrap; } .housecard .row2 small { white-space: nowrap; background: var(--skyb); color: #2f4a63; padding: 4px 12px; border-radius: 999px; font-weight: 900; }
+.gtab { background: var(--felt), var(--paper); border: 0; border-radius: 22px; box-shadow: 0 4px 0 var(--edge), inset 0 0 0 2px var(--line); }
+.gtab.on, .tab.on { background: var(--felt), var(--lav); color: #49346d; box-shadow: 0 4px 0 var(--lav-e); }
+.gtab.on small { opacity: 1; }
+.glyph { background: var(--felt), color-mix(in srgb, var(--c) 48%, #fff); color: color-mix(in srgb, var(--c) 18%, #3b2431); box-shadow: 0 4px 0 color-mix(in srgb, var(--c) 62%, #fff); }
+.lvl { border: 0; border-radius: 20px; background: color-mix(in srgb, var(--c) 15%, var(--paper)); box-shadow: 0 4px 0 color-mix(in srgb, var(--c) 34%, var(--paper)); padding-block: 10px 9px; }
+.lvl.clear[disabled] { background: var(--ok-soft); box-shadow: 0 4px 0 var(--mint-e); }
+.testcard { background: var(--felt), color-mix(in srgb, var(--butter) 34%, var(--paper)); --stitch: var(--butter-e); padding: 20px 18px; }
+.testcard.passed { --stitch: var(--mint-e); background: var(--felt), var(--ok-soft); } .testcard.locked { --stitch: var(--line); background: var(--felt), var(--paper); }
+
+.isle { --coral: #ff9c86; --leaf: #6fd3a2; --plum: #b795f2; --sea: #f78fb2; --hand-min: #86bdf2; --sun: #ffcf5c; } /* the units' colours, clear and light */
+.lvl.clear .ln { color: var(--ok-ink); }
+
+/* questions */
+.dots i { height: 14px; border-radius: 7px; } .dots i.ok { background: var(--mint-e); } .dots i.ng { background: #ffab8c; } .dots i.now { background: var(--pink-e); }
+.key, .choice { background: var(--felt), var(--paper); border: 0; border-radius: 24px; box-shadow: 0 5px 0 var(--edge), inset 0 0 0 2px var(--line); }
+.key:active, .choice:active { transform: translateY(3px); box-shadow: 0 2px 0 var(--edge), inset 0 0 0 2px var(--line); }
+.key.fn { background: var(--felt), var(--lav); color: #49346d; box-shadow: 0 5px 0 var(--lav-e); }
+.key.go { box-shadow: 0 5px 0 var(--pink-e); }
+.choice.ok { background: var(--ok-soft); box-shadow: 0 5px 0 var(--mint-e), inset 0 0 0 3px var(--leaf); } .choice.ng { background: var(--wrong-soft); box-shadow: 0 5px 0 #f0a68c, inset 0 0 0 3px var(--wrong); }
+.slot { border-radius: 18px; border-color: var(--stitch); } .slot.active { border-color: var(--pink-e); }
+.fb { border-radius: 28px; } .explain, .kz { border-radius: 22px; } .stampbox, .gains { border-radius: 24px; } .gains { background: var(--fill); } .gains, .grew { box-sizing: border-box; }
+.stats div { border-radius: 20px; }
+
+/* house, shop and care */
+.tab { background: var(--felt), var(--paper); border: 0; border-radius: 20px; box-shadow: 0 4px 0 var(--edge), inset 0 0 0 2px var(--line); }
+.room, .petstage { border-radius: 30px; }
+.only3d .room, .petstage { background: var(--stage); }
+#roomWrap, .petstage { box-sizing: border-box; border: 5px solid var(--paper); box-shadow: 0 5px 0 var(--edge), 0 10px 18px var(--glow); }
+.home3d, .sroom, .petprev { background: var(--stage); border-radius: 22px; } .petcard .petprev { width: 100%; } .petcard .petprev svg { width: 120px; margin: 0 auto; } .petcard .petprev.p3d { height: 168px; }
+#housePreview { border-radius: 22px; }
+.item { background: var(--felt), var(--paper); border: 0; border-radius: 24px; box-shadow: 0 4px 0 var(--edge), inset 0 0 0 2px var(--line); padding-top: 12px; }
+.item.have { background: var(--felt), var(--ok-soft); box-shadow: 0 4px 0 var(--mint-e); } .item.stored { background: var(--felt), var(--fill); }
+.item.locked[disabled] { border: 0; box-shadow: inset 0 0 0 2px var(--line); } .item.arm { box-shadow: 0 4px 0 var(--butter-e), inset 0 0 0 3px var(--sun); } .item.isnew { box-shadow: 0 4px 0 var(--pink-e), inset 0 0 0 3px var(--pink); } .item.wished { box-shadow: 0 4px 0 var(--butter-e), inset 0 0 0 3px var(--sun); }
+.item .newtag { background: var(--pink); color: var(--on); } .item .tag { background: var(--lav); color: #49346d; }
+.newsline { color: var(--sea); }
+.wishbar { padding: 14px 16px; box-shadow: 0 5px 0 var(--butter-e); }
+.lvbar, .gauge, .meter i { height: 18px; border-radius: 10px; background: var(--star-off); box-shadow: inset 0 2px 0 #00000012; }
+.lvbar i, .meter b { border-radius: 10px; background: linear-gradient(#a5ebc6, #74cfa0); } .meter.low b { background: linear-gradient(#ffc7a8, #f79f7c); } .gauge i { border-radius: 10px; background: linear-gradient(90deg, #ffe08c, #ffb0c6); } .meter b { transition: width .5s; }
+#scrPet .petsay { justify-self: center; align-self: center; position: relative; background: var(--paper); border-radius: 24px; padding: 8px 22px; margin-top: 4px; box-shadow: 0 4px 0 var(--edge); }
+#scrPet .petsay::before { content: ""; position: absolute; left: 50%; top: -7px; width: 16px; height: 16px; border-radius: 4px; background: var(--paper); transform: translateX(-50%) rotate(45deg); }
+.shopsheet { background: #5a3d4db3; } .party { background: radial-gradient(circle at 50% 35%, #fffbe6, #ffd0de 55%, #cdbdf5); } .party .pbox { color: #553f4c; }
+.sbox { padding: 20px 18px; } .sswatch { border-radius: 22px; }
+
+/* stamps, calendar, parents */
+.stamp { border-color: var(--stitch); } .stamp.no { color: var(--muted); } .stamp.have { border-color: var(--pink-e); background: var(--sea-soft); }
+.trophy { background: var(--felt), var(--paper); border: 0; border-radius: 22px; box-shadow: 0 4px 0 var(--edge), inset 0 0 0 2px var(--line); } .trophy.have { box-shadow: 0 4px 0 var(--butter-e), inset 0 0 0 3px var(--sun); }
+.cday { border-radius: 14px; border-color: transparent; background: var(--fill); } .cday.done { border-color: var(--pink); background: var(--sea-soft); } .cday.today { outline-color: var(--pink-e); }
+.panel h3, .subhead, .pagehead h2 { color: var(--sea); }
+.row input[type="checkbox"] { accent-color: var(--pink-e); } .row input[type="text"], #bkText { border-radius: 18px; }
+@media (max-width: 360px) { .hero { grid-template-columns: 72px 1fr; padding: 16px 14px; gap: 6px 10px; } .whale { width: 72px; } .hero .bubble { font-size: .95rem; padding: 8px 10px; min-width: 0; overflow-wrap: break-word; } }
+@media (max-width: 340px) { #scrHome .navbtn { font-size: .8rem; } .gtab { font-size: .88rem; padding: 9px 1px; } }
 </style>
 </head>
 <body>
@@ -714,7 +746,7 @@ body.is-home::before { content: ""; position: fixed; inset: 0; z-index: 0; point
         <path class="body" d="M8 62 C8 40 32 30 58 32 C86 34 104 46 104 62 C104 80 82 90 54 90 C28 90 8 82 8 62Z"/>
         <path class="body" d="M100 60 L124 44 L118 64 L126 82 Z"/>
         <path class="belly" d="M16 70 C34 84 76 86 98 72 C90 86 64 92 46 90 C30 88 20 80 16 70Z"/>
-        <circle class="eye" cx="34" cy="56" r="5"/>
+        <circle class="eye" cx="34" cy="56" r="6"/><circle class="shine" cx="32" cy="53.5" r="2.2"/><path class="smile" d="M38 66 q5 5 10 0"/>
         <circle class="cheek" cx="26" cy="66" r="5"/>
       </svg>
       <div class="bubble" id="mascotLine">きょうは どの もんだいに する?</div>
@@ -797,12 +829,12 @@ body.is-home::before { content: ""; position: fixed; inset: 0; z-index: 0; point
     <div class="roomhold" id="roomHold">
       <div class="room" id="roomWrap"></div>
       <div class="rotbar" id="rotBar">
-        <button class="rotbtn" id="btnRotL" aria-label="ひだりへ まわす"><svg viewBox="0 0 40 40" aria-hidden="true" style="transform:scaleX(-1)"><path d="M12 22 L20 15 L28 22 V30 H12 Z" fill="#FFE5A8" stroke="#161B24" stroke-width="2" stroke-linejoin="round"/><rect x="17.5" y="24" width="5" height="6" fill="#00C4E8" stroke="#161B24" stroke-width="1.6"/><path d="M7 17 A14 14 0 0 1 31 8" fill="none" stroke="#161B24" stroke-width="3" stroke-linecap="round"/><path d="M33.5 5 L32 12.5 L25 9.2 Z" fill="#161B24" stroke="#161B24" stroke-width="1.4" stroke-linejoin="round"/></svg></button>
-        <button class="rotbtn" id="btnRotR" aria-label="みぎへ まわす"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M12 22 L20 15 L28 22 V30 H12 Z" fill="#FFE5A8" stroke="#161B24" stroke-width="2" stroke-linejoin="round"/><rect x="17.5" y="24" width="5" height="6" fill="#00C4E8" stroke="#161B24" stroke-width="1.6"/><path d="M7 17 A14 14 0 0 1 31 8" fill="none" stroke="#161B24" stroke-width="3" stroke-linecap="round"/><path d="M33.5 5 L32 12.5 L25 9.2 Z" fill="#161B24" stroke="#161B24" stroke-width="1.4" stroke-linejoin="round"/></svg></button>
+        <button class="rotbtn" id="btnRotL" aria-label="ひだりへ まわす"><svg viewBox="0 0 40 40" aria-hidden="true" style="transform:scaleX(-1)"><path d="M12 22 L20 15 L28 22 V30 H12 Z" fill="#FFE5A8" stroke="#553f4c" stroke-width="2" stroke-linejoin="round"/><rect x="17.5" y="24" width="5" height="6" fill="#00C4E8" stroke="#553f4c" stroke-width="1.6"/><path d="M7 17 A14 14 0 0 1 31 8" fill="none" stroke="#553f4c" stroke-width="3" stroke-linecap="round"/><path d="M33.5 5 L32 12.5 L25 9.2 Z" fill="#553f4c" stroke="#553f4c" stroke-width="1.4" stroke-linejoin="round"/></svg></button>
+        <button class="rotbtn" id="btnRotR" aria-label="みぎへ まわす"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M12 22 L20 15 L28 22 V30 H12 Z" fill="#FFE5A8" stroke="#553f4c" stroke-width="2" stroke-linejoin="round"/><rect x="17.5" y="24" width="5" height="6" fill="#00C4E8" stroke="#553f4c" stroke-width="1.6"/><path d="M7 17 A14 14 0 0 1 31 8" fill="none" stroke="#553f4c" stroke-width="3" stroke-linecap="round"/><path d="M33.5 5 L32 12.5 L25 9.2 Z" fill="#553f4c" stroke="#553f4c" stroke-width="1.4" stroke-linejoin="round"/></svg></button>
       </div>
     </div>
-    <div class="rotrow" id="rotRow"><button class="rotback" id="btnRotBack" aria-label="もとに もどす"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12 L12 5 L20 12 V20 H4 Z" fill="#FFE5A8" stroke="#161B24" stroke-width="2" stroke-linejoin="round"/></svg>もどす</button><span class="rotdots" id="rotDots" aria-hidden="true"><i></i><i></i><i></i><i></i></span></div>
-    <p class="roomtip" id="roomTip" hidden>かぐを ちょんと さわって みてね</p>
+    <div class="rotrow" id="rotRow"><button class="rotback" id="btnRotBack" aria-label="もとに もどす"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12 L12 5 L20 12 V20 H4 Z" fill="#FFE5A8" stroke="#553f4c" stroke-width="2" stroke-linejoin="round"/></svg>もどす</button><span class="rotdots" id="rotDots" aria-hidden="true"><i></i><i></i><i></i><i></i></span></div>
+    <p class="roomtip" id="roomTip" hidden>よこに なぞると ぐるっと まわるよ。かぐは ちょんと さわって みてね</p>
     <div class="roombar"><button class="bigbtn alt" id="btnArrange">もようがえ</button><span class="shells">🐚 <span id="shellNow">0</span></span></div>
     <button class="bigbtn alt tolocker" id="btnToPet">しまちゃんの おせわ →</button>
     <p class="note" id="arrangeHint" style="margin:0" hidden>かぐを ゆびで ひっぱると マスに そって うごくよ。ちょんと おすと くるっと まわるよ(かべの ものは となりの かべへ)。まわすと ほかの かべにも かざれるよ。あかく なる ところには おけないよ。おわったら「できた!」を おしてね。</p>
@@ -924,6 +956,7 @@ body.is-home::before { content: ""; position: fixed; inset: 0; z-index: 0; point
   </section>
 </div>
 <div class="shopsheet" id="shopSheet" role="dialog" aria-modal="true" hidden></div>
+<div id="backTip" role="status" hidden>もういちど「もどる」で おわるよ</div>
 <div class="party" id="party" role="dialog" aria-modal="true" hidden></div>
 <canvas id="confetti" hidden></canvas>
 
@@ -1458,7 +1491,9 @@ function missionsFor(k, kept) {
   const rnd = seeded(k), us = unitsOf(topGrade()), av = us.filter(x => [0, 1, 2].some(li => playable(x.ci, li))), pool0 = av.length ? av : us;
   const drawn = pool0[Math.floor(rnd() * pool0.length)].c, keptUnit = kept && kept.find(x => x.startsWith('unit:')), u = keptUnit ? COURSES.find(c => 'unit:' + c.id === keptUnit) : drawn;
   if (!u) return missionsFor(k);
-  const pool = [
+  // Levels still to clear (or all of them, if a parent allows replays): with none or one left (everything is ★3), "2 sets", "get a ★3" and the unit cannot be done any more.
+  const nLeft = COURSES.reduce((a, c, ci) => a + [0, 1, 2].filter(li => gradeOpen(c.g) && (D.replay || !cleared(ci, li))).length, 0), can = { sets2: nLeft >= 2, star3: nLeft >= 1, unit: av.length > 0 };
+  let pool = [
     { id: 'sets2', text: 'セットを 2かい やりきる', ok: d => d.sets >= 2 },
     { id: 'ta', text: '60びょう チャレンジを 1かい', ok: d => d.ta >= 1 },
     { id: 'star3', text: 'どこかで ★3を とる', ok: d => d.star3 >= 1 },
@@ -1468,6 +1503,7 @@ function missionsFor(k, kept) {
   ];
   const set1 = { id: 'set1', text: 'セットを 1かい やりきる', ok: d => d.sets + d.ta >= 1 };
   if (kept) { const ms = kept.map(x => [set1, ...pool].find(m => m.id === x.split(':')[0])); return ms.length === 3 && ms.every(Boolean) ? ms : missionsFor(k); }
+  pool = pool.filter(m => can[m.id] !== false);
   const a = pool.splice(Math.floor(rnd() * pool.length), 1)[0];
   const b = pool.splice(Math.floor(rnd() * pool.length), 1)[0];
   return [set1, a, b].map(m => m.id === 'unit' ? { ...m, key: 'unit:' + u.id } : m);
@@ -1518,22 +1554,24 @@ const gainsHTML = r => (r.grew ? `<div class="grew">🏠 おうちが ひろく 
 // Entries with no `floor` grow floor 1 (unchanged from before multi-floor support); later entries
 // tagged `floor: 2` (and so on) grow the next floor once its first entry's day is reached. Adding a
 // `floor: 3` tier here is all a future "3かい" would need.
+// n = tiles per side. Every size is ROOM_ADD tiles wider than it was until 12-23 (4 to 8); see widenRoom for the things already placed.
+const ROOM_ADD = 2;
 const HOUSE_LV = [
-  { d: 0, name: 'ちいさな おへや', n: 4 },
-  { d: 2, name: 'まどが できた', n: 4 },
-  { d: 4, name: 'おへやが ひろく なった', n: 5 },
-  { d: 7, name: 'ドアが できた', n: 5 },
-  { d: 10, name: 'もっと ひろく なった', n: 6 },
-  { d: 14, name: 'まどが ふえた', n: 6 },
-  { d: 20, name: 'ひろい おへや', n: 7 },
-  { d: 30, name: 'おおきな まどが できた', n: 7 },
-  { d: 45, name: 'ガーランドで かざった', n: 8 },
-  { d: 60, name: 'ゆめの おへや', n: 8 },
-  { d: 70, name: '2かいへの かいだんが できた!', n: 4, floor: 2 },
-  { d: 85, name: '2かいが ひろく なった', n: 5, floor: 2 },
-  { d: 105, name: '2かいが もっと ひろく なった', n: 6, floor: 2 },
-  { d: 130, name: '2かいに まどが ふえた', n: 7, floor: 2 },
-  { d: 160, name: 'ゆめの 2かいが かんせい!', n: 8, floor: 2 },
+  { d: 0, name: 'ちいさな おへや', n: 6 },
+  { d: 2, name: 'まどが できた', n: 6 },
+  { d: 4, name: 'おへやが ひろく なった', n: 7 },
+  { d: 7, name: 'ドアが できた', n: 7 },
+  { d: 10, name: 'もっと ひろく なった', n: 8 },
+  { d: 14, name: 'まどが ふえた', n: 8 },
+  { d: 20, name: 'ひろい おへや', n: 9 },
+  { d: 30, name: 'おおきな まどが できた', n: 9 },
+  { d: 45, name: 'ガーランドで かざった', n: 10 },
+  { d: 60, name: 'ゆめの おへや', n: 10 },
+  { d: 70, name: '2かいへの かいだんが できた!', n: 6, floor: 2 },
+  { d: 85, name: '2かいが ひろく なった', n: 7, floor: 2 },
+  { d: 105, name: '2かいが もっと ひろく なった', n: 8, floor: 2 },
+  { d: 130, name: '2かいに まどが ふえた', n: 9, floor: 2 },
+  { d: 160, name: 'ゆめの 2かいが かんせい!', n: 10, floor: 2 },
 ];
 // houseLv/houseName keep meaning "how far the whole house has come" (shop unlocks, the lvbox);
 // roomLv/roomN mean "the floor on screen right now" (sizing, placement, windows) and follow viewFloor.
@@ -1880,7 +1918,33 @@ function placeNew(it, fl = viewFloor) {
 }
 // Goods bought for the old locker become owned wall things (added once; they can be put up and put away like any other).
 function lockerToRoom() { ((D.locker && D.locker.items) || []).forEach(id => { const k = 'lk-' + id; if (LG.some(g => g.id === id) && !D.items.includes(k)) D.items.push(k); }); }
+// The rooms became ROOM_ADD tiles wider (12-23). Things placed in the smaller room are spread out once: what stood at the near
+// walls goes along with them, what stood in the middle stays in the middle. Things keep their order along both sides, so none
+// can land on another. Memory only, like ensurePlaced; `wide` in the record says it has been done.
+function widenRoom() {
+  if (D.room.wide) return;
+  const days = totalDays(), at = Object.entries(D.room.iso).map(([id, q]) => ({ q, it: SHOP.find(s => s.id === id) })).filter(o => o.it);
+  const box = ({ it, q }) => { const [w, d] = foot(it, q); return [q.x, q.y, w, d]; }, hit = (a, b) => a[0] < b[0] + b[2] && b[0] < a[0] + a[2] && a[1] < b[1] + b[3] && b[1] < a[1] + a[3];
+  at.forEach(o => {
+    const n = floorNAt(o.q.floor || 1, days) - ROOM_ADD, mid = ROOM_ADD / 2;
+    if (n < 1) { o.to = o.q; return; }
+    if (o.q.wall) { const c = o.q.a + o.it.w / 2; o.to = { ...o.q, a: o.q.a + (c < n / 3 ? 0 : c > n * 2 / 3 ? ROOM_ADD : mid) }; return; }
+    const [x, y, w, d] = box(o), by = (p, l) => p <= 0 ? 0 : p + l >= n ? ROOM_ADD : mid;
+    o.by = [by(x, w), by(y, d)];
+  });
+  const flo = at.filter(o => o.by), solid = flo.filter(o => !o.it.flat), same = (a, b) => (a.q.floor || 1) === (b.q.floor || 1);
+  // What stands on a rug moves with the rug, unless that would push two things together.
+  const rug = o => { const [x, y, w, d] = box(o); return flo.find(r => r.it.flat && same(o, r) && hit([x + w / 2, y + d / 2, 0, 0], box(r))); };
+  const put = by => solid.map(o => ({ o, b: [o.q.x + by(o)[0], o.q.y + by(o)[1], ...foot(o.it, o.q)] }));
+  const clash = l => l.some((a, i) => l.some((b, k) => k > i && same(a.o, b.o) && hit(a.b, b.b)));
+  const withRug = o => (rug(o) || o).by, by = clash(put(withRug)) ? o => o.by : withRug;
+  solid.forEach(o => { o.to = by(o); });
+  flo.forEach(o => { const [dx, dy] = o.it.flat ? o.by : o.to; o.to = { ...o.q, x: o.q.x + dx, y: o.q.y + dy }; });
+  at.forEach(o => { D.room.iso[o.it.id] = o.to; });
+  D.room.wide = 1;
+}
 function ensurePlaced() {
+  widenRoom();
   lockerToRoom();
   SHOP.forEach(it => { if (owns(it.id) && !D.room.stored.includes(it.id) && !D.room.iso[it.id]) placeNew(it); });
 }
@@ -2758,7 +2822,44 @@ function show(name) {
   SCREENS.forEach(s => { $('#scr' + s).hidden = s !== name; });
   document.body.classList.toggle('is-home', name === 'Home');
   window.scrollTo(0, 0);
+  backArmed(false); backSoon();
 }
+/* ---------- Android "back" (installed app only) ----------
+   One history entry per level the child has gone down (screen, window on top), so "back" goes up one level instead of closing the app.
+   On the home screen "back" leaves the app as usual. Nothing is kept in the entries but the level. */
+const BACK = { on: !!document.querySelector('meta[name="sansu-pwa-version"]'), at: (history.state && history.state.d) || 0, wait: 0, t: 0 };
+let petFrom = 'Home', backArm = 0; // where the care screen was opened from; the timer of "back once more ends the set"
+function backArmed(on) { clearTimeout(backArm); backArm = on ? setTimeout(() => backArmed(false), 3000) : 0; $('#backTip').hidden = !on; }
+function backDepth() {
+  const s = SCREENS.find(x => !$('#scr' + x).hidden), top = !$('#party').hidden || !$('#shopSheet').hidden ? 1 : 0;
+  return top + (s === 'Home' ? 0 : s === 'Quiz' ? (backArm ? 1 : 2) : s === 'House' ? (editMode ? 2 : 1) : s === 'Pet' ? (petFrom === 'House' ? 2 : 1) : 1);
+}
+function backStep() { // one level up, the same way the buttons on the screen do it
+  if (!$('#party').hidden) { $('#partyOk').click(); return; }
+  if (!$('#shopSheet').hidden) { closeSheet(); return; }
+  const s = SCREENS.find(x => !$('#scr' + x).hidden);
+  if (s === 'Quiz') { if (backArm) $('#btnQuit').click(); else backArmed(true); } // a set in progress is not lost by one stray swipe
+  else if (s === 'Result') $('#btnHome').click();
+  else if (s === 'House' && editMode) $('#btnArrange').click();
+  else if (s === 'Pet' && petFrom === 'House') $('#btnPetHouse').click();
+  else if (s !== 'Home') $('#scr' + s + ' .back').click();
+}
+function backSync() { // brings the history to the level that is on screen
+  if (!BACK.on || BACK.wait) return;
+  const want = backDepth();
+  while (BACK.at < want) history.pushState({ d: ++BACK.at }, '');
+  if (want < BACK.at) { BACK.wait = setTimeout(() => { BACK.wait = 0; }, 800); history.go(want - BACK.at); }
+}
+function backSoon() { clearTimeout(BACK.t); BACK.t = setTimeout(backSync, 0); }
+addEventListener('popstate', e => {
+  if (!BACK.on) return;
+  BACK.at = (e.state && e.state.d) || 0;
+  if (BACK.wait) { clearTimeout(BACK.wait); BACK.wait = 0; } // our own step back after a button in the app
+  else for (let n = 6; n && backDepth() > BACK.at; n--) backStep();
+  backSoon();
+});
+addEventListener('click', backSoon, true);
+
 document.body.classList.add('is-home'); // the app opens on the home screen
 const LINES = ['きょうは どの もんだいに する?', 'まちがえても だいじょうぶ。もういちど でて くるよ', '★3つ あつめられるかな?',
   'とけいの はりを よく みてね', 'スタンプを ぜんぶ あつめよう!', 'おうちに なにを かざろうかな?'];
@@ -3383,6 +3484,7 @@ $('#btnTA').addEventListener('click', () => { sfx('tap'); startTA(); });
 $('#btnSeeHouse').addEventListener('click', () => { editMode = false; enterHouse(null, true); });
 
 /* ---------- my house: shop, arranging ---------- */
+const shopOpen = new Set(); // shop groups that are unfolded (not saved)
 let editMode = false, shopTab = 'furn', drag = null, viewFloor = 1;
 function renderHouse(newId, grown) {
   const days = totalDays(), lv = houseLv(days), next = HOUSE_LV[lv];
@@ -3424,10 +3526,14 @@ function renderHouse(newId, grown) {
     const name = locked && kind === 'furn' ? 'なにかな?' : (it.tag ? `<span class="tag">${it.tag}</span><br>` : '') + it.name;
     return `<button class="item${cls}" data-id="${it.id}" data-kind="${kind}" ${disabled ? 'disabled' : ''}>${extra}${visual}<b>${name}</b><span class="price">${label}</span></button>`;
   };
+  // [heading, cards, how many are shown before "more"]
+  const group = (key, title, list, kind, n) => !list.length ? '' : `<h4 class="shophead">${title}</h4>` + (shopOpen.has(key) || list.length <= n + 2 ? list : list.slice(0, n)).map(it => card(it, kind)).join('') +
+    (list.length <= n + 2 ? '' : `<button class="shopmore" data-more="${key}">${shopOpen.has(key) ? '▲ たたむ' : `▼ もっと みる(あと ${list.length - n}こ)`}</button>`);
   const byLv = list => list.map((s, i) => [s, i]).sort((p, q) => p[0].lv - q[0].lv || p[1] - q[1]).map(p => p[0]);
   $('#shop').innerHTML = shopTab === 'furn'
-    ? newFirst(SHOP_VIEW.filter(it => (!it.lockerOnly || owns(it.id)) && (ONLY3D ? !ANIMALS.has(it.id) : owns(it.id) || !ANIMALS.has(it.id)))).map(it => card(it, 'furn')).join('')
-    : ['wall', 'floor'].map(k => `<h4 class="shophead">${k === 'wall' ? 'かべがみ' : 'ゆか'}</h4>` + newFirst(byLv(DECO.filter(it => it.kind === k))).map(it => card(it, k)).join('')).join('');
+    ? (all => { const own = all.filter(it => owns(it.id)), lock = all.filter(it => !owns(it.id) && (it.gift || it.lv > lv)), sale = all.filter(it => !own.includes(it) && !lock.includes(it));
+      return group('sale', 'かえる もの', sale, 'furn', 8) + group('own', 'もっている もの', own, 'furn', 6) + group('lock', 'これから でてくる もの', lock, 'furn', 4); })(newFirst(SHOP_VIEW.filter(it => (!it.lockerOnly || owns(it.id)) && (ONLY3D ? !ANIMALS.has(it.id) : owns(it.id) || !ANIMALS.has(it.id)))))
+    : ['wall', 'floor'].map(k => group(k, k === 'wall' ? 'かべがみ' : 'ゆか', (list => [...list.filter(it => roomDeco()[k] === it.key), ...list.filter(it => roomDeco()[k] !== it.key)])(newFirst(byLv(DECO.filter(it => it.kind === k)))), k, 6)).join('');
   if (ONLY3D && shopTab === 'furn') shopThumbs();
   $('#shopNews').innerHTML = ONLY3D ? shopNewsHTML() : '';
   $('#shopNote').textContent = shopTab === 'furn'
@@ -3449,7 +3555,8 @@ function enterHouse(newId, grown) {
 /* ---- turning the room by finger, glide-back and buttons (spec 2) ----
    FS.th = how far the room is turned (degrees, 90 = the old VK 1). Dragging sideways turns it (one room width = 360 degrees);
    letting go glides to the nearest 90 degrees in 0.25 s. At most one redraw per animation frame. Nothing is saved: turning never calls save().
-   VK always holds the settled view (the nearest 90 degrees once the room has stopped); things are only moved in a settled view. */
+   VK always holds the settled view (the nearest 90 degrees once the room has stopped); things are only moved in a settled view.
+   In the real 3D room (R3.on) it stops wherever it is let go instead (with a short glide after a flick), and things can be moved at any angle. */
 const FS = { th: 0, anim: null, drag: null, simple: false, dirty: false, raf: 0, rec: null, suppressClick: false, layout: false, fix: 1, tPrev: 0 };
 const calmMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const snapK = th => ((Math.round(th / 90) % 4) + 4) % 4;
@@ -3483,7 +3590,7 @@ function shimaWorld() { // blocked tiles and the things she can play with
   items.filter(it => !isWall(it)).forEach(it => { const p = D.room.iso[it.id], [w, d] = foot(it, p); for (let i = Math.floor(p.x); i < Math.ceil(p.x + w - 1e-6); i++) for (let j = Math.floor(p.y); j < Math.ceil(p.y + d - 1e-6); j++) B.add(i + ',' + j); });
   return { N, items: items.filter(it => !isWall(it)), B };
 }
-const shimaOk = (B, N, x0, y0, x1, y1) => { for (let k = 0; k <= 14; k++) { const x = x0 + (x1 - x0) * k / 14, y = y0 + (y1 - y0) * k / 14; if (x < .2 || y < .2 || x > N - .2 || y > N - .2 || B.has(Math.floor(x) + ',' + Math.floor(y))) return false; } return true; };
+const shimaOk = (B, N, x0, y0, x1, y1) => { const n = Math.max(14, Math.ceil(Math.hypot(x1 - x0, y1 - y0) * 12)); for (let k = 0; k <= n; k++) { const x = x0 + (x1 - x0) * k / n, y = y0 + (y1 - y0) * k / n; if (x < .2 || y < .2 || x > N - .2 || y > N - .2 || B.has(Math.floor(x) + ',' + Math.floor(y))) return false; } return true; };
 // What she does at a thing (the others get one of SHIMA_ANIMS) and what she says.
 const PLAY_AT = { piano: ['dance', 'ドミソ♪'], guitar: ['dance', 'ジャジャーン♪'], tv: ['look', 'わあ、おもしろい!'], fish: ['look', 'おさかな すいすい'], scope: ['look', 'おほしさま どこかな'], books: ['look', 'どれを よもうかな'], fountain: ['hop', 'つめたーい!'],
   cake: ['peck', 'おいしそう…'], kitchen: ['peck', 'いい におい!'], sunflower: ['love', 'おはな だいすき'], plant: ['love', 'おおきく なあれ'], bed: ['roll', 'ふかふか〜'], sofa: ['roll', 'ごろごろ〜'], rug: ['roll', 'ふわふわ〜'], xmas: ['dance', 'きらきら〜'], dresser: ['love', 'かわいい?'], crown: ['cheer', 'おひめさま!'] };
@@ -3516,7 +3623,7 @@ function shimaStep(now, W) {
   if (!SW.init || B.has(Math.floor(SW.x) + ',' + Math.floor(SW.y)) || SW.x > N || SW.y > N) { const sp = shimaSpot(W.items, N) || [N / 2, N / 2]; SW.x = SW.tx = sp[0]; SW.y = SW.ty = sp[1]; SW.init = true; SW.st = 'idle'; SW.until = 0; SW.anim = ''; }
   const dt = Math.min(.25, (now - (SW.last || now)) / 1000); SW.last = now;
   if (SW.st === 'walk') {
-    const dx = SW.tx - SW.x, dy = SW.ty - SW.y, dist = Math.hypot(dx, dy), step = (petNow().kigen < 34 ? .4 : .7) * dt;
+    const dx = SW.tx - SW.x, dy = SW.ty - SW.y, dist = Math.hypot(dx, dy), step = (petNow().kigen < 34 ? .55 : .95) * dt;
     if (dist <= step) {
       SW.x = SW.tx; SW.y = SW.ty;
       if (SW.next === 'sleep') { SW.st = 'sleep'; SW.anim = 'sleep'; SW.until = now + 9000; }
@@ -3547,18 +3654,22 @@ function shimaTick() {
   const W = shimaWorld(), now = performance.now(), wasSleep = SW.st === 'sleep'; shimaStep(now, W);
   const st = SHIMA_STAGE();
   const m = petNow(), ride = shimaRide(W);
-  R3.api.setPet({ ride, stage: st, asleep: SW.st === 'sleep', dirty: m.kirei < 34, x: SW.x, y: SW.y, z: 0, hx: SW.hx, hy: SW.hy, anim: SW.st === 'idle' && m.onaka < 34 ? 'rub' : SW.anim, h: 1.0 + st * .1 });
+  R3.api.setPet({ ride, stage: st, asleep: SW.st === 'sleep', dirty: m.kirei < 34, x: SW.x, y: SW.y, z: 0, hx: SW.hx, hy: SW.hy, anim: SW.st === 'idle' && m.onaka < 34 ? 'rub' : SW.anim, h: 1.0 + st * .1 }, freeMoving());
+  if (freeMoving()) { FS.dirty = true; freeSchedule(); } // one picture for the turn and for her
 }
 // Her clock: 30 pictures a second, only while she is on screen (requestAnimationFrame rests by itself when the app is hidden).
 // A device that cannot keep up is given 15 instead of an uneven 30.
-const FRAME = { gap: 1000 / 30, last: 0, avg: 0, n: 0 };
+// (Only when most pictures come late for a few seconds; the short hitch of opening a screen does not count.)
+const FRAME = { gap: 1000 / 30, last: 0, late: 0, on: '' };
 function shimaLoop(now) {
   requestAnimationFrame(shimaLoop);
   const house = !$('#scrHouse').hidden, care = !$('#scrPet').hidden, d = now - FRAME.last;
-  if (!house && !care) { FRAME.n = 0; FRAME.last = now; return; }
+  if (!house && !care) { FRAME.on = ''; FRAME.last = now; return; }
   if (d < FRAME.gap - 4) return;
   FRAME.last = now;
-  if (d < 300) { FRAME.avg = FRAME.n++ ? FRAME.avg * .95 + d * .05 : d; if (FRAME.n > 90 && FRAME.avg > 50) FRAME.gap = 1000 / 15; }
+  const on = house ? 'house' : 'care';
+  if (FRAME.on !== on) { FRAME.on = on; FRAME.late = 0; }
+  else if (d < 300) { FRAME.late = FRAME.late * .98 + (d > 45 ? .02 : 0); if (FRAME.late > .6) FRAME.gap = 1000 / 15; }
   if (house) shimaTick(); else petDraw();
 }
 requestAnimationFrame(shimaLoop);
@@ -3576,12 +3687,13 @@ function room3dSnap(forPreview) {
 }
 function room3dDraw(w) {
   if (!R3.api) {
-    if (!R3.loading) { R3.loading = true; import('./room3d/room3d.js').then(m => { if (getComputedStyle(w).position === 'static') w.style.position = 'relative'; R3.api = m.createRoom3D(w, IMG, { onPinch: end => { if (!end) { drag = null; if (FS.drag) { FS.drag.moved = false; FS.drag = null; } } if (end) { FS.suppressClick = true; setTimeout(() => { FS.suppressClick = false; }, 350); } } }); renderRoomScene(); }).catch(err => { console.error('room3d', err); w.classList.add('no3d'); }); }
+    if (!R3.loading) { R3.loading = true; import('./room3d/room3d.js').then(m => { if (getComputedStyle(w).position === 'static') w.style.position = 'relative'; R3.api = m.createRoom3D(w, IMG, { touch: 'pan-y', holdsThing: (x, y) => editMode && !!thingAt(x, y), onPinch: end => { if (!end) { if (drag) { drag = null; renderRoomScene(); } if (FS.drag) { FS.drag.moved = false; FS.drag = null; } } if (end) { FS.suppressClick = true; setTimeout(() => { FS.suppressClick = false; }, 350); } } }); renderRoomScene(); }).catch(err => { console.error('room3d', err); w.classList.add('no3d'); }); }
     return;
   }
   if (!R3.api.canvas.isConnected) w.appendChild(R3.api.canvas);
   if (editMode) R3.api.setPet(null); // しまちゃん steps aside while things are moved
-  R3.api.render(room3dSnap(), FS.th);
+  if (!freeMoving() || drag || !R3.snap) R3.snap = room3dSnap(); // while it only turns, the room itself is the same
+  R3.api.render(R3.snap, FS.th);
 }
 // The home preview and the shop pictures are taken by a second, off-screen 3D view.
 let studioLoading = null;
@@ -3639,7 +3751,7 @@ function freeFrame(now) {
   const dt = FS.tPrev ? Math.min(100, now - FS.tPrev) : 16; FS.tPrev = now;
   if (FS.anim) {
     const a = FS.anim, p = Math.min(1, Math.max(0, (now - a.t0) / a.dur));
-    FS.th = a.from + (a.to - a.from) * (1 - Math.pow(1 - p, 3));
+    FS.th = a.from + (a.to - a.from) * (1 - Math.pow(1 - p, 3)); // starts at 3 * distance / dur: a flick's glide goes on at the finger's speed
     FS.dirty = true;
     if (p >= 1) { FS.anim = null; FS.th = ((a.to % 360) + 360) % 360; VK = snapK(FS.th); }
   }
@@ -3649,50 +3761,62 @@ function freeFrame(now) {
   if (FS.dirty) { FS.dirty = false; renderRoomScene(); }
   if (FS.anim || FS.fix !== want || (FS.drag && FS.drag.moved)) freeSchedule(); else FS.tPrev = 0;
 }
-function freeAnimTo(to, dur = 250) {
+function freeAnimTo(to, dur = 250, glide = false) {
   if (drag) return;
   freeFx();
   FS.anim = null;
   if (calmMotion() || Math.abs(to - FS.th) < 1e-6) { FS.th = ((to % 360) + 360) % 360; VK = snapK(FS.th); FS.fix = 1; renderRoomScene(); return; }
-  FS.anim = { from: FS.th, to, t0: performance.now(), dur };
+  FS.anim = { from: FS.th, to, t0: performance.now(), dur, glide };
   freeSchedule();
 }
 // finish a turn at once (a thing is about to be grabbed, the floor changes, the screen closes)
 function freeSettleNow() {
-  const to = FS.anim ? FS.anim.to : Math.round(FS.th / 90) * 90;
+  const to = R3.on ? (FS.anim && !FS.anim.glide ? FS.anim.to : FS.th) : FS.anim ? FS.anim.to : Math.round(FS.th / 90) * 90; // 3D: stays at the angle it is seen from
   FS.anim = null; if (FS.drag) FS.drag.moved = false; FS.drag = null;
   FS.th = ((to % 360) + 360) % 360; VK = snapK(FS.th); FS.fix = 1;
   if (FS.raf) { cancelAnimationFrame(FS.raf); FS.raf = 0; }
   FS.tPrev = 0; FS.dirty = false;
 }
 function freeStop() { freeSettleNow(); }
-function freeSettle() { FS.drag = null; freeAnimTo(Math.round(FS.th / 90) * 90); }
+function freeSettle(v = 0) { // v = how fast the finger was turning it when it let go (degrees per ms)
+  FS.drag = null;
+  if (!R3.on) { freeAnimTo(Math.round(FS.th / 90) * 90); return; }
+  if (Math.abs(v) < .06 || calmMotion()) { freeAnimTo(FS.th); return; } // rests right here
+  const dur = 650; freeAnimTo(FS.th + Math.max(-200, Math.min(200, v * dur / 3)), dur, true);
+}
 (() => {
   const rw = $('#roomWrap');
   rw.addEventListener('pointerdown', ev => {
     if (FS.drag || (ev.button && ev.button !== 0)) return;
     if (editMode && grabbed(ev)) return; // arranging: handled below
-    FS.anim = null;
-    FS.drag = { id: ev.pointerId, x0: ev.clientX, th0: FS.th, moved: false, w: rw.clientWidth || 1 };
+    const stopped = !!FS.anim; FS.anim = null; // a finger on the turning room stops it
+    FS.drag = { id: ev.pointerId, x0: ev.clientX, y0: ev.clientY, th0: FS.th, moved: false, w: rw.clientWidth || 1, stopped, track: [] };
     try { rw.setPointerCapture(ev.pointerId); } catch (_) {}
   });
   rw.addEventListener('pointermove', ev => {
     const d = FS.drag; if (!d || ev.pointerId !== d.id) return;
     const dx = ev.clientX - d.x0;
-    if (!d.moved && Math.abs(dx) < 6) return;
+    if (!d.moved && (Math.abs(dx) < 6 || (R3.on && Math.abs(dx) < Math.abs(ev.clientY - d.y0)))) return; // up / down belongs to the page
     if (!d.moved) freeFx();
     d.moved = true;
+    d.track.push([ev.timeStamp, ev.clientX]); while (d.track.length > 2 && ev.timeStamp - d.track[0][0] > 90) d.track.shift();
     FS.th = d.th0 + dx * 360 / d.w; FS.dirty = true; freeSchedule();
   });
   const up = ev => {
     const d = FS.drag; if (!d || (ev.pointerId !== undefined && ev.pointerId !== d.id)) return;
-    if (d.moved) { FS.suppressClick = true; setTimeout(() => { FS.suppressClick = false; }, 60); freeSettle(); freeSchedule(); } else { FS.drag = null; if (FS.th % 90 !== 0) { freeSettle(); freeSchedule(); } } // a tap that stopped a glide lets it finish
+    if (d.moved || (R3.on && d.stopped)) { FS.suppressClick = true; setTimeout(() => { FS.suppressClick = false; }, 60); }
+    if (R3.on) { // the speed over the last moment; none if the finger rested first or the page took over
+      const t = d.track, a = t[0], b = t[t.length - 1];
+      freeSettle(d.moved && ev.type === 'pointerup' && t.length > 1 && ev.timeStamp - b[0] < 60 && b[0] > a[0] ? (b[1] - a[1]) / (b[0] - a[0]) * 360 / d.w : 0); freeSchedule();
+    } else if (d.moved) { freeSettle(); freeSchedule(); } else { FS.drag = null; if (FS.th % 90 !== 0) { freeSettle(); freeSchedule(); } } // a tap that stopped a glide lets it finish
   };
   rw.addEventListener('pointerup', up); rw.addEventListener('pointercancel', up);
   rw.addEventListener('click', ev => { if (FS.suppressClick) { ev.stopImmediatePropagation(); ev.preventDefault(); } }, true);
   const base = () => FS.anim ? FS.anim.to : Math.round(FS.th / 90) * 90;
-  $('#btnRotR').addEventListener('click', () => { sfx('tap'); freeAnimTo(base() - 90); });
-  $('#btnRotL').addEventListener('click', () => { sfx('tap'); freeAnimTo(base() + 90); });
+  // from an angle in between, the buttons go on to the next straight view (at least 20 degrees away)
+  const from = () => FS.anim && !FS.anim.glide ? FS.anim.to : FS.th;
+  $('#btnRotR').addEventListener('click', () => { sfx('tap'); freeAnimTo(R3.on ? Math.floor((from() - 20) / 90) * 90 : base() - 90); });
+  $('#btnRotL').addEventListener('click', () => { sfx('tap'); freeAnimTo(R3.on ? Math.ceil((from() + 20) / 90) * 90 : base() + 90); });
   $('#btnRotBack').addEventListener('click', () => { sfx('tap'); freeAnimTo(Math.round(FS.th / 360) * 360); });
 })();
 $('#floorBar').addEventListener('click', e => {
@@ -3707,6 +3831,8 @@ $('#btnArrange').addEventListener('click', () => {
   renderHouse();
 });
 $('#shop').addEventListener('click', e => {
+  const more = e.target.closest('.shopmore');
+  if (more) { const k = more.dataset.more, open = !shopOpen.has(k); if (open) shopOpen.add(k); else shopOpen.delete(k); sfx('tap'); renderHouse(); if (!open) $(`#shop [data-more="${k}"]`).scrollIntoView({ block: 'center' }); return; }
   const b = e.target.closest('.item');
   if (!b || b.disabled) return;
   freeSettleNow(); // a turn in progress is finished first
@@ -3842,26 +3968,26 @@ function svgPt(ev) {
 function grabbed(ev) {
   if (!R3.on) { const g = ev.target.closest('[data-id]'); return g ? g.dataset.id : null; }
   if (!R3.api || ev.target.closest('button')) return null;
-  const h = R3.api.pick(ev.clientX, ev.clientY);
-  return h && h.id && D.room.iso[h.id] ? h.id : null;
+  return thingAt(ev.clientX, ev.clientY);
 }
+function thingAt(x, y) { const h = R3.api.pick(x, y); return h && h.id && D.room.iso[h.id] ? h.id : null; }
 const floorPt = p => { VN = roomN(); const [x, y] = VWinv((p.x / (TW / 2) + p.y / (TH / 2)) / 2, (p.y / (TH / 2) - p.x / (TW / 2)) / 2); return { x, y }; };
 $('#roomWrap').addEventListener('pointerdown', ev => {
-  if (!editMode) return;
+  if (!editMode || drag || (R3.on && FS.drag)) return; // one finger moves one thing; not while another finger turns the room
   const gid = grabbed(ev); if (!gid) return;
   ev.preventDefault();
-  if (freeMoving() || FS.drag || FS.th % 90 !== 0) { freeSettleNow(); renderRoomScene(); } // things are only moved in a settled view (spec D8)
+  if (freeMoving() || FS.drag || (!R3.on && FS.th % 90 !== 0)) { freeSettleNow(); renderRoomScene(); } // things are only moved in a settled view (spec D8); 3D: once the room stands still, at any angle
   const it = SHOP.find(x => x.id === gid), cur = { ...D.room.iso[it.id] }, p = R3.on ? R3.api.ground(ev.clientX, ev.clientY) : svgPt(ev);
   if (!p && !isWall(it)) return;
-  drag = { id: it.id, it, orig: cur, pos: cur, ok: true, moved: false, cx: ev.clientX, cy: ev.clientY };
+  drag = { id: it.id, it, orig: cur, pos: cur, ok: true, moved: false, cx: ev.clientX, cy: ev.clientY, pid: ev.pointerId };
   if (!isWall(it)) { const f = R3.on ? p : floorPt(p); drag.ox = f.x - cur.x; drag.oy = f.y - cur.y; }
   try { $('#roomWrap').setPointerCapture(ev.pointerId); } catch (_) {}
 });
 $('#roomWrap').addEventListener('pointermove', ev => {
-  if (!drag) return;
+  if (!drag || ev.pointerId !== drag.pid) return;
   if (!drag.moved && Math.hypot(ev.clientX - drag.cx, ev.clientY - drag.cy) < 8) return;
   const it = drag.it, N = roomN(), lv = roomLv();
-  const p = !R3.on ? svgPt(ev) : isWall(it) ? R3.api.wallAt(ev.clientX, ev.clientY, VWALL[VK]) : R3.api.ground(ev.clientX, ev.clientY);
+  const p = !R3.on ? svgPt(ev) : isWall(it) ? R3.api.wallAt(ev.clientX, ev.clientY, R3.api.walls(.3)) : R3.api.ground(ev.clientX, ev.clientY);
   if (!p) return;
   let np;
   if (isWall(it)) {
@@ -3880,8 +4006,8 @@ $('#roomWrap').addEventListener('pointermove', ev => {
   drag.moved = true; drag.pos = np; drag.ok = posOK(it, np, N, lv, it.id);
   if (!same) renderRoomScene();
 });
-function endDrag() {
-  if (!drag) return;
+function endDrag(ev) {
+  if (!drag || (ev && ev.pointerId !== drag.pid)) return;
   const d = drag; drag = null;
   if (d.moved) {
     if (d.ok) { D.room.iso[d.id] = d.pos; save(); sfx('tap'); } else sfx('ng');
@@ -3897,6 +4023,7 @@ function endDrag() {
       np = q && { ...q, floor: d.orig.floor || viewFloor };
     } else np = [1, 2, 3].map(k => ({ ...d.orig, r: ((d.orig.r || 0) + k) % 4 })).find(p => posOK(d.it, p, N, lv, d.id));
     if (np) { D.room.iso[d.id] = np; save(); sfx('tap'); } else sfx('ng');
+    if (R3.on && np && np.wall && !R3.api.walls(.3).includes(np.wall)) { renderRoomScene(); freeAnimTo(Math.round(FS.th / 90) * 90); return; } // it went to a wall seen edge-on: turn so that it is seen
   }
   renderRoomScene();
 }
@@ -3977,9 +4104,9 @@ $('#roomWrap').addEventListener('click', ev => {
   if (st) { freeSettleNow(); viewFloor = +st.dataset.fl; sfx('stairs'); renderHouse(); return; }
   const g = ev.target.closest('[data-id]');
   if (g) { playItem(g.dataset.id); return; }
-  if (R3.api && R3.api.canvas.style.display !== 'none') { // real 3D: find what is under the finger
+  if (R3.api && R3.api.canvas.style.display !== 'none') { // real 3D: find what is under the finger; しまちゃん opens her care screen only if nothing else was opened meanwhile
     const h = R3.api.pick(ev.clientX, ev.clientY);
-    if (h && h.stairs) { freeSettleNow(); viewFloor = h.stairs; sfx('stairs'); renderHouse(); } else if (h && h.id === '__shima') { R3.api.react('__shima', 'hop', petWish(), '💕'); sfx('pop'); setTimeout(() => { if (!$('#scrHouse').hidden) openPet(); }, 700); } else if (h && h.id) { playItem(h.id); shimaCall(h.id); }
+    if (h && h.stairs) { freeSettleNow(); viewFloor = h.stairs; sfx('stairs'); renderHouse(); } else if (h && h.id === '__shima') { R3.api.react('__shima', 'hop', petWish(), '💕'); sfx('pop'); setTimeout(() => { if (!$('#scrHouse').hidden && !editMode && $('#shopSheet').hidden && $('#party').hidden) openPet(); }, 700); } else if (h && h.id) { playItem(h.id); shimaCall(h.id); }
   }
 });
 
@@ -4227,7 +4354,7 @@ function renderPet() {
   $('#btnFeed').disabled = !!petBath || full || D.pet.fed >= MEALS_A_DAY || D.shells < MEAL_PRICE;
   petDraw();
 }
-function openPet() { sfx('tap'); editMode = false; petBath = null; petBathButtons(); petGameEnd(); show('Pet'); $('#petStage').dataset.key = ''; renderPet(); $('#petSay').textContent = shimaNight() ? 'すやすや… (よるは ねる じかん)' : petWish(); }
+function openPet() { petFrom = $('#scrHouse').hidden ? 'Home' : 'House'; sfx('tap'); editMode = false; petBath = null; petBathButtons(); petGameEnd(); show('Pet'); $('#petStage').dataset.key = ''; renderPet(); $('#petSay').textContent = shimaNight() ? 'すやすや… (よるは ねる じかん)' : petWish(); }
 function petGameEnd() { petGame = null; const g = $('#petGame'); if (g) g.hidden = true; }
 function gameNext() {
   const big = curGrade() >= 2, plus = Math.random() < .5, r = (lo, hi) => lo + Math.floor(Math.random() * (hi - lo + 1));

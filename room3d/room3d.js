@@ -14,7 +14,7 @@ export function createRoom3D(host, imgs, opts = {}) {
   wrap.style.cssText = 'position:absolute;inset:0;overflow:hidden';
   const canvas = document.createElement('canvas');
   canvas.className = 'room3d';
-  canvas.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none';
+  canvas.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:' + (opts.touch || 'none');
   wrap.appendChild(canvas);
   host.appendChild(wrap);
   let renderer; // no WebGL on this device: leave nothing on top of the picture room
@@ -28,11 +28,11 @@ export function createRoom3D(host, imgs, opts = {}) {
   const fill = new THREE.DirectionalLight(0xfff2ec, .8); fill.target.position.set(0, 0, -1); camera.add(fill, fill.target); fill.position.set(0, 0, 0); scene.add(camera); // from where we look: no grey faces on her or on the furniture
   const sun = new THREE.DirectionalLight(0xfff0d8, 1.15); sun.castShadow = true; sun.shadow.mapSize.set(1024, 1024); sun.shadow.bias = -.0006; sun.shadow.radius = 4; scene.add(sun); scene.add(sun.target);
   let world = null, sig = '', sigObj = null, size = [0, 0], zoom = 1, shadowAt = 0, shadowDirty = true;
-  const ZMIN = 1, ZMAX = 2.6;
+  const ZMIN = 1, ZMAX = 3.2; // the widest room (10 tiles) can be seen as close as the 8-tile one could
   const setZoom = z => { const n = Math.max(ZMIN, Math.min(ZMAX, z)); if (Math.abs(n - zoom) > 1e-4) { zoom = n; draw(); } };
   const mkBtn = (txt, right, bottom, fn, label) => {
     const b = document.createElement('button'); b.type = 'button'; b.textContent = txt; b.setAttribute('aria-label', label);
-    b.style.cssText = 'position:absolute;right:' + right + 'px;' + (bottom < 0 ? 'top:10px;' : 'bottom:' + bottom + 'px;') + 'width:44px;height:44px;border:2.5px solid #161B24;border-radius:50%;background:#fff;box-shadow:0 3px 0 #161B24;font:900 24px/1 sans-serif;color:#161B24;display:grid;place-items:center;padding:0;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent';
+    b.style.cssText = 'position:absolute;right:' + right + 'px;' + (bottom < 0 ? 'top:10px;' : 'bottom:' + bottom + 'px;') + 'width:44px;height:44px;border:0;border-radius:50%;background:#fffdfa;box-shadow:0 4px 0 #e3a9b8,inset 0 0 0 2px #f7d6dc;font:900 24px/1 sans-serif;color:#553f4c;display:grid;place-items:center;padding:0;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent';
     ['pointerdown', 'pointerup', 'click'].forEach(t => b.addEventListener(t, e => e.stopPropagation()));
     b.addEventListener('click', fn); wrap.appendChild(b); return b;
   };
@@ -42,6 +42,7 @@ export function createRoom3D(host, imgs, opts = {}) {
   // two-finger pinch (touch events: they keep their target even though the app captures the first pointer for turning)
   let pinch = null;
   const dist2 = t => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+  if (opts.holdsThing) canvas.addEventListener('touchstart', e => { const t = e.touches[0]; if (e.touches.length === 1 && opts.holdsThing(t.clientX, t.clientY)) e.preventDefault(); }, { passive: false }); // a finger on a thing to move: the page does not scroll
   canvas.addEventListener('touchstart', e => { if (e.touches.length === 2) { pinch = { d: dist2(e.touches), z: zoom }; if (opts.onPinch) opts.onPinch(); e.preventDefault(); } }, { passive: false });
   canvas.addEventListener('touchmove', e => { if (pinch && e.touches.length === 2) { e.preventDefault(); setZoom(pinch.z * dist2(e.touches) / (pinch.d || 1)); } }, { passive: false });
   const endPinch = e => { if (pinch && e.touches.length < 2) { pinch = null; if (opts.onPinch) opts.onPinch(true); } };
@@ -715,11 +716,11 @@ export function createRoom3D(host, imgs, opts = {}) {
       g.add(tube(H, [.16, .66, 0], .018, frame)); g.add(tube([.16, .66, -.14], [.16, .66, .14], .018, dark)); g.add(ball(.032, '#e8645a', .16, .66, -.15)); g.add(ball(.032, '#e8645a', .16, .66, .15));
     }
   };
-  function setPet(P) { if (!P) clearFx(); pet = P; petGrp.visible = !!P; applyPet(); draw(); }
+  function setPet(P, later) { if (!P) clearFx(); pet = P; petGrp.visible = !!P; if (later) return; applyPet(); draw(); } // later: the app draws the room itself in a moment (it is being turned)
   let lastTh = 0, lastSnap = null;
   function draw() { if (lastSnap) render(lastSnap, lastTh); }
   function render(S, th) {
-    if (th !== lastTh) shadowDirty = true; lastSnap = S; lastTh = th;
+    lastSnap = S; lastTh = th;
     const r = canvas.getBoundingClientRect(), w = Math.max(2, Math.round(r.width)), h = Math.max(2, Math.round(r.height));
     if (size[0] !== w || size[1] !== h) { size = [w, h]; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); }
     const s = S === sigObj ? sig : JSON.stringify([S.N, S.lv, S.wall, S.floor, S.features, S.wallArt, S.parts, S.lights]);
@@ -732,7 +733,7 @@ export function createRoom3D(host, imgs, opts = {}) {
     sun.position.set(N / 2 - 3.5, N * 1.6 + 4, N / 2 + 3); sun.target.position.set(N / 2, 0, N / 2); const sc = sun.shadow.camera, ex = N * .9 + 1; sc.left = -ex; sc.right = ex; sc.top = ex; sc.bottom = -ex; sc.near = .5; sc.far = N * 4 + 20; sc.updateProjectionMatrix();
     const to = new THREE.Vector3(Math.sin(az), 0, Math.cos(az)); // horizontal direction from the room to the camera
     const inward = { B: [0, 1], F: [0, -1], L: [1, 0], R: [-1, 0] };
-    for (const [k, g] of Object.entries(world.userData.walls)) { const n = inward[k]; g.visible = (n[0] * to.x + n[1] * to.z) > .02; }
+    for (const [k, g] of Object.entries(world.userData.walls)) { const n = inward[k], v = (n[0] * to.x + n[1] * to.z) > .02; if (v !== g.visible) { g.visible = v; shadowDirty = true; } } // the sun stands still: turning changes the shadows only when a wall comes or goes
     { // one plaque: the back wall that is leftmost on screen (the zoom buttons are at the top right)
       camera.updateMatrixWorld(); let best = null, bx = 9;
       for (const [k, g] of Object.entries(world.userData.walls)) { if (!g.userData.sign) continue; g.userData.sign.visible = false; if (!g.visible) continue; const [x, y, z] = k === 'B' ? [N / 2, S.WH, 0] : k === 'F' ? [N / 2, S.WH, N] : k === 'L' ? [0, S.WH, N / 2] : [N, S.WH, N / 2], px = new THREE.Vector3(x, y, z).project(camera).x; if (px < bx) { bx = px; best = g; } }
@@ -759,6 +760,8 @@ export function createRoom3D(host, imgs, opts = {}) {
   }
   const rayAt = (cx, cy) => { const r = canvas.getBoundingClientRect(); ndc.set((cx - r.left) / r.width * 2 - 1, -((cy - r.top) / r.height * 2 - 1)); camera.updateMatrixWorld(); ray.setFromCamera(ndc, camera); return ray.ray; };
   function ground(cx, cy) { const p = rayAt(cx, cy).intersectPlane(new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), new THREE.Vector3()); return p ? { x: p.x, y: p.z } : null; }
+  // the walls that can be seen now, those seen edge-on left out (min = how squarely it is seen, 1 = straight on)
+  const walls = min => Object.entries({ B: [0, 1], F: [0, -1], L: [1, 0], R: [-1, 0] }).filter(([, n]) => n[0] * Math.sin(camYaw) + n[1] * Math.cos(camYaw) > min).map(q => q[0]);
   function wallAt(cx, cy, names) { // the nearer of these walls under the finger (beyond its ends counts too, so dragging never gets stuck)
     if (!world) return null;
     const N = world.userData.N, R = rayAt(cx, cy), P = { B: [[0, 0, 1], 0], F: [[0, 0, -1], N], L: [[1, 0, 0], 0], R: [[-1, 0, 0], N] };
@@ -831,5 +834,5 @@ export function createRoom3D(host, imgs, opts = {}) {
       fl(b, [{ opacity: 0, transform: 'translateY(6px)' }, { opacity: 1, transform: 'translateY(0)', offset: .12 }, { opacity: 1, offset: .85 }, { opacity: 0 }], 1900);
     }
   }
-  return { render, canvas: wrap, pick, ground, wallAt, thumb, react, setZoom, setPet, get zoom() { return zoom; }, destroy() { if (world) dispose(world); renderer.dispose(); wrap.remove(); } };
+  return { render, canvas: wrap, pick, ground, wallAt, walls, thumb, react, setZoom, setPet, get zoom() { return zoom; }, destroy() { if (world) dispose(world); renderer.dispose(); wrap.remove(); } };
 }
