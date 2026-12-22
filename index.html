@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<meta name="sansu-pwa-version" content="20261222232307">
+<meta name="sansu-pwa-version" content="20261223000301">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="さんすうハウス">
 <meta name="theme-color" content="#1d8e9c">
@@ -566,7 +566,7 @@ body.is-home::before { content: ""; position: fixed; inset: 0; z-index: 0; point
 @keyframes bathPuff { to { transform: scale(1.18); } }
 @keyframes bathUp { from { transform: translateY(20px); opacity: 1; } to { transform: translateY(-40px); opacity: 0; } }
 @keyframes bathRain { from { transform: translateY(0); opacity: 1; } to { transform: translateY(40px); opacity: .2; } }
-.petart[data-anim="peck"], .petart[data-anim="rub"] { animation: ppk .5s infinite; } .petart[data-anim="hop"] { animation: php .55s infinite; } .petart[data-anim="roll"] { animation: prl .7s infinite; }
+.petart[data-anim="peck"], .petart[data-anim="eat"], .petart[data-anim="think"], .petart[data-anim="rub"] { animation: ppk .5s infinite; } .petart[data-anim="hop"], .petart[data-anim="cheer"] { animation: php .55s infinite; } .petart[data-anim="roll"], .petart[data-anim="love"], .petart[data-anim="dance"] { animation: prl .7s infinite; }
 @keyframes ppk { 50% { transform: rotate(7deg); } } @keyframes php { 40% { transform: translateY(-18px); } } @keyframes prl { 25% { transform: rotate(-12deg); } 75% { transform: rotate(12deg); } }
 .petsay { text-align: center; font-weight: 900; margin: 0; min-height: 1.6em; }
 .meters { display: grid; gap: 8px; }
@@ -574,10 +574,10 @@ body.is-home::before { content: ""; position: fixed; inset: 0; z-index: 0; point
 .meter i { display: block; height: 16px; border-radius: 9px; background: #e8dcc0; overflow: hidden; } .meter b { display: block; height: 100%; background: #5cc98a; } .meter.low b { background: #f08a5a; }
 .petbtns { display: grid; grid-template-columns: 1fr; gap: 10px; }
 .petgame { text-align: center; } .petgame .q { font-size: 2rem; font-weight: 900; margin: 6px 0; } .petgame .ans { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-.only3d #roomWrap { aspect-ratio: 1 / 1; max-height: 68vh; width: 100%; background: radial-gradient(#2a3550, #10141f); border-radius: 24px; overflow: hidden; touch-action: none; }
+.only3d #roomWrap { aspect-ratio: 1 / 1; max-height: 68vh; width: 100%; border-radius: 24px; overflow: hidden; touch-action: none; }
 .only3d #roomWrap > svg { display: none; }
-.only3d #roomWrap.empty3d::after { content: "🐚で かぐを かおう"; position: absolute; left: 0; right: 0; bottom: 12px; text-align: center; color: #fff; font-weight: 900; pointer-events: none; }
-.only3d .no3d::before { content: "3Dの おへやを ひょうじ できません。アプリを とじて もういちど ひらいてね"; position: absolute; inset: 0; display: grid; place-items: center; padding: 20px; text-align: center; color: #fff; font-weight: 900; }
+.only3d #roomWrap.empty3d::after { content: "🐚で かぐを かおう"; position: absolute; left: 0; right: 0; bottom: 12px; text-align: center; color: #161B24; font-weight: 900; pointer-events: none; }
+.only3d .no3d::before { content: "3Dの おへやを ひょうじ できません。アプリを とじて もういちど ひらいてね"; position: absolute; inset: 0; display: grid; place-items: center; padding: 20px; text-align: center; color: #161B24; font-weight: 900; }
 .home3d { display: block; width: 100%; aspect-ratio: 520 / 440; border-radius: 18px; background: radial-gradient(#2a3550, #10141f); }
 #housePreview { position: relative; }
 .thumb img { width: 100%; height: 100%; object-fit: contain; display: block; }
@@ -635,6 +635,32 @@ body.is-home::before { content: ""; position: fixed; inset: 0; z-index: 0; point
 .gobtn b { font-size: 1.5rem; font-weight: 900; }
 .gobtn span { font-size: 1rem; font-weight: 700; }
 .gobtn:active { transform: translateY(3px); box-shadow: 0 2px 0 #161B24; }
+
+/* ---------- 3D app: the home screen's ink outlines meet the soft felt room — outlines on every stage and card, pastel inside ---------- */
+.only3d { --stage: radial-gradient(circle at 50% 38%, #fffaf0 0%, #ffe6ee 45%, #cfe9ff 100%); --inkline: #161B24; }
+.only3d .room, .only3d .petstage { background: var(--stage); border: 3px solid var(--inkline); border-radius: 24px; box-shadow: 0 5px 0 var(--inkline); box-sizing: border-box; }
+.only3d .room.editing { outline: 3px dashed #ff4f8b; outline-offset: -9px; }
+.only3d .home3d, .only3d .sroom { background: var(--stage); }
+.only3d #scrHouse .lvbox, .only3d #scrPet .meters { background: var(--paper); border: 3px solid var(--inkline); border-radius: 22px; box-shadow: 0 4px 0 var(--inkline); padding: 12px 14px; }
+.only3d #scrHouse .item, .only3d #scrHouse .tab { border-color: var(--inkline); border-width: 2.5px; border-bottom-width: 5px; }
+.only3d #scrHouse .item.have { border-color: var(--leaf); } .only3d #scrHouse .item.isnew { border-color: #ff4f8b; }
+.only3d #scrHouse .bigbtn, .only3d #scrPet .bigbtn, .only3d #scrHouse .iconbtn, .only3d #scrPet .iconbtn { border: 3px solid var(--inkline); box-shadow: 0 4px 0 var(--inkline); }
+.only3d #scrPet .petstage { height: clamp(300px, 42vh, 380px); cursor: pointer; }
+.only3d #scrPet .petsay { justify-self: center; align-self: center; position: relative; background: #fff; color: #161B24; border: 3px solid var(--inkline); border-radius: 18px; padding: 6px 18px; margin-top: 2px; }
+.only3d #scrPet .petsay::before { content: ""; position: absolute; left: 50%; top: -11px; width: 14px; height: 14px; background: #fff; border: solid var(--inkline); border-width: 3px 0 0 3px; transform: translateX(-50%) rotate(45deg); }
+.only3d .meter i { height: 18px; border: 2px solid var(--inkline); box-sizing: border-box; } .only3d .meter b { background: linear-gradient(#8be3ae, #55c98a); transition: width .5s; } .only3d .meter.low b { background: linear-gradient(#ffb58a, #f0835a); }
+.petprev.p3d { position: relative; width: 100%; height: 168px; border-radius: 18px; background: var(--stage); overflow: hidden; }
+.petprev.p3d::after { content: ""; position: absolute; left: 50%; bottom: 12px; width: 104px; height: 14px; transform: translateX(-50%); border-radius: 50%; background: #3a2a2022; }
+.petprev.p3d img { position: absolute; left: 0; right: 0; bottom: 8px; margin: auto; width: 184px; height: 156px; transform-origin: 50% 92%; z-index: 1; }
+.p3d.fine img { animation: pbreath 4.8s ease-in-out infinite; } .p3d.fine img:nth-child(1) { animation: pbreath 4.8s ease-in-out infinite, pshowa 4.8s steps(1) infinite; } .p3d.fine img:nth-child(2) { opacity: 0; animation: pbreath 4.8s ease-in-out infinite, pshowb 4.8s steps(1) infinite; }
+.p3d.low img, .p3d.zz img { animation: pslow 3s ease-in-out infinite; } .p3d.low img:nth-child(2) { opacity: 0; animation: pslow 3s ease-in-out infinite, pshowb 6s steps(1) infinite; } .p3d.low img:nth-child(1) { animation: pslow 3s ease-in-out infinite, pshowa 6s steps(1) infinite; }
+.p3d .pfx { position: absolute; left: calc(50% + 58px); top: 26px; font-size: 1.5rem; opacity: 0; animation: ppfx 4.8s ease-out infinite; z-index: 1; }
+@keyframes pbreath { 0%, 30%, 54%, 100% { transform: none; } 15% { transform: scale(1.02, .975); } 57% { transform: scale(1.09, .88); } 65% { transform: translateY(-20px) scale(.94, 1.07); } 73% { transform: scale(1.08, .9); } 79% { transform: translateY(-9px) scale(.98, 1.02); } 86% { transform: scale(1.03, .97); } }
+@keyframes pshowa { 0% { opacity: 1; } 56%, 92% { opacity: 0; } 92.1%, 100% { opacity: 1; } }
+@keyframes pshowb { 0% { opacity: 0; } 56%, 92% { opacity: 1; } 92.1%, 100% { opacity: 0; } }
+@keyframes pslow { 50% { transform: scale(1.025, .96); } }
+@keyframes ppfx { 0%, 56% { opacity: 0; transform: translateY(10px) scale(.6); } 66% { opacity: 1; transform: none; } 92%, 100% { opacity: 0; transform: translateY(-22px); } }
+@media (prefers-reduced-motion: reduce) { .petprev.p3d img, .p3d .pfx { animation: none !important; } }
 
 /* ---------- the joy of buying (3D app): a look before buying, a celebration, new arrivals, a thing to save for ---------- */
 .item.short { opacity: .78; }
@@ -3441,7 +3467,8 @@ const R3 = { api: null, loading: false, on: ONLY3D, studio: null, thumbs: {} };
 const SHIMA_STAGE = () => Math.min(4, Math.floor((roomLv(1) - 1) / 2)), SHIMA_NAMES = ['たまご', 'ひな', 'こども', 'わかもの', 'おとな'];
 const ANIMALS_HIDDEN_3D = ANIMALS; // real 3D shows しまちゃん instead of these picture animals
 // Real 3D draws only what it can build well (boxes, wall pictures). A thing made only of flat emoji / pictures (the fountain, the bike, the guitar, the crown...) is left out of the 3D room (Tatsuya, 12-21: what cannot be made well is not needed); the picture room still has it.
-const MODELS_3D = new Set(['crown', 'fountain', 'xmas', 'guitar', 'bike', 'sh_tramp', 'sh_swing', 'sh_slide']); // picture-only things that have their own 3D model in room3d.js
+const MODELS_3D = new Set(['crown', 'fountain', 'xmas', 'guitar', 'bike', 'sh_tramp', 'sh_swing', 'sh_slide', 'bed', 'bed_pink', 'sofa', 'sofa_pink', 'piano', 'piano_white', 'chair', 'chair_mint', 'table', 'table_lav', 'books', 'books_pastel', 'tansu', 'tansu_lemon',
+  'rug', 'rug_pink', 'lamp', 'plamp', 'tv', 'fish', 'bath', 'kitchen', 'dresser', 'plant', 'sunflower', 'game', 'scope', 'cake', 'randoseru', 'hat']); // things with their own 3D model in room3d.js (the drawn room builds them from `parts`)
 const in3D = it => !ANIMALS_HIDDEN_3D.has(it.id) && (isWall(it) || MODELS_3D.has(it.id) || it.parts.some(q => q[0] === 'b'));
 function shimaSpot(items, N) { // a free tile near the front of the room, the same one as long as nothing is moved onto it
   const B = new Set(); items.filter(it => !isWall(it)).forEach(it => { const p = D.room.iso[it.id], [w, d] = foot(it, p); for (let i = Math.floor(p.x); i < Math.ceil(p.x + w - 1e-6); i++) for (let j = Math.floor(p.y); j < Math.ceil(p.y + d - 1e-6); j++) B.add(i + ',' + j); });
@@ -3450,13 +3477,16 @@ function shimaSpot(items, N) { // a free tile near the front of the room, the sa
 }
 // しまちゃん plays in this room: walks between free tiles, goes to the things in the room and plays with them, naps by a bed at night.
 const SW = { x: 0, y: 0, tx: 0, ty: 0, st: 'idle', until: 0, anim: '', flip: 1, last: 0, init: false, next: '', hx: 1, hy: 0, say: 0 };
-const SHIMA_ANIMS = ['hop', 'peck', 'roll'], shimaNight = () => { const h = new Date().getHours(); return h >= 20 || h < 5; };
+const SHIMA_ANIMS = ['hop', 'peck', 'roll', 'dance', 'look', 'love'], shimaNight = () => { const h = new Date().getHours(); return h >= 20 || h < 5; };
 function shimaWorld() { // blocked tiles and the things she can play with
   const N = roomN(), items = placedItems().filter(in3D), B = new Set();
   items.filter(it => !isWall(it)).forEach(it => { const p = D.room.iso[it.id], [w, d] = foot(it, p); for (let i = Math.floor(p.x); i < Math.ceil(p.x + w - 1e-6); i++) for (let j = Math.floor(p.y); j < Math.ceil(p.y + d - 1e-6); j++) B.add(i + ',' + j); });
   return { N, items: items.filter(it => !isWall(it)), B };
 }
 const shimaOk = (B, N, x0, y0, x1, y1) => { for (let k = 0; k <= 14; k++) { const x = x0 + (x1 - x0) * k / 14, y = y0 + (y1 - y0) * k / 14; if (x < .2 || y < .2 || x > N - .2 || y > N - .2 || B.has(Math.floor(x) + ',' + Math.floor(y))) return false; } return true; };
+// What she does at a thing (the others get one of SHIMA_ANIMS) and what she says.
+const PLAY_AT = { piano: ['dance', 'ドミソ♪'], guitar: ['dance', 'ジャジャーン♪'], tv: ['look', 'わあ、おもしろい!'], fish: ['look', 'おさかな すいすい'], scope: ['look', 'おほしさま どこかな'], books: ['look', 'どれを よもうかな'], fountain: ['hop', 'つめたーい!'],
+  cake: ['peck', 'おいしそう…'], kitchen: ['peck', 'いい におい!'], sunflower: ['love', 'おはな だいすき'], plant: ['love', 'おおきく なあれ'], bed: ['roll', 'ふかふか〜'], sofa: ['roll', 'ごろごろ〜'], rug: ['roll', 'ふわふわ〜'], xmas: ['dance', 'きらきら〜'], dresser: ['love', 'かわいい?'], crown: ['cheer', 'おひめさま!'] };
 // Free tiles she can walk straight to, and the one of them next to a thing.
 const RIDE_MS = 7200;
 // Several ways to play with each thing; she goes through them in turn (starting anywhere), so the same one never comes twice in a row.
@@ -3491,7 +3521,7 @@ function shimaStep(now, W) {
       SW.x = SW.tx; SW.y = SW.ty;
       if (SW.next === 'sleep') { SW.st = 'sleep'; SW.anim = 'sleep'; SW.until = now + 9000; }
       else if (SW.next === 'ride') { SW.st = 'ride'; SW.anim = 'ride'; SW.lastRide = SW.target.id; SW.t0 = now; SW.way = nextWay(SW.target); SW.until = now + RIDE_MS; if (R3.api) R3.api.react('__shima', 'none', RIDE_SAY[SW.target.ride][SW.way], ['🎵', '✨', '💕', '⭐'][Math.floor(Math.random() * 4)]); }
-      else if (SW.next === 'play') { SW.st = 'play'; SW.anim = SHIMA_ANIMS[(SW.target ? SW.target.id.length : 0) % 3 === 0 ? Math.floor(Math.random() * 3) : (SW.target.id.length) % 3]; SW.until = now + 3200; if (R3.api) R3.api.react('__shima', 'none', '', ['🎵', '✨', '💕', '⭐'][Math.floor(Math.random() * 4)]); }
+      else if (SW.next === 'play') { SW.st = 'play'; const pl = PLAY_AT[SW.target.base || SW.target.id] || [pick(SHIMA_ANIMS), '']; SW.anim = pl[0]; SW.until = now + 3600; if (R3.api) R3.api.react('__shima', 'none', pl[1], ['🎵', '✨', '💕', '⭐'][Math.floor(Math.random() * 4)]); }
       else { SW.st = 'idle'; SW.anim = ''; SW.until = now + 1500 + Math.random() * 2500; }
     } else { SW.x += dx / dist * step; SW.y += dy / dist * step; SW.hx = dx; SW.hy = dy; SW.anim = 'walk'; }
   } else if (now >= SW.until) { if (SW.st === 'sleep' && shimaNight()) SW.until = now + 6000; else shimaPlan(now, W); }
@@ -3513,13 +3543,25 @@ function shimaCall(id) {
   if (c) { SW.tx = c[0]; SW.ty = c[1]; SW.st = 'walk'; SW.next = 'ride'; SW.target = it; }
 }
 function shimaTick() {
-  if (!R3.on || !R3.api || editMode || $('#scrHouse').hidden || R3.api.canvas.style.display === 'none') return;
+  if (document.hidden || !R3.on || !R3.api || editMode || $('#scrHouse').hidden || R3.api.canvas.style.display === 'none') return;
   const W = shimaWorld(), now = performance.now(), wasSleep = SW.st === 'sleep'; shimaStep(now, W);
   const st = SHIMA_STAGE();
   const m = petNow(), ride = shimaRide(W);
   R3.api.setPet({ ride, stage: st, asleep: SW.st === 'sleep', dirty: m.kirei < 34, x: SW.x, y: SW.y, z: 0, hx: SW.hx, hy: SW.hy, anim: SW.st === 'idle' && m.onaka < 34 ? 'rub' : SW.anim, h: 1.0 + st * .1 });
 }
-setInterval(shimaTick, 70);
+// Her clock: 30 pictures a second, only while she is on screen (requestAnimationFrame rests by itself when the app is hidden).
+// A device that cannot keep up is given 15 instead of an uneven 30.
+const FRAME = { gap: 1000 / 30, last: 0, avg: 0, n: 0 };
+function shimaLoop(now) {
+  requestAnimationFrame(shimaLoop);
+  const house = !$('#scrHouse').hidden, care = !$('#scrPet').hidden, d = now - FRAME.last;
+  if (!house && !care) { FRAME.n = 0; FRAME.last = now; return; }
+  if (d < FRAME.gap - 4) return;
+  FRAME.last = now;
+  if (d < 300) { FRAME.avg = FRAME.n++ ? FRAME.avg * .95 + d * .05 : d; if (FRAME.n > 90 && FRAME.avg > 50) FRAME.gap = 1000 / 15; }
+  if (house) shimaTick(); else petDraw();
+}
+requestAnimationFrame(shimaLoop);
 function room3dSnap(forPreview) {
   const N = roomN(), dk = roomDeco(), Wl = WALLS[dk.wall] || WALLS.cream, F = FLOORS[dk.floor] || FLOORS.wood, items = placedItems(), parts = [], wallArt = [];
   const dg = !forPreview && editMode && drag && drag.moved ? drag : null, posOf = id => dg && dg.id === id ? dg.pos : D.room.iso[id];
@@ -3527,10 +3569,10 @@ function room3dSnap(forPreview) {
   let ghost = null;
   if (dg) { const p = dg.pos; if (isWall(dg.it)) ghost = { wall: p.wall, a0: p.a, a1: p.a + dg.it.w, z0: dg.it.z, z1: dg.it.z + dg.it.h, ok: dg.ok }; else { const [w, d] = foot(dg.it, p); ghost = { x0: p.x, y0: p.y, x1: p.x + w, y1: p.y + d, ok: dg.ok }; } }
   VN = N;
-  items.filter(in3D).forEach(it => { const p = posOf(it.id); if (isWall(it)) wallArt.push({ id: it.id, wall: p.wall, a: p.a, w: it.w, h: it.h, z: it.z, img: WALL_IMG[it.art] || null, color: it.art === 'mirror' ? '#d6dbe2' : '#e9c46a' }); else if (MODELS_3D.has(it.id)) { const [mw, md] = foot(it, p); parts.push({ id: it.id, t: 'm', m: it.id, cx: p.x + mw / 2, cy: p.y + md / 2, w: mw, d: md, r: p.r || 0 }); } else { const [fw, fd] = foot(it, p), G = .02, lx0 = Math.max(0, p.x) + G, ly0 = Math.max(0, p.y) + G, lx1 = Math.min(N, p.x + fw) - G, ly1 = Math.min(N, p.y + fd) - G; // real 3D: boxes stay inside the thing's own tiles (a small gap to its neighbours and the walls), so nothing sinks into the next piece
+  items.filter(in3D).forEach(it => { const p = posOf(it.id); if (isWall(it)) wallArt.push({ id: it.id, art: it.art, wall: p.wall, a: p.a, w: it.w, h: it.h, z: it.z, img: WALL_IMG[it.art] || null, color: it.art === 'mirror' ? '#d6dbe2' : '#e9c46a' }); else if (MODELS_3D.has(it.id)) { const [mw, md] = foot(it, p); parts.push({ id: it.id, t: 'm', m: it.id, cx: p.x + mw / 2, cy: p.y + md / 2, w: mw, d: md, r: p.r || 0 }); } else { const [fw, fd] = foot(it, p), G = .02, lx0 = Math.max(0, p.x) + G, ly0 = Math.max(0, p.y) + G, lx1 = Math.min(N, p.x + fw) - G, ly1 = Math.min(N, p.y + fd) - G; // real 3D: boxes stay inside the thing's own tiles (a small gap to its neighbours and the walls), so nothing sinks into the next piece
       parts.push(...partsOf(it, p).map(q => q.t === 'b' ? { ...q, x0: Math.max(q.x0, lx0), y0: Math.max(q.y0, ly0), x1: Math.min(q.x1, lx1), y1: Math.min(q.y1, ly1) } : q).filter(q => q.t !== 'b' || (q.x1 - q.x0 > .01 && q.y1 - q.y0 > .01)).map(q => ({ id: it.id, t: q.t, x0: q.x0, y0: q.y0, z0: q.z0, x1: q.x1, y1: q.y1, z1: q.z1, c: q.c, op: q.op, cx: q.cx, cy: q.cy, s: q.s, em: q.em }))); } });
   if (dg && !isWall(dg.it)) parts.forEach(q => { if (q.id !== dg.id) return; const up = .9; if (q.t === 'm') q.z = up; else { q.z0 += up; q.z1 += up; } }); // picked up: it floats, so it is seen even over another thing
-  return { N, WH, lv: roomLv(), wall: { base: Wl.base, alt: Wl.alt, pat: Wl.pat }, floor: { base: F.base, alt: F.alt, pat: F.pat }, features: features(N, roomLv()), wallArt, parts, lights, ghost, grid: !forPreview && editMode };
+  return { N, WH, lv: roomLv(), wall: { base: Wl.base, alt: Wl.alt, pat: Wl.pat }, floor: { base: F.base, alt: F.alt, pat: F.pat }, features: features(N, roomLv()).map(f => ({ ...f, night: shimaNight() })), wallArt, parts, lights, ghost, grid: !forPreview && editMode };
 }
 function room3dDraw(w) {
   if (!R3.api) {
@@ -3558,12 +3600,14 @@ function homePreview() {
 // しまちゃん on the home card: a picture of the 3D doll.
 async function petPreview3d() {
   let v; try { v = await studio(); } catch (err) { return; }
-  const st = SHIMA_STAGE(), key = 'pet' + st;
-  if (!R3.thumbs[key]) R3.thumbs[key] = await v.thumb({ pet: st });
-  $('#petPreview').innerHTML = '<img class="pet3d" alt="しまちゃん" src="' + R3.thumbs[key] + '">';
+  const st = SHIMA_STAGE(), m = petNow(), low = m.onaka < 34 || m.kigen < 34, dirty = m.kirei < 34, asleep = shimaNight();
+  const looks = asleep ? [['sleep', 0, 0]] : low ? [['sad', 0, -.2], ['sad', .3, -.1]] : [['open', .2, .1], ['happy', .7, .9]], key = i => ['pet', st, dirty, ...looks[i]].join();
+  for (let i = 0; i < looks.length; i++) if (!R3.thumbs[key(i)]) R3.thumbs[key(i)] = await v.thumb({ pet: st, dirty, face: looks[i][0], mouth: looks[i][1], flap: looks[i][2], size: 2 });
+  $('#petPreview').className = 'petprev p3d ' + (asleep ? 'zz' : low ? 'low' : 'fine');
+  $('#petPreview').innerHTML = looks.map((q, i) => '<img class="pet3d" alt="' + (i ? '' : 'しまちゃん') + '" src="' + R3.thumbs[key(i)] + '">').join('') + (asleep ? '<span class="pfx">💤</span>' : low ? '' : '<span class="pfx">💕</span>');
 }
 function thumbSpec(it) {
-  if (isWall(it)) return { wall: { w: it.w, h: it.h, img: WALL_IMG[it.art] || null, color: it.art === 'mirror' ? '#d6dbe2' : '#e9c46a' } };
+  if (isWall(it)) return { wall: { art: it.art, w: it.w, h: it.h, img: WALL_IMG[it.art] || null, color: it.art === 'mirror' ? '#d6dbe2' : '#e9c46a' } };
   const p = { x: 0, y: 0, r: 0 };
   return { parts: MODELS_3D.has(it.id) ? [{ id: it.id, t: 'm', m: it.id, cx: it.w / 2, cy: it.d / 2, w: it.w, d: it.d, r: 0 }] : partsOf(it, p) };
 }
@@ -4116,7 +4160,7 @@ let petAct = '', petActUntil = 0, petGame = null, petView = null, petViewLoading
 function petDo(anim, ms, say) { petAct = anim; petActUntil = performance.now() + ms; if (say) $('#petSay').textContent = say; }
 // Her bath: hop in, soak and scrub, rinse, rub dry. The record is updated when the button is pressed; this is what the child watches.
 const BATH_STEPS = [[1.3, 'ざぶーん! おふろに はいったよ'], [3.9, '🫧 ごしごし… あわあわ'], [5.6, '🚿 ざばー! ながすよ'], [7.4, '🧺 ふきふき… さっぱり!']];
-let petBath = null;
+let petBath = null, petPats = 0;
 function petBathButtons() { ['#btnPlay', '#btnBath'].forEach(q => { $(q).disabled = !!petBath; }); }
 function petBathStart() {
   if (petBath) return;
@@ -4148,6 +4192,11 @@ function bathSVG(st, step, dirty) {
     (step === 3 ? '<path d="M78 92 Q84 46 122 46 Q162 46 164 94 Q150 74 122 74 Q94 74 78 92Z" fill="#ff9fc0" stroke="#e0709a" stroke-width="3"/><text x="40" y="60" font-size="24">✨</text><text x="186" y="66" font-size="24">✨</text>' : '') +
     '<g class="bathduck"><ellipse cx="188" cy="132" rx="14" ry="10" fill="#ffd93b"/><circle cx="181" cy="121" r="8" fill="#ffd93b"/><path d="M174 121 l-9 3 9 3z" fill="#ff8a3d"/><circle cx="180" cy="119" r="1.8" fill="#2b2735"/></g></svg>';
 }
+// Her own little corner: a round rug, a window with the sky, a plant and a lamp.
+function petRoom() {
+  const m = (id, x, y, w, r = 0) => ({ id, t: 'm', m: id, cx: x, cy: y, w, d: w, r }), night = shimaNight();
+  return { N: 4, WH: 2.6, lv: 1, wall: { base: '#ffeef3', alt: '#ffdbe6', pat: 'dot' }, floor: { base: FLOORS.wood.base, pat: 'wood' }, features: [{ t: 'win', wall: 'B', a0: .9, a1: 2.1, z0: .95, z1: 1.95, night }], wallArt: [{ id: 'heart', art: 'heart', wall: 'L', a: 1.3, w: 1, h: .8, z: 1.05 }], parts: [m('rug_pink', 2, 2, 2), m('plant', .62, 2.7, 1), m('plamp', 2.75, .6, 1)] };
+}
 function petDraw() { // the doll (real 3D when it is on) or the drawing
   const stage = $('#petStage'), st = SHIMA_STAGE(), m = petNow(), asleep = shimaNight() && !petAct, dirty = m.kirei < 34;
   if (performance.now() > petActUntil) petAct = '';
@@ -4155,10 +4204,10 @@ function petDraw() { // the doll (real 3D when it is on) or the drawing
   const anim = bath ? 'bath' : petAct || (asleep ? 'sleep' : m.onaka < 34 ? 'rub' : '');
   if (R3.on) {
     if (!petView) {
-      if (!petViewLoading) { petViewLoading = true; import('./room3d/room3d.js').then(mod => { petView = mod.createRoom3D(stage, IMG); petView.render({ N: 3, WH: 2.6, lv: 1, wall: { base: WALLS.cream.base }, floor: { base: FLOORS.wood.base, pat: 'wood' }, features: [], wallArt: [], parts: [] }, 0); petView.setZoom(2.3); }).catch(err => { console.error('pet3d', err); if (ONLY3D) stage.classList.add('no3d'); else R3.on = false; }); }
+      if (!petViewLoading) { petViewLoading = true; import('./room3d/room3d.js').then(mod => { petView = mod.createRoom3D(stage, IMG, { el: 17, aim: .235 }); petView.render(petRoom(), 0); petView.setZoom(2.6); }).catch(err => { console.error('pet3d', err); if (ONLY3D) stage.classList.add('no3d'); else R3.on = false; }); }
       return;
     }
-    petView.setPet({ bath: bath && bath.t, stage: st, asleep: bath ? bath.step === 1 : asleep, dirty: bath ? petBath.dirty && bath.step < 2 : dirty, x: 1.5, y: 1.5, z: 0, hx: 1, hy: 1, anim, h: 1.05 + st * .08 });
+    petView.setPet({ bath: bath && bath.t, stage: st, asleep: bath ? bath.step === 1 : asleep, dirty: bath ? petBath.dirty && bath.step < 2 : dirty, x: 2, y: 2, z: 0, hx: 1, hy: 1, anim, h: 1.05 + st * .08 });
   } else if (bath) {
     const key = ['bath', st, bath.step].join('|'); if (stage.dataset.key === key) return; stage.dataset.key = key;
     stage.innerHTML = '<div class="petart">' + bathSVG(st, bath.step, petBath.dirty && bath.step < 2) + '</div>';
@@ -4189,20 +4238,25 @@ function gameNext() {
   $('#gameAns').innerHTML = [...set].sort(() => Math.random() - .5).map(v => '<button class="bigbtn" data-v="' + v + '">' + v + '</button>').join('');
   $('#gameNote').textContent = (petGame.n + 1) + ' / 5もん';
 }
-$('#btnFeed').addEventListener('click', () => { if (petNow().onaka >= PET_FULL || D.pet.fed >= MEALS_A_DAY || D.shells < MEAL_PRICE) return; D.shells -= MEAL_PRICE; D.pet.fed++; petAdd('onaka', 40); sfx('pop'); petDo('peck', 2200, 'もぐもぐ… おいしい!'); renderPet(); });
+$('#btnFeed').addEventListener('click', () => { if (petNow().onaka >= PET_FULL || D.pet.fed >= MEALS_A_DAY || D.shells < MEAL_PRICE) return; D.shells -= MEAL_PRICE; D.pet.fed++; petAdd('onaka', 40); sfx('pop'); petDo('eat', 3000, 'もぐもぐ… おいしい!'); renderPet(); });
 $('#btnBath').addEventListener('click', petBathStart);
+// Patting her: she is pleased (nothing is counted).
+const PAT_SAY = ['えへへ', 'くすぐったーい!', 'なでなで だいすき', 'もっと なでて!'];
+$('#petStage').addEventListener('click', () => {
+  if (petBath || petAct === 'eat' || petAct === 'cheer' || petAct === 'dance') return;
+  sfx('pet'); petDo('love', 1700, PAT_SAY[petPats++ % PAT_SAY.length]);
+});
 $('#btnPlay').addEventListener('click', () => { sfx('tap'); petGame = { n: 0, good: 0 }; $('#petGame').hidden = false; petDo('hop', 1500, 'さんすうで あそぼう!'); gameNext(); $('#petGame').scrollIntoView({ block: 'nearest' }); });
 $('#gameAns').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b || !petGame || petGame.wait) return;
-  if (+b.dataset.v !== petGame.ok) { sfx('ng'); b.disabled = true; petGame.tried = true; $('#petSay').textContent = 'もういちど!'; return; }
+  if (+b.dataset.v !== petGame.ok) { sfx('ng'); b.disabled = true; petGame.tried = true; petDo('think', 1300, 'もういちど!'); return; }
   petNow(); let got = 0; if (!petGame.tried) { petGame.good++; if (D.pet.won < GAME_SHELLS_A_DAY) { D.pet.won++; D.shells++; got = 1; save(); } }
-  sfx('ok'); petDo('hop', 900, got ? 'せいかい! 🐚+1' : 'せいかい!'); petGame.n++; petGame.wait = true; renderPet();
-  const g = petGame; setTimeout(() => { if (petGame !== g) return; g.wait = false; if (g.n < 5) { gameNext(); return; } petAdd('kigen', 40); petGameEnd(); petDo('hop', 2000, 'たのしかった! きげん いいよ'); renderPet(); }, 800);
+  sfx('ok'); petDo('cheer', 850, got ? 'せいかい! 🐚+1' : 'せいかい!'); petGame.n++; petGame.wait = true; renderPet();
+  const g = petGame; setTimeout(() => { if (petGame !== g) return; g.wait = false; if (g.n < 5) { gameNext(); return; } petAdd('kigen', 40); petGameEnd(); petDo('dance', 3600, 'たのしかった! きげん いいよ'); renderPet(); }, 800);
 });
 $('#btnPet').addEventListener('click', openPet);
 $('#btnToPet').addEventListener('click', openPet);
 $('#btnPetHouse').addEventListener('click', () => { sfx('tap'); petGameEnd(); renderHouse(); show('House'); });
-setInterval(() => { if (!$('#scrPet').hidden) petDraw(); }, 80);
 
 /* ---------- backup & restore ---------- */
 function toCode() {
