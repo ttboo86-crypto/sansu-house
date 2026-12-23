@@ -717,16 +717,16 @@ export function createRoom3D(host, imgs, opts = {}) {
     }
   };
   function setPet(P, later) { if (!P) clearFx(); pet = P; petGrp.visible = !!P; if (later) return; applyPet(); draw(); } // later: the app draws the room itself in a moment (it is being turned)
-  let lastTh = 0, lastSnap = null;
-  function draw() { if (lastSnap) render(lastSnap, lastTh); }
-  function render(S, th) {
-    lastSnap = S; lastTh = th;
+  let lastTh = 0, lastEl = opts.el || 33, lastSnap = null, bubble = null;
+  function draw() { if (lastSnap) render(lastSnap, lastTh, lastEl); }
+  function render(S, th, tilt = opts.el || 33) { // tilt = degrees the camera looks down
+    lastSnap = S; lastTh = th; lastEl = tilt;
     const r = canvas.getBoundingClientRect(), w = Math.max(2, Math.round(r.width)), h = Math.max(2, Math.round(r.height));
     if (size[0] !== w || size[1] !== h) { size = [w, h]; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); }
     const s = S === sigObj ? sig : JSON.stringify([S.N, S.lv, S.wall, S.floor, S.features, S.wallArt, S.parts, S.lights]);
     let old = null; if (s !== sig) { if (world) { scene.remove(world); old = world; } world = build(S); world.userData.swings = []; world.traverse(o => { if (o.name === 'swing') world.userData.swings.push(o); }); scene.add(world); sig = s; shadowDirty = true; } sigObj = S;
     // the app's angle th (0 = the original view, +th turns the room the same way as the picture room)
-    const N = S.N, c = new THREE.Vector3(N / 2, S.WH * (opts.aim || .3), N / 2), az = (45 - th) * Math.PI / 180, el = (opts.el || 33) * Math.PI / 180, dist = fitDist(N, WHs(S), camera.aspect) / zoom;
+    const N = S.N, c = new THREE.Vector3(N / 2, S.WH * (opts.aim || .3), N / 2), az = (45 - th) * Math.PI / 180, el = tilt * Math.PI / 180, dist = fitDist(N, WHs(S), camera.aspect) / zoom;
     camera.position.set(c.x + Math.cos(el) * Math.sin(az) * dist, c.y + Math.sin(el) * dist, c.z + Math.cos(el) * Math.cos(az) * dist);
     camera.lookAt(c);
     camYaw = az;
@@ -743,6 +743,7 @@ export function createRoom3D(host, imgs, opts = {}) {
     overlay(S);
     { const nowT = performance.now(), moving = pet && ((pet.anim && pet.anim !== 'sleep') || (petObj && petObj.air)); if (shadowDirty || moving || nowT - shadowAt > 700) { renderer.shadowMap.needsUpdate = true; shadowAt = nowT; shadowDirty = false; } }
     renderer.render(scene, camera);
+    if (bubble) placeBubble();
     if (old) { old.traverse(o => { const t = o.material && o.material.map; if (t && t.userData.once) t.dispose(); }); dispose(old); }
     if (opts.onDraw) opts.onDraw(canvas);
   }
@@ -804,13 +805,19 @@ export function createRoom3D(host, imgs, opts = {}) {
     }
     return null;
   }
+  // the speech bubble stays by the one who speaks while the room is turned, tilted or zoomed
+  function placeBubble() {
+    if (!bubble.el.isConnected) { bubble = null; return; }
+    const v = bubble.at.clone().project(camera), r = canvas.getBoundingClientRect(), x = (v.x + 1) / 2 * r.width, y = (1 - v.y) / 2 * r.height;
+    bubble.el.style.left = Math.min(Math.max(x - bubble.w / 2, 4), Math.max(4, r.width - bubble.w - 4)) + 'px'; bubble.el.style.top = Math.min(r.height - 40, Math.max(4, y - 52)) + 'px';
+  }
   // ---- reaction: the item hops, a pop emoji floats up, a speech bubble shows (the picture room's own ones are hidden)
   function react(id, anim, say, pop) {
     if (!world) return;
     const objs = []; world.traverse(o => { if (o.userData.id === id) objs.push(o); }); petGrp.traverse(o => { if (o.userData.id === id) objs.push(o); });
     if (!objs.length) return;
     const bb = new THREE.Box3(); objs.forEach(o => bb.expandByObject(o));
-    const v = new THREE.Vector3((bb.min.x + bb.max.x) / 2, bb.max.y, (bb.min.z + bb.max.z) / 2).project(camera);
+    const at = new THREE.Vector3((bb.min.x + bb.max.x) / 2, bb.max.y, (bb.min.z + bb.max.z) / 2), v = at.clone().project(camera);
     const r = canvas.getBoundingClientRect(), x = (v.x + 1) / 2 * r.width, y = (1 - v.y) / 2 * r.height;
     const t0 = performance.now(), D = anim === 'drop' ? 900 : anim === 'shake' ? 420 : 480;
     const lift = k => anim === 'drop' ? (k < .65 ? 2.2 * (1 - (k / .65) ** 2) : Math.sin((k - .65) / .35 * Math.PI) * .18) : Math.sin(k * Math.PI) * .35;
@@ -832,6 +839,7 @@ export function createRoom3D(host, imgs, opts = {}) {
       const bw = say.length * 14 + 26, bx = Math.min(Math.max(x - bw / 2, 4), Math.max(4, r.width - bw - 4));
       b.style.cssText = 'position:absolute;pointer-events:none;white-space:nowrap;background:#fff;border:1.5px solid #e2d3b8;border-radius:16px;padding:5px 12px;font:900 14px "Zen Maru Gothic",sans-serif;color:#1c3a44;left:' + bx + 'px;top:' + Math.max(4, y - 52) + 'px';
       fl(b, [{ opacity: 0, transform: 'translateY(6px)' }, { opacity: 1, transform: 'translateY(0)', offset: .12 }, { opacity: 1, offset: .85 }, { opacity: 0 }], 1900);
+      bubble = { el: b, at, w: bw };
     }
   }
   return { render, canvas: wrap, pick, ground, wallAt, walls, thumb, react, setZoom, setPet, get zoom() { return zoom; }, destroy() { if (world) dispose(world); renderer.dispose(); wrap.remove(); } };

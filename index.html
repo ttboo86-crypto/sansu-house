@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<meta name="sansu-pwa-version" content="20261223081145">
+<meta name="sansu-pwa-version" content="20261223142538">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="さんすうハウス">
 <meta name="theme-color" content="#ffb0c6">
@@ -297,6 +297,10 @@ table.hissan tfoot td { border-top: 3px solid var(--ink); color: var(--wrong); }
 .rotrow { display: flex; justify-content: center; align-items: center; gap: 14px; height: 48px; margin-top: 4px; }
 .rotback { display: inline-flex; align-items: center; gap: 4px; min-height: 40px; padding: 4px 12px 4px 8px; border: 2.5px solid #553f4c; border-radius: 20px; background: #fff; color: #553f4c; font: 900 .9rem 'Zen Maru Gothic', sans-serif; box-shadow: 0 3px 0 #553f4c; cursor: pointer; }
 .rotback.off { visibility: hidden; }
+.rotback.tilt { display: none; }
+.only3d .rotback.tilt { display: inline-flex; } .only3d .rotback { min-height: 44px; white-space: nowrap; } .rotback.tilt.on { background: #ffe3ea; }
+.only3d .rotrow { position: relative; gap: 10px; } .only3d .rotdots { position: absolute; left: 50%; top: -50px; transform: translateX(-50%); pointer-events: none; }
+@media (max-width: 359px) { .only3d .rotrow { gap: 5px; } .only3d .rotback { padding: 4px 8px 4px 5px; } }
 .rotback svg { width: 22px; height: 22px; }
 .rotdots { display: flex; gap: 10px; padding: 6px 4px; }
 .rotdots i { width: 11px; height: 11px; border-radius: 50%; border: 2px solid var(--ink); box-sizing: border-box; }
@@ -833,8 +837,8 @@ body { background: var(--felt), radial-gradient(circle at 24px 24px, var(--fill)
         <button class="rotbtn" id="btnRotR" aria-label="みぎへ まわす"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M12 22 L20 15 L28 22 V30 H12 Z" fill="#FFE5A8" stroke="#553f4c" stroke-width="2" stroke-linejoin="round"/><rect x="17.5" y="24" width="5" height="6" fill="#00C4E8" stroke="#553f4c" stroke-width="1.6"/><path d="M7 17 A14 14 0 0 1 31 8" fill="none" stroke="#553f4c" stroke-width="3" stroke-linecap="round"/><path d="M33.5 5 L32 12.5 L25 9.2 Z" fill="#553f4c" stroke="#553f4c" stroke-width="1.4" stroke-linejoin="round"/></svg></button>
       </div>
     </div>
-    <div class="rotrow" id="rotRow"><button class="rotback" id="btnRotBack" aria-label="もとに もどす"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12 L12 5 L20 12 V20 H4 Z" fill="#FFE5A8" stroke="#553f4c" stroke-width="2" stroke-linejoin="round"/></svg>もどす</button><span class="rotdots" id="rotDots" aria-hidden="true"><i></i><i></i><i></i><i></i></span></div>
-    <p class="roomtip" id="roomTip" hidden>よこに なぞると ぐるっと まわるよ。かぐは ちょんと さわって みてね</p>
+    <div class="rotrow" id="rotRow"><button class="rotback tilt" id="btnTiltLow" aria-label="よこから みる"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5 L20 10 V18 H12 Z" fill="#FFE5A8" stroke="#553f4c" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><path d="M2 14 H8 M5.5 11 L8.5 14 L5.5 17" fill="none" stroke="#553f4c" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg>よこから</button><button class="rotback" id="btnRotBack" aria-label="もとに もどす"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12 L12 5 L20 12 V20 H4 Z" fill="#FFE5A8" stroke="#553f4c" stroke-width="2" stroke-linejoin="round"/></svg>もどす</button><button class="rotback tilt" id="btnTiltTop" aria-label="うえから みる"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12 L21 16.5 L12 21 L3 16.5 Z" fill="#FFE5A8" stroke="#553f4c" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><path d="M12 2 V8.5 M9 6 L12 9 L15 6" fill="none" stroke="#553f4c" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg>うえから</button><span class="rotdots" id="rotDots" aria-hidden="true"><i></i><i></i><i></i><i></i></span></div>
+    <p class="roomtip" id="roomTip" hidden>よこに なぞると まわるよ。そのまま うえ したにも うごくよ。かぐは ちょんと さわって みてね</p>
     <div class="roombar"><button class="bigbtn alt" id="btnArrange">もようがえ</button><span class="shells">🐚 <span id="shellNow">0</span></span></div>
     <button class="bigbtn alt tolocker" id="btnToPet">しまちゃんの おせわ →</button>
     <p class="note" id="arrangeHint" style="margin:0" hidden>かぐを ゆびで ひっぱると マスに そって うごくよ。ちょんと おすと くるっと まわるよ(かべの ものは となりの かべへ)。まわすと ほかの かべにも かざれるよ。あかく なる ところには おけないよ。おわったら「できた!」を おしてね。</p>
@@ -3548,7 +3552,7 @@ $('#shopTabs').addEventListener('click', e => { const t = e.target.closest('.tab
 // Opening the house screen always starts facing the front (theta = 0, never saved). The first time in a session the right-turn button wiggles twice.
 let rotHinted = false;
 function enterHouse(newId, grown) {
-  freeStop(); FS.th = 0; VK = 0; FS.fix = 1;
+  freeStop(); FS.th = 0; FS.el = EL0; VK = 0; FS.fix = 1;
   renderHouse(newId, grown); show('House');
   const b = $('#btnRotR'); b.classList.remove('hint');
   if (!rotHinted) { rotHinted = true; b.classList.add('hint'); const done = () => b.classList.remove('hint'); b.addEventListener('animationend', done, { once: true }); b.addEventListener('animationcancel', done, { once: true }); }
@@ -3557,8 +3561,11 @@ function enterHouse(newId, grown) {
    FS.th = how far the room is turned (degrees, 90 = the old VK 1). Dragging sideways turns it (one room width = 360 degrees);
    letting go glides to the nearest 90 degrees in 0.25 s. At most one redraw per animation frame. Nothing is saved: turning never calls save().
    VK always holds the settled view (the nearest 90 degrees once the room has stopped); things are only moved in a settled view.
-   In the real 3D room (R3.on) it stops wherever it is let go instead (with a short glide after a flick), and things can be moved at any angle. */
-const FS = { th: 0, anim: null, drag: null, simple: false, dirty: false, raf: 0, rec: null, suppressClick: false, layout: false, fix: 1, tPrev: 0 };
+   In the real 3D room (R3.on) it stops wherever it is let go instead (with a short glide after a flick), and things can be moved at any angle.
+   FS.el = how steeply the 3D room is looked down on (degrees, EL0 = the usual view). A drag that began sideways also tilts it once it goes
+   clearly up or down (TILT_SLACK); a drag that begins up or down still scrolls the page. Like the turn it is never saved. */
+const EL0 = 33, EL_MIN = 15, EL_MAX = 65, EL_LOW = 17, EL_TOP = 62, TILT_SLACK = 24, TILT_STEP = 40; // slack: pixels up or down within TILT_STEP pixels sideways
+const FS = { th: 0, el: EL0, anim: null, drag: null, simple: false, dirty: false, raf: 0, rec: null, suppressClick: false, layout: false, fix: 1, tPrev: 0 };
 const calmMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const snapK = th => ((Math.round(th / 90) % 4) + 4) % 4;
 const freeMoving = () => !!(FS.anim || (FS.drag && FS.drag.moved));
@@ -3566,7 +3573,8 @@ const freeFx = () => document.querySelectorAll('#roomWrap .fx').forEach(e => e.r
 function freeDots() {
   const k = snapK(FS.th);
   document.querySelectorAll('#rotDots i').forEach((d, i) => d.classList.toggle('on', i === k));
-  const off = Math.abs(FS.th - 360 * Math.round(FS.th / 360)) < .5;
+  const off = Math.abs(FS.th - 360 * Math.round(FS.th / 360)) < .5 && Math.abs(FS.el - EL0) < .5;
+  $('#btnTiltLow').classList.toggle('on', FS.el <= EL_LOW + 1); $('#btnTiltTop').classList.toggle('on', FS.el >= EL_TOP - 1);
   $('#btnRotBack').classList.toggle('off', off); $('#btnRotBack').tabIndex = off ? -1 : 0; // keeps its place in the row when it is not needed
 }
 // ---- real 3D room (the only room in the PWA; the file room3d/room3d.js is not in the artifact version) ----
@@ -3694,7 +3702,7 @@ function room3dDraw(w) {
   if (!R3.api.canvas.isConnected) w.appendChild(R3.api.canvas);
   if (editMode) R3.api.setPet(null); // しまちゃん steps aside while things are moved
   if (!freeMoving() || drag || !R3.snap) R3.snap = room3dSnap(); // while it only turns, the room itself is the same
-  R3.api.render(R3.snap, FS.th);
+  R3.api.render(R3.snap, FS.th, FS.el);
 }
 // The home preview and the shop pictures are taken by a second, off-screen 3D view.
 let studioLoading = null;
@@ -3752,7 +3760,7 @@ function freeFrame(now) {
   const dt = FS.tPrev ? Math.min(100, now - FS.tPrev) : 16; FS.tPrev = now;
   if (FS.anim) {
     const a = FS.anim, p = Math.min(1, Math.max(0, (now - a.t0) / a.dur));
-    FS.th = a.from + (a.to - a.from) * (1 - Math.pow(1 - p, 3)); // starts at 3 * distance / dur: a flick's glide goes on at the finger's speed
+    FS.th = a.from + (a.to - a.from) * (1 - Math.pow(1 - p, 3)); FS.el = a.el + (a.elTo - a.el) * (1 - Math.pow(1 - p, 3)); // starts at 3 * distance / dur: a flick's glide goes on at the finger's speed
     FS.dirty = true;
     if (p >= 1) { FS.anim = null; FS.th = ((a.to % 360) + 360) % 360; VK = snapK(FS.th); }
   }
@@ -3762,18 +3770,19 @@ function freeFrame(now) {
   if (FS.dirty) { FS.dirty = false; renderRoomScene(); }
   if (FS.anim || FS.fix !== want || (FS.drag && FS.drag.moved)) freeSchedule(); else FS.tPrev = 0;
 }
-function freeAnimTo(to, dur = 250, glide = false) {
+const elGoal = () => FS.anim && !FS.anim.glide ? FS.anim.elTo : FS.el; // the tilt it is on its way to
+function freeAnimTo(to, dur = 250, glide = false, elTo = elGoal()) {
   if (drag) return;
   freeFx();
   FS.anim = null;
-  if (calmMotion() || Math.abs(to - FS.th) < 1e-6) { FS.th = ((to % 360) + 360) % 360; VK = snapK(FS.th); FS.fix = 1; renderRoomScene(); return; }
-  FS.anim = { from: FS.th, to, t0: performance.now(), dur, glide };
+  if (calmMotion() || (Math.abs(to - FS.th) < 1e-6 && Math.abs(elTo - FS.el) < 1e-6)) { FS.th = ((to % 360) + 360) % 360; FS.el = elTo; VK = snapK(FS.th); FS.fix = 1; renderRoomScene(); return; }
+  FS.anim = { from: FS.th, to, el: FS.el, elTo, t0: performance.now(), dur, glide };
   freeSchedule();
 }
 // finish a turn at once (a thing is about to be grabbed, the floor changes, the screen closes)
 function freeSettleNow() {
   const to = R3.on ? (FS.anim && !FS.anim.glide ? FS.anim.to : FS.th) : FS.anim ? FS.anim.to : Math.round(FS.th / 90) * 90; // 3D: stays at the angle it is seen from
-  FS.anim = null; if (FS.drag) FS.drag.moved = false; FS.drag = null;
+  FS.el = elGoal(); FS.anim = null; if (FS.drag) FS.drag.moved = false; FS.drag = null;
   FS.th = ((to % 360) + 360) % 360; VK = snapK(FS.th); FS.fix = 1;
   if (FS.raf) { cancelAnimationFrame(FS.raf); FS.raf = 0; }
   FS.tPrev = 0; FS.dirty = false;
@@ -3791,7 +3800,7 @@ function freeSettle(v = 0) { // v = how fast the finger was turning it when it l
     if (FS.drag || (ev.button && ev.button !== 0)) return;
     if (editMode && grabbed(ev)) return; // arranging: handled below
     const stopped = !!FS.anim; FS.anim = null; // a finger on the turning room stops it
-    FS.drag = { id: ev.pointerId, x0: ev.clientX, y0: ev.clientY, th0: FS.th, moved: false, w: rw.clientWidth || 1, stopped, track: [] };
+    FS.drag = { id: ev.pointerId, x0: ev.clientX, y0: ev.clientY, th0: FS.th, moved: false, w: rw.clientWidth || 1, stopped, track: [], ax: ev.clientX, ay: ev.clientY, tilt: null };
     try { rw.setPointerCapture(ev.pointerId); } catch (_) {}
   });
   rw.addEventListener('pointermove', ev => {
@@ -3802,6 +3811,15 @@ function freeSettle(v = 0) { // v = how fast the finger was turning it when it l
     d.moved = true;
     d.track.push([ev.timeStamp, ev.clientX]); while (d.track.length > 2 && ev.timeStamp - d.track[0][0] > 90) d.track.shift();
     FS.th = d.th0 + dx * 360 / d.w; FS.dirty = true; freeSchedule();
+    if (!R3.on) return;
+    if (!d.tilt) { // a little slant is only a turn
+      if (Math.abs(ev.clientY - d.ay) > TILT_SLACK) d.tilt = { y: ev.clientY, el: FS.el };
+      else if (Math.abs(ev.clientX - d.ax) >= TILT_STEP) { d.ax = ev.clientX; d.ay = ev.clientY; }
+      return;
+    }
+    const want = d.tilt.el + (ev.clientY - d.tilt.y) * 110 / d.w; // finger down = seen more from above
+    FS.el = Math.max(EL_MIN, Math.min(EL_MAX, want));
+    if (want !== FS.el) d.tilt = { y: ev.clientY, el: FS.el }; // at the end of the range: turning back answers at once
   });
   const up = ev => {
     const d = FS.drag; if (!d || (ev.pointerId !== undefined && ev.pointerId !== d.id)) return;
@@ -3818,7 +3836,10 @@ function freeSettle(v = 0) { // v = how fast the finger was turning it when it l
   const from = () => FS.anim && !FS.anim.glide ? FS.anim.to : FS.th;
   $('#btnRotR').addEventListener('click', () => { sfx('tap'); freeAnimTo(R3.on ? Math.floor((from() - 20) / 90) * 90 : base() - 90); });
   $('#btnRotL').addEventListener('click', () => { sfx('tap'); freeAnimTo(R3.on ? Math.ceil((from() + 20) / 90) * 90 : base() + 90); });
-  $('#btnRotBack').addEventListener('click', () => { sfx('tap'); freeAnimTo(Math.round(FS.th / 360) * 360); });
+  $('#btnRotBack').addEventListener('click', () => { sfx('tap'); freeAnimTo(Math.round(FS.th / 360) * 360, 250, false, EL0); });
+  const tiltTo = el => { sfx('tap'); freeAnimTo(from(), 300, false, el); };
+  $('#btnTiltLow').addEventListener('click', () => tiltTo(EL_LOW));
+  $('#btnTiltTop').addEventListener('click', () => tiltTo(EL_TOP));
 })();
 $('#floorBar').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
