@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<meta name="sansu-pwa-version" content="20261223214308">
+<meta name="sansu-pwa-version" content="20261224070224">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="さんすうハウス">
 <meta name="theme-color" content="#ffb0c6">
@@ -427,7 +427,7 @@ table.prog td.st { white-space: nowrap; }
 
 /* ---------- kaisetsu (the figure shown after a wrong answer) ---------- */
 .kz { background: var(--paper); border-radius: 18px; padding: 8px; display: grid; gap: 8px; }
-.kzsvg { width: 100%; height: auto; display: block; max-height: 260px; }
+.kzsvg { width: 100%; height: auto; display: block; max-height: clamp(190px, 26vh, 260px); }
 #kzbox { min-height: 120px; }
 .kzbar { display: flex; gap: 8px; justify-content: center; }
 .kzb { padding: 8px 16px; font-size: .95rem; }
@@ -452,6 +452,18 @@ table.prog td.st { white-space: nowrap; }
 .wrong .kj { stroke: #e04f6f; } .wrong .kjh { fill: #e04f6f; }
 .km { stroke: #fff; stroke-width: 2; } .km.ca { fill: #3fae74; } .km.cm { fill: #e04f6f; } .km.faint { opacity: .55; } .km.hot { fill: #ff9500; }
 .kring { fill: none; stroke: #ff9500; stroke-width: 3; }
+/* felt pieces of the figures: soft colours, a stitch inside the edge */
+.kz { background: var(--felt), var(--paper); }
+.kd.d { fill: #9fdfc0; stroke: #58b58a; stroke-width: 2; } .ktp ~ .kx { opacity: .45; }
+.kd.c:is(rect), .ktp.c { fill: #9fdfc0; stroke: #58b58a; } .kst { fill: none; stroke: #ffffffc4; stroke-width: 1.3; stroke-dasharray: 3 2.4; stroke-linecap: round; }
+.kd.a:is(rect), .ktp.a { fill: #9ccbf2; stroke: #5b9bd1; } .kd.b:is(rect), .ktp.b { fill: #ffc08f; stroke: #e2905a; } .kd.g:is(rect), .ktp.g { fill: #ded8d0; stroke: #b3aaa0; } .ktp.e { fill: #fff6e6; stroke: #d9b98a; }
+.ktp { stroke-width: 2; } .kbx { fill: #b9dcf7; stroke: #5b9bd1; stroke-width: 1.5; } .kbx.c { fill: #bdebd4; stroke: #58b58a; } .kbx.b { fill: #ffd6b5; stroke: #e2905a; } .kbx.g { fill: #ebe6df; stroke: #b3aaa0; }
+.kcol { fill: color-mix(in srgb, var(--fill) 70%, transparent); stroke: var(--stitch); stroke-width: 1.5; stroke-dasharray: 5 4; } .kcol.on { fill: color-mix(in srgb, #ffcf5c 45%, var(--paper)); stroke: #ff9500; }
+.kpl { fill: color-mix(in srgb, var(--fill) 80%, transparent); stroke: var(--stitch); stroke-width: 1; } .kpl.none { fill: none; stroke-dasharray: 4 3; }
+.karc { opacity: .5; } .karc.a { fill: #7db8ea; } .karc.b { fill: #ffab6b; } .kco { fill: #e0a573; stroke: #a8693a; stroke-width: 1.5; }
+.kru { fill: #ffe9ad; stroke: #d9b45c; stroke-width: 1.5; } .krt { stroke: #8a6d33; stroke-width: .8; } .krt.b { stroke-width: 1.6; } .kt.on { fill: #4a3442; }
+#scrQuiz:has(#fb:not([hidden])) .qcard .clock { width: min(220px, 60vw, 21vh); } .wrong2 .kj { stroke: #ff9500; } .wrong2 .kjh { fill: #ff9500; } .kzsvg .faint { opacity: .55; }
+.kztop { display: flex; align-items: center; justify-content: center; gap: 4px 12px; flex-wrap: wrap; } .kzshima { width: 46px; height: 46px; flex: none; } .kzshima svg { width: 100%; height: 100%; display: block; overflow: visible; } .kztop .cmp { font-size: 1.6rem; }
 .kzsvg .cf { fill: var(--paper); stroke: var(--ink); stroke-width: 5; }
 .kzsvg .tk { stroke: var(--muted); stroke-width: 1.5; } .kzsvg .tk5 { stroke: var(--ink); stroke-width: 3; }
 .kzsvg .cn { fill: var(--ink); font-family: var(--font-num); font-weight: 600; font-size: 17px; }
@@ -1207,8 +1219,8 @@ const shiki = s => `<p class="shiki">${s}</p>`;
 const tip = s => `<p class="tip">${s}</p>`;
 function addS(a, b, ex, v = 'ten') { return kzSet(numQ('けいさん しよう', `<div class="expr">${a} + ${b} = {0}</div>`, [a + b], shiki(`${a} + ${b} = ${a + b}`) + (ex || '')), { t: 'add', a, b, v }); }
 function subS(a, b, ex, v = 'minus') { return kzSet(numQ('けいさん しよう', `<div class="expr">${a} − ${b} = {0}</div>`, [a - b], shiki(`${a} − ${b} = ${a - b}`) + (ex || '')), { t: 'sub', a, b, v }); }
-function addQ(a, b) { const c = a + b; return numQ('けいさん しよう', `<div class="expr">${a} + ${b} = {0}</div>`, [c], shiki(`${a} + ${b} = ${c}`) + hissan(a, b, '+', c) + tip('いちの くらいから じゅんに たそう')); }
-function subQ(a, b) { const c = a - b; return numQ('けいさん しよう', `<div class="expr">${a} − ${b} = {0}</div>`, [c], shiki(`${a} − ${b} = ${c}`) + hissan(a, b, '−', c) + tip('ひけない ときは となりから 10 かりてこよう')); }
+function addQ(a, b) { const c = a + b; return kzSet(numQ('けいさん しよう', `<div class="expr">${a} + ${b} = {0}</div>`, [c], shiki(`${a} + ${b} = ${c}`) + hissan(a, b, '+', c) + tip('いちの くらいから じゅんに たそう')), { t: 'col', a, b, op: '+' }); }
+function subQ(a, b) { const c = a - b; return kzSet(numQ('けいさん しよう', `<div class="expr">${a} − ${b} = {0}</div>`, [c], shiki(`${a} − ${b} = ${c}`) + hissan(a, b, '−', c) + tip('ひけない ときは となりから 10 かりてこよう')), { t: 'col', a, b, op: '-' }); }
 function mulQ(a, b) {
   const c = a * b;
   let ex = shiki(`${a} × ${b} = ${c}`);
@@ -1216,12 +1228,12 @@ function mulQ(a, b) {
   else if (b === 10) ex += tip(`10を かけると ${a}の うしろに 0が つくよ`);
   else if (a >= 10 && b < 10) ex += hissan(a, b, '×', c);
   else ex += dotArray(a, b);
-  return numQ('けいさん しよう', `<div class="expr">${a} × ${b} = {0}</div>`, [c], ex);
+  return kzSet(numQ('けいさん しよう', `<div class="expr">${a} × ${b} = {0}</div>`, [c], ex), { t: a >= 10 ? 'mulbig' : 'arr', a, b });
 }
 function divQ(d, q) {
   const a = d * q;
-  return numQ('けいさん しよう', `<div class="expr">${a} ÷ ${d} = {0}</div>`, [q],
-    shiki(`${d} × ${q} = ${a}`) + `<p>だから ${a} ÷ ${d} = <b>${q}</b></p>` + tip(`${d}の だんの くくで ${a}に なる ものを さがそう`));
+  return kzSet(numQ('けいさん しよう', `<div class="expr">${a} ÷ ${d} = {0}</div>`, [q],
+    shiki(`${d} × ${q} = ${a}`) + `<p>だから ${a} ÷ ${d} = <b>${q}</b></p>` + tip(`${d}の だんの くくで ${a}に なる ものを さがそう`)), { t: 'share', d, q });
 }
 function threeQ(a, o1, b, o2, c) {
   const f = (x, o, y) => o === '+' ? x + y : x - y, m = f(a, o1, b), r = f(m, o2, c), sy = o => o === '+' ? '+' : '−';
@@ -1248,7 +1260,7 @@ function clockChoice(h, m, half, right, cands, filler, prompt, sub) {
   let guard = 0;
   while (set.size < 4 && guard++ < 50) { const [ch, cm] = filler(); set.add(fmt(ch, cm, half)); }
   return {
-    kind: 'choice', cl: sub ? undefined : { t: 'clock', h, m, half }, prompt, key: `${h}:${m}:${sub || ''}`,
+    kind: 'choice', cl: sub ? undefined : { t: m % 30 ? 'clock2' : 'clock', h, m, half }, prompt, key: `${h}:${m}:${sub || ''}`,
     html: clockSVG(h, m) + (sub ? `<div class="qsub">${sub}</div>` : ''),
     choices: shuffle([...set]), answer: right, ansText: right,
     explain: '<p>みじかい はり(あか)は「じ」、ながい はり(あお)は「ふん」を あらわすよ</p>' +
@@ -1281,6 +1293,7 @@ function clockShift(dir) {
     () => [h2, R(0, 11) * 5], 'じこくを かんがえよう', `${d}${pun(d)} ${word}の じこくは?`);
   q.explain = `<p>いまは ${fmt(h, m)}。${d}${pun(d)} ${dir > 0 ? 'すすめる' : 'もどす'}と <b>${fmt(h2, m2)}</b></p>` +
     (h2 !== h ? tip(dir > 0 ? 'ながい はりが 12を こえると「じ」が 1つ ふえるよ' : 'ながい はりが 12より まえに もどると「じ」が 1つ へるよ') : '');
+  q.kz = { t: 'shift', h, m, d, dir, h2, m2 };
   return q;
 }
 
@@ -1575,7 +1588,7 @@ const COURSES = [
     WT.div, () => pick([WT.bus, WT.price10, WT.change])(), WT.rem,
   ] },
 ];
-COURSES.forEach(c => { if (c.g === 1) c.levels = c.levels.map(lv => () => kzAttach(lv())); });
+COURSES.forEach(c => { c.levels = c.levels.map(lv => () => kzAttach({ ...lv(), g: c.g })); });
 const GRADES = [1, 2, 3];
 const GIFT = { 1: 'randoseru', 2: 'medal', 3: 'hat' };
 const starsOf = (ci, li) => D.stars[`${COURSES[ci].id}-${li}`] || 0;
@@ -3265,7 +3278,7 @@ document.addEventListener('keydown', e => {
   else if (e.key === 'Tab' && S.input && S.input.length > 1) { e.preventDefault(); S.active = (S.active + 1) % S.input.length; paintSlots(); }
   else if (S.cur.kind === 'choice' && /^[1-4]$/.test(e.key)) document.querySelectorAll('.choice')[+e.key - 1]?.click();
 });
-/* ---------- kaisetsu: when a question is missed, a figure that moves shows the way (1ねんせい first) ---------- */
+/* ---------- kaisetsu: when a question is missed, a figure that moves shows the way ---------- */
 // A figure is a list of steps; each step is one SVG picture. The steps are shown one after another (about 1.3 s each) and the
 // last one stays. Things that appear in a step pop in (class nw); the spot where the child went wrong pulses (class hl).
 // With "reduce motion" on, nothing moves: the child taps "つぎ" to see the next picture.
@@ -3282,7 +3295,9 @@ const kLoose = (x0, y0, i) => [x0 + (i % 5) * 28, y0 + Math.floor(i / 5) * 28];
 const kLooseAt = (tn, i) => tn <= 3 ? kLoose(20 + tn * 28 + 10, 36, i) : [32 + i * 28, 144]; // tn bars drawn: loose dots go beside them, or under them when there are many bars
 // number line
 function kNlBase(min, max) {
-  const x = v => 20 + (v - min) / (max - min) * 260, range = max - min, st = range <= 20 ? 1 : range <= 50 ? 5 : 10;
+  const x = v => 20 + (v - min) / (max - min) * 260, range = max - min, lab = String(Math.floor(max)).length * 7 + 5;
+  let st = range <= 20 ? 1 : range <= 50 ? 5 : 10;
+  for (const t of [1, 2, 5, 10, 20, 50, 100, 200, 500, 1000, 2000, 5000]) if (t >= st && t / range * 260 >= (max > 110 ? lab : 0)) { st = t; break; } // the numbers must not run into each other
   let s = '<line x1="14" y1="100" x2="286" y2="100" class="kl2"/>';
   for (let v = Math.ceil(min / st) * st; v <= max; v += st) s += `<line x1="${x(v).toFixed(1)}" y1="94" x2="${x(v).toFixed(1)}" y2="106" class="kl2"/>` + kT(x(v).toFixed(1), 124, v, 'sm', 11);
   return { x, s };
@@ -3400,7 +3415,7 @@ const KF = {
     return kRender(it, 2, 152);
   },
   nl(k) {
-    const { from, d } = k, to = from + d, lo = Math.max(0, Math.min(from, to) - 3), hi = Math.max(from, to) + 3, nl = kNlBase(lo, hi);
+    const { from, d } = k, to = from + d, pad = Math.max(3, Math.round(Math.abs(d) * .25)), lo = Math.max(0, Math.min(from, to) - pad), hi = Math.max(from, to) + pad, nl = kNlBase(lo, hi);
     const it = [kE(0, () => nl.s), kE(0, () => kMark(nl.x(from), 'ca', false, from)), kE(1, nw => kJump(nl.x(from), nl.x(to), `${d > 0 ? '+' : '−'}${Math.abs(d)}`, '', nw) + kMark(nl.x(to), 'ca', nw, to))];
     return kRender(it, 2, 156);
   },
@@ -3457,6 +3472,254 @@ const KF = {
     return kRender(it, 3, H);
   },
 };
+/* ---------- the figures for 2ねんせい and 3ねんせい (and the 1ねんせい units that had none). Same rule as above: a list of pictures, one step each. ---------- */
+// Here every step is drawn whole; what is new in it gets the class nw.
+const kFr = (frames, h) => frames.map(f => kSvg(f, h));
+const kG = (nw, inner, d = 0, cls = '') => `<g class="${nw ? 'nw ' : ''}${cls}" style="animation-delay:${d.toFixed(2)}s">${inner}</g>`;
+const kCap = (s, y, nw = true, size = 20) => kT(150, y, s, 'big' + (nw ? ' nw' : ''), size);
+const kTx = (x, y, s, size = 12, cls = 'sm', anchor = 'middle') => `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" class="kt ${cls}" font-size="${size}" text-anchor="${anchor}">${s}</text>`;
+const kX = (x, y, r) => `<path class="kx" d="M${x - r} ${y - r}L${x + r} ${y + r}M${x + r} ${y - r}L${x - r} ${y + r}"/>`;
+const PLACE = ['いち', 'じゅう', 'ひゃく', 'せん'], P10 = [1, 10, 100, 1000];
+const digitsOf = (v, n) => Array.from({ length: n }, (_, p) => Math.floor(v / P10[p]) % 10);
+// One block of a place, drawn around (x, y): 1 = a bead, 10 = a rod, 100 = a sheet, 1000 = a box. k = size
+function kBlk(p, x, y, c, k = 1) {
+  if (p === 0) return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(5.6 * k).toFixed(1)}" class="kd ${c === 'c' ? 'd' : c}"/>`;
+  const w = [0, 7, 13, 14][p] * k, h = [0, 20, 13, 16][p] * k, x0 = x - w / 2, y0 = y - h / 2, f = v => v.toFixed(1);
+  let s = `<rect x="${f(x0)}" y="${f(y0)}" width="${f(w)}" height="${f(h)}" rx="${f((p === 1 ? 3 : 2.5) * k)}" class="kd ${c}"/>`;
+  if (p === 1) s += [1, 2, 3, 4].map(i => `<line x1="${f(x0 + 1.5)}" x2="${f(x0 + w - 1.5)}" y1="${f(y0 + h * i / 5)}" y2="${f(y0 + h * i / 5)}" class="kst"/>`).join('');
+  else s += `<path d="M${f(x)} ${f(y0 + 2)}V${f(y0 + h - 2)}M${f(x0 + 2)} ${f(y)}H${f(x0 + w - 2)}" class="kst"/>` + (p === 3 ? `<path d="M${f(x0)} ${f(y0)}l${f(3 * k)} ${f(-3 * k)}h${f(w)}l${f(-3 * k)} ${f(3 * k)}M${f(x0 + w + 3 * k)} ${f(y0 - 3 * k)}v${f(h)}l${f(-3 * k)} ${f(3 * k)}" class="kbx ${c}"/>` : '');
+  return s;
+}
+// The place-value board: columns[p] = blocks {i: cell (5 to a row, 4 rows), c: colour, x: taken away, nw}
+function kBoard(n, st) {
+  const W = Math.min(110, 292 / n), X0 = 150 - W * n / 2, top = 24, RH = 24, cw = Math.min(17, (W - 12) / 5);
+  const cx = p => X0 + (n - 1 - p) * W + W / 2, at = (p, i) => [cx(p) + (i % 5 - 2) * cw, top + 14 + Math.floor(i / 5) * RH];
+  let s = '';
+  for (let p = 0; p < n; p++) {
+    s += `<rect x="${(cx(p) - W / 2 + 2).toFixed(1)}" y="${top - 2}" width="${(W - 4).toFixed(1)}" height="${RH * 4 + 6}" rx="10" class="kcol"/>` + kTx(cx(p), 15, PLACE[p], 13);
+    (st.cols[p] || []).forEach((q, j) => { const [x, y] = at(p, q.i); s += kG(q.nw, kBlk(p, x, y, q.x ? 'g' : q.c, Math.min(1, cw / 14.5)) + (q.x ? kX(x, y, 6) : ''), q.nw ? (j % 10) * .06 : 0); });
+    if (st.dig[p] !== undefined) s += kTx(cx(p), 152, st.dig[p], 26, 'big' + (st.nd === p ? ' nw' : ''));
+  }
+  if (st.box !== undefined) s += `<rect x="${(cx(st.box) - 2.5 * cw - 2).toFixed(1)}" y="${top + 1}" width="${(5 * cw + 4).toFixed(1)}" height="${RH * 2 + 1}" rx="8" class="kring ${st.hl ? 'hl' : ''}"/>`;
+  if (st.mv !== undefined) { const a = cx(st.mv[0]), b = cx(st.mv[1]), y = top + RH * 4 + 8, d = b > a ? 1 : -1; s += kG(true, `<path d="M${a.toFixed(1)} ${y}Q${((a + b) / 2).toFixed(1)} ${y + 20} ${b.toFixed(1)} ${y}" class="kj"/><path d="M${b.toFixed(1)} ${y - 1}l${-10 * d} 3l${7 * d} 7z" class="kjh"/>`, 0, st.hl ? 'hl' : ''); }
+  return s + (st.cap ? kCap(st.cap, 182, true, st.cap.length > 15 ? 17 : 20) : '');
+}
+const kOld = cols => cols.map(c => c.map(q => ({ ...q, nw: false })));
+// tape: a bar with a label in it; brace: the line over it that says how much it is in all
+const kTape = (x, y, w, c, label, o = {}) => kG(o.nw, `<rect x="${x.toFixed(1)}" y="${y}" width="${Math.max(2, w).toFixed(1)}" height="${o.h || 34}" rx="9" class="ktp ${c}"/>${w > 16 ? `<rect x="${(x + 3).toFixed(1)}" y="${y + 3}" width="${(w - 6).toFixed(1)}" height="${(o.h || 34) - 6}" rx="6" class="kst"/>` : ''}${o.x ? `<path class="kx" d="M${(x + 6).toFixed(1)} ${y + 6}L${(x + w - 6).toFixed(1)} ${y + (o.h || 34) - 6}M${(x + w - 6).toFixed(1)} ${y + 6}L${(x + 6).toFixed(1)} ${y + (o.h || 34) - 6}"/>` : ''}` +
+  (label !== undefined ? kTx(x + w / 2, y + (o.h || 34) / 2 + 6, label, o.fs || 17, 'on') : ''), o.d || 0, o.hl ? 'hl' : '');
+const kBrace = (x, y, w, label, o = {}) => kG(o.nw, `<path d="M${x.toFixed(1)} ${y + 8}Q${x.toFixed(1)} ${y} ${(x + 8).toFixed(1)} ${y}H${(x + w - 8).toFixed(1)}Q${(x + w).toFixed(1)} ${y} ${(x + w).toFixed(1)} ${y + 8}" class="kl2"/>` + kTx(x + w / 2, y - 7, label, 18, 'big'), 0, o.hl ? 'hl' : '');
+const kSplit = (a, b, W) => { const w = Math.max(36, Math.min(W - 36, W * a / (a + b))); return [w, W - w]; }; // both parts stay wide enough for their number
+// a clock face anywhere; ang in degrees
+function kFace(cx, cy, r, o = {}) {
+  const P = Math.PI / 180, f = v => v.toFixed(1), at = (a, d) => [cx + d * Math.sin(a * P), cy - d * Math.cos(a * P)];
+  let s = `<circle cx="${cx}" cy="${cy}" r="${r}" class="cf"/>`;
+  (o.arcs || []).forEach(([a0, a1, c, nw]) => { const [x0, y0] = at(a0, r - 4), [x1, y1] = at(a1, r - 4), big = Math.abs(a1 - a0) > 180 ? 1 : 0; s += kG(nw, `<path d="M${cx} ${cy}L${f(x0)} ${f(y0)}A${r - 4} ${r - 4} 0 ${big} ${a1 > a0 ? 1 : 0} ${f(x1)} ${f(y1)}Z" class="karc ${c}"/>`); });
+  for (let i = 0; i < 60; i++) { const [x0, y0] = at(i * 6, i % 5 ? r - 9 : r - 14), [x1, y1] = at(i * 6, r - 5); s += `<line class="${i % 5 ? 'tk' : 'tk5'}" x1="${f(x0)}" y1="${f(y0)}" x2="${f(x1)}" y2="${f(y1)}"/>`; }
+  for (let n = 1; n <= 12; n++) { const [x, y] = at(n * 30, r - 26); s += `<text class="cn" x="${f(x)}" y="${f(y)}" text-anchor="middle" dominant-baseline="central">${n}</text>`; }
+  (o.out || []).forEach(([a, t, d, hot]) => { const [x, y] = at(a, r + 12); s += kG(o.nwOut, `<text x="${f(x)}" y="${f(y)}" class="kt ${hot ? 'hl' : 'sm'}" font-size="${hot ? 15 : 12}" text-anchor="middle" dominant-baseline="central">${t}</text>`, d); });
+  const hand = (a, len, cls, hl) => { const [x, y] = at(a, len); return `<g class="${hl ? 'hl' : ''}"><line x1="${cx}" y1="${cy}" x2="${f(x)}" y2="${f(y)}" class="${cls}"/></g>`; };
+  if (o.h !== undefined) s += hand((o.h % 12) * 30 + o.m * .5, r * .5, 'hh', o.hlH);
+  if (o.m !== undefined && !o.noMin) s += hand(o.m * 6, r * .76, 'mh', o.hlM);
+  if (o.ring) { const [x, y] = at(o.ring * 30, r - 26); s += `<circle cx="${f(x)}" cy="${f(y)}" r="13" class="kring hl"/>`; }
+  return s + `<circle cx="${cx}" cy="${cy}" r="5" class="cc"/>`;
+}
+const EMO = [[/ふうせん/, '🎈'], [/えんぴつ/, '✏️'], [/ガム|おつり/, '🟡'], [/こどもが|ながいす/, '🧒'], [/どんぐり|くり/, '🌰'], [/あめ/, '🍬'], [/クッキー/, '🍪'], [/いちご/, '🍓'], [/シール/, '⭐'], [/おりがみ/, '🟦'], [/はなが/, '🌷'], [/ビーだま/, '🔵']];
+
+Object.assign(KF, {
+  // くりあがり・くりさがり, 2 to 4 places
+  col(k, why) {
+    const { a, b, op } = k, c = op === '+' ? a + b : a - b, n = String(op === '+' ? c : a).length, A = digitsOf(a, n), B = digitsOf(b, n), fr = [], hl = why === 'nocarry' || why === 'revd';
+    let cols = A.map(() => []), dig = {};
+    const push = o => { fr.push(kBoard(n, { cols: cols.map(x => [...x]), dig: { ...dig }, ...o })); cols = kOld(cols); };
+    const len = String(c).length, setDig = (p, v) => { if (p < len) dig[p] = v; };
+    if (op === '+') {
+      A.forEach((d, p) => { for (let i = 0; i < d; i++) cols[p].push({ i, c: 'a' }); for (let i = 0; i < B[p]; i++) cols[p].push({ i: d + i, c: 'b' }); });
+      push({ cap: `${a} と ${b}` });
+      for (let p = 0; p < n; p++) {
+        const t = cols[p].length;
+        if (t < 10) { setDig(p, t); continue; }
+        if (n < 3) push({ box: p, hl, cap: '10こ あつまった!' });
+        const rest = cols[p].slice(10).map((q, i) => ({ ...q, i, nw: true }));
+        cols[p] = rest; cols[p + 1].push({ i: cols[p + 1].length, c: 'c', nw: true }); setDig(p, t - 10);
+        push({ mv: [p, p + 1], hl, nd: p, cap: n < 3 ? `10こを ${PLACE[p + 1]}の 1つに` : `${PLACE[p]}が 10こ → ${PLACE[p + 1]}に 1つ` });
+      }
+      push({ cap: `${a} + ${b} = ${c}` });
+      return kFr(fr, 194);
+    }
+    A.forEach((d, p) => { for (let i = 0; i < d; i++) cols[p].push({ i: 10 + i, c: 'a' }); });
+    const live = p => cols[p].filter(q => !q.x), out = (p, v) => { const L = live(p).sort((x, y) => (x.i < 10 ? 0 : 1) - (y.i < 10 ? 0 : 1) || y.i - x.i); L.slice(0, v).forEach(q => { q.x = true; q.nw = true; }); };
+    push({ cap: `${a} から ${b} を とる` });
+    for (let p = 0; p < n; p++) {
+      const have = live(p).length;
+      if (have < B[p]) {
+        let q = p + 1; while (!live(q).length) q++;
+        for (; q > p; q--) {
+          const L = live(q), last = L[L.length - 1]; cols[q] = cols[q].filter(z => z !== last); // the one that is broken up leaves its column
+          for (let i = 0; i < 10; i++) cols[q - 1].push({ i, c: 'c', nw: true });
+          push({ mv: [q, q - 1], hl, box: q - 1, cap: `${PLACE[q]}の 1つを 10こに かえる` });
+        }
+        out(p, B[p]); setDig(p, live(p).length);
+        push({ nd: p, cap: have ? `10から ${B[p]}を とって ${10 - B[p]}と ${have}` : `10から ${B[p]}を とって ${10 - B[p]}` });
+      } else { out(p, B[p]); setDig(p, live(p).length); if (n < 3 && B[p] && p < n - 1) push({ nd: p, cap: `${B[p]}を とる` }); }
+    }
+    push({ cap: `${a} − ${b} = ${c}` });
+    return kFr(fr, 194);
+  },
+  // a number as blocks in their places
+  place(k) {
+    const n = String(k.n).length, d = digitsOf(k.n, n), cols = d.map(() => []), dig = {}, fr = [];
+    for (let p = n - 1; p >= 0; p--) {
+      for (let i = 0; i < d[p]; i++) cols[p].push({ i, c: 'a', nw: true });
+      dig[p] = d[p];
+      fr.push(kBoard(n, { cols: cols.map((x, j) => j === p ? x : x.map(q => ({ ...q, nw: false }))), dig: { ...dig }, nd: p, cap: d[p] ? `${P10[p]}が ${d[p]}こ` : `${PLACE[p]}は ない → 0を かく` }));
+    }
+    const parts = d.map((v, p) => v * P10[p]).filter(Boolean).reverse();
+    fr.push(kBoard(n, { cols: kOld(cols), dig, cap: parts.length > 1 ? `${parts.join(' と ')} で ${k.n}` : `${k.n}` }));
+    return kFr(fr, 194);
+  },
+  // ten of them make one bigger block
+  bundle(k) {
+    const { u, k: num, rev } = k, g = Math.floor(num / 10), r = num % 10, p = u === 10 ? 1 : 2, pos = i => [36 + (i % 5) * 57, 30 + Math.floor(i / 5) * 46], y2 = g > 5 ? 128 : 84, fr = [], H = y2 + 56;
+    const small = nw => Array.from({ length: g }, (_, i) => { const [x, y] = pos(i); return kG(nw, Array.from({ length: 10 }, (_, j) => p === 1 ? kBlk(1, x - 20 + j * 4.5, y, 'a', .62) : kBlk(2, x - 18 + (j % 5) * 9, y - 5 + Math.floor(j / 5) * 10, 'a', .62)).join('') + `<rect x="${x - 26}" y="${y - 17}" width="52" height="34" rx="8" class="kring"/>`, i * .08); }).join('');
+    const big = nw => Array.from({ length: g }, (_, i) => { const [x, y] = pos(i); return kG(nw, kBlk(p + 1, x, y, 'c', 2.1) + kTx(x, y + 5, u * 10, u === 10 ? 13 : 11, 'on'), i * .08); }).join('');
+    const loose = nw => Array.from({ length: r }, (_, i) => kG(nw, kBlk(p, 40 + i * 27, y2, 'b', p === 1 ? 1.1 : 1.3), i * .06)).join('');
+    fr.push(small(true) + loose(true) + kCap(`${u}が 10こ ずつ`, H - 12)); fr.push(big(true) + loose(false) + kCap(`${u}が 10こで ${u * 10}`, H - 12));
+    fr.push(big(false) + loose(false) + kCap(rev ? `${num * u}は ${u}が ${num}こ` : `${u}が ${num}こで ${num * u}`, H - 12));
+    return kFr(fr, H);
+  },
+  // いくつと いくつ
+  bond(k) {
+    const { n, a } = k, b = n - a, one = (i, c, nw, d) => kDot(...cellXY(85, 26, i), c, nw, { d }), A = Array.from({ length: a }, (_, i) => one(i, 'a', false)).join('');
+    const f0 = kFrame(85, 26) + A + Array.from({ length: b }, (_, i) => one(a + i, 'miss', false)).join('') + kTx(150, 18, n, 18, 'big'), f1 = kFrame(85, 26) + A + Array.from({ length: b }, (_, i) => one(a + i, 'b', true, i * .18)).join('') + kTx(150, 18, n, 18, 'big');
+    const f2 = kFrame(85, 26) + A + Array.from({ length: b }, (_, i) => one(a + i, 'b', false)).join('') + kTx(150, 18, n, 18, 'big');
+    return kFr([f0 + kCap(`あおが ${a}こ`, 112), f1 + kCap(`あと ${b}こ`, 112), f2 + kCap(`${n}は ${a}と ${b}`, 112)], 124);
+  },
+  // くく: b groups of a, one group to a row
+  arr(k, why) {
+    const { a, b, e, g, u = 'こ' } = k, H0 = 14, plate = (i, rh, inner, c = '') => `<rect x="52" y="${(H0 + i * rh + 1).toFixed(1)}" width="196" height="${(rh - 2).toFixed(1)}" rx="${Math.min(9, rh / 2 - 1).toFixed(1)}" class="kpl ${c}"/>${inner}`;
+    if (!a || !b) {
+      const m = b || 1, rh = Math.min(26, 130 / m), H = H0 + rh * m + 34;
+      const f = nw => Array.from({ length: m }, (_, i) => kG(nw, plate(i, rh, b ? kTx(150, H0 + i * rh + rh / 2 + 5, '0こ', 13) : Array.from({ length: a }, (_, j) => `<circle cx="${68 + j * 20}" cy="${H0 + rh / 2}" r="7" class="kd miss"/>`).join(''), b ? '' : 'none'), i * .1)).join('');
+      return kFr([f(true) + kCap(b ? `0この おさらが ${b}まい` : `${a}この おさらが 0まい`, H - 8), f(false) + kCap(`ぜんぶで 0こ → ${a} × ${b} = 0`, H - 8)], H);
+    }
+    const rh = Math.min(24, 156 / b), cw = Math.min(26, 184 / a), rr = Math.min(9, rh / 2 - 2, cw / 2 - 1.5), H = H0 + rh * b + 36, off = why === 'grp';
+    const row = (i, nw, d) => { const y = H0 + i * rh + rh / 2; return kG(nw, plate(i, rh, Array.from({ length: a }, (_, j) => { const x = 150 + (j - (a - 1) / 2) * cw; return e ? `<text x="${x.toFixed(1)}" y="${(y + rr * .75).toFixed(1)}" font-size="${(rr * 2.1).toFixed(1)}" text-anchor="middle">${e}</text>` : `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${rr.toFixed(1)}" class="kd ${i < 5 ? 'a' : 'b'}"/>`; }).join('')) +
+      (g ? `<text x="34" y="${(y + 5).toFixed(1)}" font-size="${Math.min(18, rh - 1).toFixed(1)}" text-anchor="middle">${g}</text>` : kTx(38, y + 5, i + 1, Math.min(14, rh - 1))) + kTx(270, y + 5, a * (i + 1), Math.min(17, rh), i === b - 1 ? 'big' : 'sm'), d, off && i === b - 1 ? 'hl' : ''); };
+    const rows = (m, from) => Array.from({ length: m }, (_, i) => row(i, i >= from, i >= from ? (i - from) * .14 : 0)).join('');
+    const fr = [rows(1, 0) + kCap(`${a}${u}が 1つ`, H - 9)];
+    if (b > 5) fr.push(rows(5, 1) + kCap(`${a}${u}が 5つで ${a * 5}`, H - 9));
+    if (b > 1) fr.push(rows(b, b > 5 ? 5 : 1) + kCap(`${a}${u}が ${b}つで ${a * b}`, H - 9));
+    fr.push(rows(b, b) + kCap(`${a} × ${b} = ${a * b}`, H - 9));
+    return kFr(fr, H);
+  },
+  // 23 × 4: the tens and the ones apart
+  mulbig(k) {
+    const { a, b } = k, n = String(a).length, d = digitsOf(a, n), ps = d.map((v, p) => p).filter(p => d[p]).reverse(), cw = [12.5, 9, 15], gap = 16, rh = Math.min(30, 140 / b);
+    const raw = ps.reduce((x, p) => x + d[p] * cw[p], 0), sc = Math.min(1.5, 220 / raw), ws = ps.map(p => d[p] * cw[p] * sc), tot = ws.reduce((x, y) => x + y, 0) + gap * (ps.length - 1); let x = 150 - tot / 2; const xs = ws.map(w => { const r = x; x += w + gap; return r; });
+    const top = 26, H = top + rh * b + 58, body = (on, nw) => ps.map((p, j) => `<rect x="${(xs[j] - 5).toFixed(1)}" y="${top - 3}" width="${(ws[j] + 10).toFixed(1)}" height="${(rh * b + 6).toFixed(1)}" rx="9" class="kcol ${on === j ? 'on' : ''}"/>` + kTx(xs[j] + ws[j] / 2, 16, d[p] * P10[p], 15) +
+      Array.from({ length: b }, (_, i) => kG(nw, Array.from({ length: d[p] }, (_, q) => kBlk(p, xs[j] + (q + .5) * cw[p] * sc, top + (i + .5) * rh, ['b', 'a', 'c'][p], Math.min(sc, rh / [13, 22, 16][p]))).join(''), i * .08)).join('')).join('');
+    const pr = m => ps.map((p, j) => (ps.length - 1 - j) < m ? kTx(xs[j] + ws[j] / 2, top + rh * b + 22, d[p] * P10[p] * b, 18, 'big' + (ps.length - 1 - j === m - 1 ? ' nw' : '')) : '').join('');
+    const fr = [body(-1, true) + kCap(`${a}が ${b}つ`, H - 9)];
+    [...ps].reverse().forEach((p, i) => fr.push(body(ps.length - 1 - i, false) + pr(i + 1) + kCap(`${d[p] * P10[p]}が ${b}つで ${d[p] * P10[p] * b}`, H - 9)));
+    fr.push(body(-1, false) + pr(ps.length) + kCap(ps.length > 1 ? `${ps.map(p => d[p] * P10[p] * b).join(' + ')} = ${a * b}` : `${a} × ${b} = ${a * b}`, H - 9, true, 19));
+    return kFr(fr, H);
+  },
+  // 23 × 14: the area, cut into 10 and 4
+  area(k) {
+    const { a, b } = k, o = b % 10, t = b - o, W = 190, x = 76, y = 26, h1 = t * 4.4 + 8, h2 = Math.max(26, o * 4.4 + 8), H = y + h1 + h2 + 44, X = v => x + W * v / a, tens = Math.floor(a / 10);
+    const box = (on1, on2, cut, nw) => `<g>${kG(nw === 1, `<rect x="${x}" y="${y}" width="${W}" height="${h1.toFixed(1)}" rx="8" class="ktp ${on1 ? 'a' : 'e'}"/>`)}${kG(nw === 2, `<rect x="${x}" y="${(y + h1 + (cut ? 4 : 0)).toFixed(1)}" width="${W}" height="${h2.toFixed(1)}" rx="8" class="ktp ${on2 ? 'b' : 'e'}"/>`)}${Array.from({ length: tens }, (_, i) => a > (i + 1) * 10 ? `<line x1="${X((i + 1) * 10).toFixed(1)}" x2="${X((i + 1) * 10).toFixed(1)}" y1="${y + 3}" y2="${(y + h1 + h2).toFixed(1)}" class="kst"/>` : '').join('')}</g>` + kTx(x + W / 2, 18, a, 17, 'big') +
+      (cut ? kTx(54, y + h1 / 2 + 6, t, 17, 'big') + kTx(54, y + h1 + 4 + h2 / 2 + 6, o, 17, 'big') : kTx(54, y + (h1 + h2) / 2 + 6, b, 17, 'big'));
+    const m = (v, yy, nw) => kTx(x + W / 2, yy, v, 19, 'on' + (nw ? ' nw' : '')), m1 = nw => m(`${a} × ${t} = ${a * t}`, y + h1 / 2 + 7, nw), m2 = nw => m(`${a} × ${o} = ${a * o}`, y + h1 + 4 + h2 / 2 + 7, nw);
+    return kFr([box(0, 0, 0) + kCap(`${a} × ${b} の ひろさ`, H - 8), box(0, 0, 1) + kCap(`${b}を ${t}と ${o}に わける`, H - 8), box(1, 0, 1, 1) + m1(true) + kCap(`うえは ${a * t}`, H - 8), box(1, 1, 1, 2) + m1() + m2(true) + kCap(`したは ${a * o}`, H - 8),
+      box(1, 1, 1) + m1() + m2() + kCap(`${a * t} + ${a * o} = ${a * b}`, H - 8)], H);
+  },
+  // わりざん: rows of d. heads: one row = one for each child
+  share(k) {
+    const { d, q, r = 0, e, heads, g, seat, u = 'こ' } = k, n = d * q + r, rowsN = q + (r ? 1 : 0), top = heads ? 34 : 14, rh = Math.min(24, 150 / rowsN), cw = Math.min(26, 180 / d), rr = Math.min(9, rh / 2 - 2, cw / 2 - 1.5), H = top + rh * rowsN + 38;
+    const X = j => 150 + (j - (d - 1) / 2) * cw, Y = i => top + (i + .5) * rh, item = (i, j, c) => e ? `<text x="${X(j).toFixed(1)}" y="${(Y(i) + rr * .75).toFixed(1)}" font-size="${(rr * 2.1).toFixed(1)}" text-anchor="middle">${e}</text>` : `<circle cx="${X(j).toFixed(1)}" cy="${Y(i).toFixed(1)}" r="${rr.toFixed(1)}" class="kd ${c}"/>`;
+    const rowItems = (i, c) => Array.from({ length: i < q ? d : r }, (_, j) => item(i, j, c)).join(''), pl = (i, c = '') => `<rect x="${(X(0) - cw / 2 - 3).toFixed(1)}" y="${(Y(i) - rh / 2 + 1).toFixed(1)}" width="${(cw * d + 6).toFixed(1)}" height="${(rh - 2).toFixed(1)}" rx="${Math.min(9, rh / 2 - 1).toFixed(1)}" class="kpl ${c}"/>`;
+    const head = heads ? Array.from({ length: d }, (_, j) => `<text x="${X(j).toFixed(1)}" y="24" font-size="${Math.min(20, cw - 1).toFixed(1)}" text-anchor="middle">${heads}</text>`).join('') : '';
+    const fs = Math.min(15, rh), side = i => (heads ? '' : g ? `<text x="30" y="${(Y(i) + 5).toFixed(1)}" font-size="${Math.min(18, rh - 1).toFixed(1)}" text-anchor="middle">${g}</text>` : '') + (heads ? '' : kTx(g ? 48 : 40, Y(i) + 5, i + 1, fs, 'big')) + kTx(272, Y(i) + 5, d * (i + 1), fs);
+    const all = Array.from({ length: rowsN }, (_, i) => rowItems(i, 'g')).join('');
+    const done = nw => Array.from({ length: q }, (_, i) => kG(nw, pl(i) + rowItems(i, 'a') + side(i), i * .13)).join('');
+    const left = nw => r ? kG(nw, pl(q, 'none') + rowItems(q, 'b') + (seat ? `<text x="30" y="${(Y(q) + 5).toFixed(1)}" font-size="${Math.min(18, rh - 1).toFixed(1)}" text-anchor="middle">${g}</text>` + kTx(48, Y(q) + 5, q + 1, fs, 'big') : ''), 0, 'hl') : '';
+    const rest = r ? Array.from({ length: 1 }, () => rowItems(q, 'g')).join('') : '', c = H - 10;
+    const f = [head + all + kCap(heads ? `${n}${u}を ${d}にんで` : `${n}${u}を ${d}${u}ずつ`, c), head + done(true) + rest + kCap(heads ? '1こずつ じゅんばんに' : `${d}の まとまりが ${q}つ`, c)];
+    if (r) f.push(head + done(false) + left(true) + kCap(seat ? `あと ${r}にんも すわる → もう 1つ` : `のこりは ${r}${u} → わけられない`, c, true, 18));
+    const ring = heads ? `<rect x="${(X(0) - cw / 2 + 1).toFixed(1)}" y="4" width="${(cw - 2).toFixed(1)}" height="${(top + rh * q - 2).toFixed(1)}" rx="9" class="kring hl"/>` : '';
+    f.push(head + done(false) + left(false) + ring + kCap(seat ? `${q} + 1 = ${q + 1}` : heads ? `1にん ${q}${u}${r ? ` あまり ${r}${u}` : ''}` : `${n} ÷ ${d} = ${q}${r ? ` あまり ${r}` : ''}`, c));
+    return kFr(f, H);
+  },
+  // tapes. m: join / left / diff = stories; bj, bl, bs = □ in the sum
+  tape(k) {
+    const { m, a, b, e } = k, X = 34, W = 252, H = 142, y = 48, cap = (s, nw = true) => kCap(s, 128, nw), ic = (yy, s = e) => s ? `<text x="17" y="${yy}" font-size="20" text-anchor="middle">${s}</text>` : '';
+    if (m === 'join') { const [wa, wb] = kSplit(a, b, W), p = nw => ic(y + 24) + kTape(X, y, wa, 'a', a) + kTape(X + wa, y, wb, 'b', b, { nw }); return kFr([ic(y + 24) + kTape(X, y, wa, 'a', a) + cap(`はじめに ${a}`), p(true) + kBrace(X, 34, W, '?') + cap(`${b} ふえる`), p() + kBrace(X, 34, W, a + b, { nw: true }) + cap(`${a} + ${b} = ${a + b}`)], H); }
+    if (m === 'left') { const c = a - b, [wc, wb] = kSplit(c, b, W); return kFr([ic(y + 24) + kTape(X, y, W, 'a', a) + cap(`ぜんぶで ${a}`), ic(y + 24) + kBrace(X, 34, W, a) + kTape(X, y, wc, 'a', '?') + kTape(X + wc, y, wb, 'g', b, { x: true, nw: true }) + cap(`${b} へる`), ic(y + 24) + kBrace(X, 34, W, a) + kTape(X, y, wc, 'c', c, { nw: true }) + kTape(X + wc, y, wb, 'g', b, { x: true }) + cap(`${a} − ${b} = ${c}`)], H); }
+    if (m === 'diff') { const c = a - b, [wb, wc] = kSplit(b, c, W), two = ic(38, k.e) + ic(84, k.e2), A = kTape(X, 16, W, 'a', a), B = kTape(X, 62, wb, 'b', b); return kFr([two + A + B + cap('ならべて くらべる'), two + kTape(X, 16, wb, 'a', b) + kTape(X + wb, 16, wc, 'c', '?', { nw: true, hl: true }) + B + cap(`おなじ ところは ${b}`), two + kTape(X, 16, wb, 'a', b) + kTape(X + wb, 16, wc, 'c', c) + B + cap(`${a} − ${b} = ${c}`)], H); }
+    // □ + a = c  /  a + □ = c : the whole is known
+    if (m === 'bj') { const c = a, x = c - b, [wx, wb] = kSplit(x, b, W), f = !!k.first, q = (l, cls, o = {}) => kTape(f ? X : X + wb, y, wx, cls, l, o), kn = (cls, o = {}) => kTape(f ? X + wx : X, y, wb, cls, b, o); return kFr([kBrace(X, 34, W, c) + q('□', 'e') + kn('b') + cap(`ぜんぶで ${c}`), kBrace(X, 34, W, c) + q('□', 'e', { hl: true }) + kn('g', { x: true, nw: true }) + cap(`${c}から ${b}を とる`), kBrace(X, 34, W, c) + q(x, 'c', { nw: true }) + kn('g', { x: true }) + cap(`${c} − ${b} = ${x}`)], H); }
+    // □ − b = a : what is left and what was taken make the whole
+    if (m === 'bl') { const [wa, wb] = kSplit(a, b, W), t = nw => kTape(X, y, wa, 'a', a) + kTape(X + wa, y, wb, 'b', b, { nw }); return kFr([kBrace(X, 34, W, '□') + kTape(X, y, wa, 'a', a) + kTape(X + wa, y, wb, 'g', b, { x: true }) + cap(`${b}を とって のこり ${a}`), kBrace(X, 34, W, '□', { hl: true }) + t(true) + cap(`とった ${b}を もどす`), kBrace(X, 34, W, a + b, { nw: true }) + t() + cap(`${a} + ${b} = ${a + b}`)], H); }
+    return null;
+  },
+  // 1ぷん = 60びょう, 1m = 100cm: the same piece again and again
+  seg(k) {
+    const { u, m, r, big, rev } = k, small = k.small === 'ぷん' ? pun(u * m + r) : k.small, n = u * m + r, wr = r ? 44 : 0, w = Math.min(84, (276 - wr) / m), X = 150 - (w * m + wr) / 2, H = 132, y = 42;
+    const seg = (nw, lab) => Array.from({ length: m }, (_, i) => kTape(X + i * w, y, w - 2, 'a', lab ? u : big, { nw, d: i * .15, fs: Math.min(17, w / 3) }) + (lab ? kTx(X + (i + .5) * w - 1, y - 8, big, Math.min(14, w / 3.6)) : '')).join(''), rem = nw => r ? kTape(X + m * w, y, wr, 'b', r, { nw }) : '';
+    const f = [seg(true, false) + rem(true) + kCap(`${big}が ${m}つ${r ? ` と ${r}` : ''}`, H - 10), seg(true, true) + rem(false) + kCap(`${big} = ${u}${k.small}`, H - 10)];
+    f.push(seg(false, true) + rem(false) + kCap(rev ? `${n}${small} = ${m}${big === '1m' ? 'm' : pun(m)} ${r}${small}` : `${m <= 3 ? Array(m).fill(u).join(' と ') : `${u}が ${m}つ`}${r ? ` と ${r}` : ''} で ${n}${small}`, H - 10, true, 18));
+    return kFr(f, H);
+  },
+  // cm and mm on a ruler
+  ruler(k) {
+    const { c, m } = k, X = 20, cw = 26, y = 34, ry = 66, H = 142; let tick = `<rect x="${X - 6}" y="${ry}" width="${cw * 10 + 12}" height="34" rx="6" class="kru"/>`;
+    for (let i = 0; i <= 100; i++) tick += `<line x1="${(X + i * 2.6).toFixed(1)}" x2="${(X + i * 2.6).toFixed(1)}" y1="${ry}" y2="${ry + (i % 10 ? i % 5 ? 6 : 10 : 15)}" class="${i % 10 ? 'krt' : 'krt b'}"/>`;
+    for (let i = 0; i <= 10; i++) tick += kTx(X + i * cw, ry + 28, i, 11, 'on');
+    const cm = (nw, lab) => Array.from({ length: c }, (_, i) => kTape(X + i * cw, y, cw, 'a', lab ? 10 : undefined, { nw, h: 28, fs: 13, d: i * .08 })).join(''), mm = nw => m ? kTape(X + c * cw, y, m * 2.6, 'b', undefined, { nw, h: 28 }) + kTx(X + c * cw + m * 1.3, y - 6, `${m}mm`, 13, 'sm' + (nw ? ' nw' : '')) : '';
+    const f = [tick + cm(true) + (c ? kTx(X + c * cw / 2, y - 6, `${c}cm`, 14) : '') + mm(true) + kCap(m ? `${c}cm と ${m}mm` : `${c}cm`, H - 12), tick + cm(false, true) + mm(false) + kCap(`1cmは 10mm`, H - 12), tick + cm(false, true) + mm(false) + kCap(k.rev ? `${c * 10 + m}mm = ${c}cm ${m}mm` : m ? `${c * 10} と ${m} で ${c * 10 + m}mm` : `10が ${c}つで ${c * 10}mm`, H - 12)];
+    return kFr(f, H);
+  },
+  // 3cm 4mm + 2cm 5mm: cm with cm, mm with mm
+  lenop(k) {
+    const { a, b, c, d, op } = k, H = 142, add = op === '+', row = (y, u, w, n1, n2, on, nw) => kTx(26, y + 22, u, 15, 'big') + Array.from({ length: add ? n1 + n2 : n1 }, (_, i) => { const x = i >= (add ? n1 : n1 - n2), show = on || !x || !add; return show ? kTape(48 + i * w, y, w - 2, x && on ? add ? 'b' : 'g' : u === 'cm' ? 'a' : 'c', undefined, { h: 30, nw: nw && x, x: x && on && !add, d: .06 * i }) : ''; }).join('') + (on ? kTx(284, y + 22, add ? n1 + n2 : n1 - n2, 20, 'big' + (nw ? ' nw' : '')) : '');
+    const f = (s, nw) => row(12, 'cm', 24, a, c, s > 0, nw === 1) + row(58, 'mm', 12, b, d, s > 1, nw === 2), v = add ? [a + c, b + d] : [a - c, b - d], w = add ? 'たす' : 'ひく';
+    return kFr([f(0) + kCap(`${a}cm ${b}mm`, H - 12), f(1, 1) + kCap(`cmに cmを ${w}`.replace('に', add ? 'に' : 'から'), H - 12), f(2, 2) + kCap(`mmに mmを ${w}`.replace('に', add ? 'に' : 'から'), H - 12), f(2) + kCap(`${v[0]}cm ${v[1]}mm`, H - 12)], H);
+  },
+  // reading a clock to the minute: count by fives around the edge, then one by one
+  clock2(k, why) {
+    const { h, m } = k, five = Math.floor(m / 5), one = m % 5, H = 238, F = o => kFace(150, 104, 84, { h, m, ...o }), arc5 = five * 30;
+    const outs = Array.from({ length: five }, (_, i) => [(i + 1) * 30, (i + 1) * 5, i * .1, i === five - 1 && !one]), nextOne = one ? [[m * 6, m, .1, true]] : [];
+    const f = [F({ noMin: true, hlH: why === 'swap', ring: why === 'hour' ? ((h - 1) % 12) + 1 : 0 }) + kCap(`みじかい はり → ${h}じ`, 226)];
+    f.push(F({ hlM: why === 'swap', arcs: five ? [[0, arc5, 'a', true]] : [], out: outs, nwOut: true }) + kCap(five ? `5ふんずつ → ${five * 5}${pun(five * 5)}` : 'ながい はりは 1めもり 1ぷん', 226));
+    if (one) f.push(F({ arcs: [...(five ? [[0, arc5, 'a']] : []), [arc5, m * 6, 'b', true]], out: [...outs.map(o => [o[0], o[1], 0]).filter(o => Math.abs(o[0] - m * 6) > 16), ...nextOne], nwOut: false }) + kCap(five ? `あと ${one}めもり → ${m}${pun(m)}` : `${one}めもり → ${m}${pun(m)}`, 226));
+    f.push(F({}) + kCap(fmt(h, m), 226, true, 24));
+    return kFr(f, H);
+  },
+  // … ふん あと / まえ: the long hand sweeps; passing 12 changes the hour
+  shift(k, why) {
+    const { h, m, d, dir, h2, m2 } = k, cross = dir > 0 ? m + d >= 60 : m - d < 0, H = 238, w = dir > 0 ? 'すすむ' : 'もどる', F = o => kFace(150, 104, 84, o), one = cross ? (dir > 0 ? 60 - m : m) : d, two = d - one, hr = dir > 0 ? nextH(h) : h;
+    const A = m * 6, B = A + dir * one * 6, C = B + dir * two * 6, f = [F({ h, m }) + kCap(`いま ${fmt(h, m)}`, 226)];
+    if (cross) {
+      f.push(F({ h: hr, m: 0, arcs: [[A, B, 'a', true]], out: [[dir > 0 ? (A + B) / 2 : (A + B) / 2, `${one}`, 0, true]] }) + kCap(`${one}${pun(one)} ${w} → ${fmt(hr, 0)}`, 226));
+      if (two) f.push(F({ h: h2, m: m2, hlH: why === 'hour', ring: why === 'hour' ? h2 : 0, arcs: [[A, B, 'a'], [B, C, 'b', true]], out: [[(A + B) / 2, one, 0], [(B + C) / 2, two, .2, true]] }) + kCap(`あと ${two}${pun(two)} ${w}`, 226));
+    } else f.push(F({ h: h2, m: m2, arcs: [[A, B, 'a', true]], out: [[(A + B) / 2, d, 0, true]] }) + kCap(`${d}${pun(d)} ${w}`, 226));
+    f.push(F({ h: h2, m: m2 }) + kCap(fmt(h2, m2), 226, true, 24));
+    return kFr(f, H);
+  },
+  // 10-yen coins, and the change out of 1000
+  coins(k) {
+    const { a, b, pay } = k, c = a / 10, t = a * b, rh = Math.min(20, 118 / b), top = 12, r = Math.min(9.5, rh / 2 - .8), H = 176, cap = s => kCap(s, 164, true, s.length > 16 ? 17 : 20);
+    const rows = (nw, m = b) => Array.from({ length: m }, (_, i) => kG(nw, Array.from({ length: c }, (_, j) => { const x = 150 + (j - (c - 1) / 2) * 21, y = top + (i + .5) * rh; return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r.toFixed(1)}" class="kco"/>${r > 5 ? kTx(x, y + r * .36, 10, r, 'on') : ''}`; }).join('') + kTx(272, top + (i + .5) * rh + 5, a * (i + 1), Math.min(14, rh)), i * .12)).join('');
+    const f = [rows(true, 1) + cap(`1つ ${a}えん`), rows(true) + cap(`${a}えんが ${b}つ`), rows() + cap(`10えんが ${c * b}こで ${t}えん`)];
+    if (pay) { const X = 24, W = 252, l = pay - t, [wl, wt] = kSplit(l, t, W), y = 62; f.push(kBrace(X, 46, W, `${pay}えん`) + kTape(X, y, W, 'e') + cap(`${pay}えん だす`), kBrace(X, 46, W, `${pay}えん`) + kTape(X, y, wl, 'e', '?') + kTape(X + wl, y, wt, 'g', t, { x: true, nw: true }) + cap(`${t}えん はらう`), kBrace(X, 46, W, `${pay}えん`) + kTape(X, y, wl, 'c', l, { nw: true }) + kTape(X + wl, y, wt, 'g', t, { x: true }) + cap(`${pay} − ${t} = ${l}`)); }
+    return kFr(f, H);
+  },
+  bus(k) {
+    const { a, b, c } = k, m = a - b, r = m + c, hi = Math.max(a, r) + 3, lo = Math.max(0, Math.min(Math.min(a, m, r) - 3, hi - 24)), nl = kNlBase(lo, Math.max(hi, lo + 24)), bus = v => `<text x="${nl.x(v).toFixed(1)}" y="92" font-size="22" text-anchor="middle">🚌</text>`, j = (p, q, s, nw, cl) => kJump(nl.x(p), nl.x(q), s, cl, nw), dot = (v, y, nw) => kMark(nl.x(v), 'ca', nw) + kTx(nl.x(v), y, v, 15, 'big');
+    return kFr([nl.s + dot(a, 142) + bus(a) + kCap(`はじめ ${a}にん`, 172), nl.s + dot(a, 142) + j(a, m, `−${b}`, true) + dot(m, 142, true) + kCap(`${b}にん おりる → ${m}`, 172), nl.s + dot(a, 142) + j(a, m, '', false, 'faint') + j(m, r, `+${c}`, true, 'wrong2') + dot(m, 142) + dot(r, Math.abs(nl.x(r) - nl.x(a)) < 22 || Math.abs(nl.x(r) - nl.x(m)) < 22 ? 156 : 142, true) + kCap(`${c}にん のる → ${r}にん`, 178)], 188);
+  },
+});
 // a number line that shows "the child's answer" faintly next to the right one (off by one, or + and − mixed up)
 function kNlExtra(k, child, why) {
   const right = k.t === 'add' ? k.a + k.b : k.a - k.b, op = k.t === 'add' ? '+' : '−';
@@ -3474,7 +3737,13 @@ function kzWhy(q, child) {
   else if (k.t === 'three') { if (c === k.m || c === (k.o2 === '+' ? k.b + k.c : k.b - k.c)) out.push('two'); }
   else if (k.t === 'blk' || k.t === 'blk2') { const n = k.n, sw = (n % 10) * 10 + Math.floor(n / 10); if (q.answers.length === 1 ? c === sw && sw !== n : child[0] === n % 10 && child[1] === Math.floor(n / 10) && n % 10 !== Math.floor(n / 10)) out.push('swap'); }
   else if (k.t === 'word') { if (k.op !== '=' && c === (k.op === '+' ? k.a - k.b : k.a + k.b) && c >= 0) out.push('swapop'); }
-  else if (k.t === 'clock') {
+  else if (k.t === 'col') { // forgot what was carried; took the smaller digit from the larger one
+    let nc = 0, rv = 0; for (const p of P10) { const x = Math.floor(k.a / p) % 10, y = Math.floor(k.b / p) % 10; nc += (x + y) % 10 * p; rv += Math.abs(x - y) * p; }
+    if (k.op === '+' && c === nc && c !== r) out.push('nocarry'); if (k.op === '-' && c === rv && c !== r) out.push('revd');
+  }
+  else if (k.t === 'arr') { if (k.a && k.b > 1 && Math.abs(c - k.a * k.b) === k.a) out.push('grp'); }
+  else if (k.t === 'shift') { if (child === fmt(k.h, k.m2) && k.h !== k.h2) out.push('hour'); }
+  else if (k.t === 'clock' || k.t === 'clock2') {
     const sc = typeof child === 'string' ? child : child[0], right = q.answer;
     if ([fmt(nextH(k.h), k.m, k.half), fmt(prevH(k.h), k.m, k.half)].includes(sc)) out.push('hour');
     if (k.m % 5 === 0 && sc === fmt(k.m / 5 || 12, (k.h % 12) * 5 % 60, k.half) && sc !== right) out.push('swap');
@@ -3484,7 +3753,7 @@ function kzWhy(q, child) {
 function kzSteps(q, child, why) {
   const k = q.kz, f = KF[k.t === 'blk2' ? 'blk' : k.t];
   if (!f) return null;
-  const big = [k.a, k.b, k.n].some(v => v > 100 || v < 0);
+  const big = ['add', 'sub', 'blk', 'blk2', 'tens', 'word'].includes(k.t) && [k.a, k.b, k.n].some(v => v > 100 || v < 0);
   if (big) return null; // the figures draw one thing per unit: no big numbers
   let steps = f(k, why);
   if (!steps) return null;
@@ -3523,7 +3792,7 @@ function kzStart(q, child) {
   KZ.steps = steps; KZ.manual = matchMedia('(prefers-reduced-motion: reduce)').matches;
   S.redo = true; S.redoTry = 0; S.locked = false;
   const choice = q.kind === 'choice';
-  $('#fb').innerHTML = `<div class="fb ng"><div class="fbhead">おしい!</div>${kzCmp(q, child)}<div class="kz"><div id="kzbox"></div>` +
+  $('#fb').innerHTML = `<div class="fb ng kzfb"><div class="kztop"><span class="kzshima" aria-hidden="true">${shimaSVG({ stage: 2, size: 4, tail: 3, hunger: 0, asleep: false })}</span><b class="fbhead">おしい!</b>${kzCmp(q, child)}</div><div class="kz"><div id="kzbox"></div>` +
     `<div class="kzbar"><button class="bigbtn alt kzb" id="kzReplay">▶ もういちど</button><button class="bigbtn alt kzb" id="kzNext" hidden>つぎ ▶</button></div></div>` +
     `<p class="note" id="kzNote" style="margin:0">${choice ? 'こたえを えらんでね' : 'こたえを いれてね'}</p><div id="kzGo"></div></div>`;
   $('#fb').hidden = false;
@@ -3555,11 +3824,37 @@ function judgeRedo(ok) {
   }
 }
 // Facts the figures need, found from the question the generator made.
-function kzAttach(q) { // only called for the grade-1 courses (see COURSES below)
+const KZ_KEY = [ // [the question's key, its figure]
+  [/^bo(\d+)\.(\d+)$/, (n, a) => ({ t: 'bond', n, a })], [/^bm(\d+)$/, a => ({ t: 'bond', n: 10, a })], [/^bn(\d+)$/, a => ({ t: 'bond', n: 10, a })],
+  [/^h[uv](\d+)$/, n => ({ t: 'place', n })], [/^hw(\d+)$/, k => ({ t: 'bundle', u: 10, k })], [/^(?:h|hf|mu|mv)(\d+)$/, n => ({ t: 'place', n })],
+  [/^t(\d+)$/, k => ({ t: 'bundle', u: 10, k })], [/^tr(\d+)$/, n => ({ t: 'bundle', u: 10, k: n / 10, rev: true })], [/^mw(\d+)$/, k => ({ t: 'bundle', u: 100, k })], [/^mx(\d+)$/, n => ({ t: 'bundle', u: 100, k: n / 100, rev: true })],
+  [/^k(\d+)$/, d => ({ t: 'nl', from: 1000, d: -d })], [/^my(\d+)$/, d => ({ t: 'nl', from: 10000, d: -d })],
+  [/^cm(\d+)$/, c => ({ t: 'ruler', c, m: 0 })], [/^cmm(\d+)\.(\d+)$/, (c, m) => ({ t: 'ruler', c, m })], [/^mm(\d+)$/, n => ({ t: 'ruler', c: Math.floor(n / 10), m: n % 10, rev: true })],
+  [/^m(\d+)$/, m => ({ t: 'seg', u: 100, m, r: 0, big: '1m', small: 'cm' })], [/^cm2m(\d+)$/, n => ({ t: 'seg', u: 100, m: Math.floor(n / 100), r: n % 100, big: '1m', small: 'cm', rev: true })], [/^mc(\d+)$/, r => ({ t: 'seg', u: 100, m: 1, r, big: '1m', small: 'cm' })],
+  [/^l([as])(\d)(\d)(\d)(\d)$/, (o, a, b, c, d) => ({ t: 'lenop', op: o === 'a' ? '+' : '-', a, b, c, d })],
+  [/^ms(\d+)$/, m => ({ t: 'seg', u: 60, m, r: 0, big: '1ぷん', small: 'びょう' })], [/^sm(\d+)$/, n => ({ t: 'seg', u: 60, m: Math.floor(n / 60), r: n % 60, big: '1ぷん', small: 'びょう', rev: true })], [/^hm(\d+)$/, r => ({ t: 'seg', u: 60, m: 1, r, big: '1じかん', small: 'ぷん' })],
+  [/^b\+(\d+)=(\d+)$/, (b, a) => ({ t: 'tape', m: 'bj', a, b, first: true })], [/^(\d+)\+b=(\d+)$/, (b, a) => ({ t: 'tape', m: 'bj', a, b })], [/^b-(\d+)=(\d+)$/, (b, a) => ({ t: 'tape', m: 'bl', a, b })], [/^(\d+)-b=(\d+)$/, (a, b) => ({ t: 'tape', m: 'bj', a, b, first: true })],
+  [/^(\d+)\*b=(\d+)$/, (d, n) => ({ t: 'share', d, q: n / d })], [/^b\*(\d+)=(\d+)$/, (d, n) => ({ t: 'share', d, q: n / d })], [/^b\/(\d+)=(\d+)$/, (a, b) => ({ t: 'arr', a, b })],
+];
+function kzStory(q) { // the stories of 2ねんせい and 3ねんせい
+  const x = q.read, ex = q.explain || '', m = /(\d+) ([+−×÷]) (\d+)/.exec(ex); if (!x || !m) return null;
+  const a = +m[1], b = +m[3], e = (EMO.find(([re]) => re.test(x)) || [0, '🔵'])[1], unit = /class="unit">([^<]+)</.exec(q.html)[1], u = unit;
+  if (/^バス/.test(x)) return { t: 'bus', a, b, c: +/\+ (\d+) =/.exec(ex)[1] };
+  if (m[2] === '+') return { t: 'tape', m: 'join', a, b, e };
+  if (m[2] === '−') return /より/.test(x) ? { t: 'tape', m: 'diff', a, b, e: '🌹', e2: '🌼' } : { t: 'tape', m: 'left', a, b, e };
+  if (m[2] === '×') return /えんの/.test(x) ? { t: 'coins', a, b, pay: /1000えん/.test(x) ? 1000 : 0 } : /タイヤ/.test(x) ? { t: 'arr', a, b, g: '🚗', u: 'こ' } : { t: 'arr', a, b, e, g: /はこ/.test(x) ? '📦' : /くばります/.test(x) ? '🧒' : undefined, u };
+  const rem = /あまり (\d+)/.exec(ex), r = rem ? +rem[1] : 0, n = a, d = b, qt = Math.floor(n / d);
+  if (/ながいす/.test(x)) return { t: 'share', d, q: qt, r, e: '🧒', g: '🪑', seat: true, u: 'にん' };
+  return /おなじ かずずつ/.test(x) ? { t: 'share', d, q: qt, r, e, heads: '🧒', u } : { t: 'share', d, q: qt, r, e, g: '🧒', u: /class="unit">にん/.test(q.html) ? (/が \d+(こ|まい|ほん)/.exec(x) || [0, 'こ'])[1] : u };
+}
+function kzAttach(q) {
   if (q.kz) return q;
   if (q.cl) { q.kz = q.cl; return q; }
   const k = q.key || '';
   let m;
+  for (const [re, f] of KZ_KEY) if ((m = re.exec(k))) { q.kz = f(...m.slice(1).map(v => /^\d+$/.test(v) ? +v : v)); return q; }
+  if (q.answers && q.answers.length === 2 && (m = /(\d+) ÷ (\d+) = \{0\}/.exec(q.html))) { q.kz = { t: 'share', d: +m[2], q: q.answers[0], r: q.answers[1] }; return q; }
+  if ((m = /^<div class="expr">(\d\d) × (\d\d) = /.exec(q.html))) { q.kz = { t: 'area', a: +m[1], b: +m[2] }; return q; }
   if ((m = /^to(\d+)$/.exec(k))) q.kz = { t: 'blk', n: +m[1] };
   else if ((m = /^fr(\d+)$/.exec(k))) q.kz = { t: 'blk2', n: +m[1] };
   else if ((m = /^seq([\d,]+)$/.exec(k))) { const T = m[1].split(',').map(Number); q.kz = { t: 'seq', terms: T, bi: T.indexOf(q.answers[0]) }; }
@@ -3568,12 +3863,13 @@ function kzAttach(q) { // only called for the grade-1 courses (see COURSES below
   else if ((m = /^tt(\d+)$/.exec(k))) q.kz = { t: 'tens', n: +m[1] };
   else if (q.explain && (m = /(\d+) ([+−]) (\d+) = (\d+)/.exec(q.explain)) && /ぶんしょうだい|ことば|あります|います/.test(k + q.prompt)) {
     const a = +m[1], b = +m[3], text = k, plus = m[2] === '+';
-    if (a > 20 || b > 20) return q;
+    if (q.g !== 1) { q.kz = kzStory(q) || undefined; return q; }
     const EM = [[/ふうせん/, '🎈'], [/こども|にん/, '🧒'], [/どんぐり|くり/, '🌰'], [/あめ/, '🍬'], [/クッキー/, '🍪'], [/いちご/, '🍓'], [/シール/, '⭐'], [/ビーだま/, '🔵'], [/おりがみ/, '🟦']];
     const e = (EM.find(([re]) => re.test(text)) || [0, '🔵'])[1];
     if (/いぬ/.test(text) && /ねこ/.test(text)) q.kz = { t: 'word', op: '=', a, b, e: '🐶', e2: '🐱' };
     else q.kz = { t: 'word', op: plus ? '+' : '-', a, b, e, e2: plus && /ばんめ/.test(text) ? '🧒' : undefined };
   }
+  else if (q.read) q.kz = kzStory(q) || undefined;
   return q;
 }
 const PRAISE = ['せいかい!', 'すごい!', 'やったね!', 'ばっちり!', 'その ちょうし!'];
