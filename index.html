@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<meta name="sansu-pwa-version" content="20261224072735">
+<meta name="sansu-pwa-version" content="20261224073236">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="さんすうハウス">
 <meta name="theme-color" content="#ffb0c6">
@@ -456,7 +456,7 @@ table.prog td.st { white-space: nowrap; }
 .kz { background: var(--felt), var(--paper); }
 .kd.d { fill: #9fdfc0; stroke: #58b58a; stroke-width: 2; } .ktp ~ .kx { opacity: .45; }
 .kd.c:is(rect), .ktp.c { fill: #9fdfc0; stroke: #58b58a; } .kst { fill: none; stroke: #ffffffc4; stroke-width: 1.3; stroke-dasharray: 3 2.4; stroke-linecap: round; }
-.kd.a:is(rect), .ktp.a { fill: #9ccbf2; stroke: #5b9bd1; } .kd.b:is(rect), .ktp.b { fill: #ffc08f; stroke: #e2905a; } .kd.g:is(rect), .ktp.g { fill: #ded8d0; stroke: #b3aaa0; } .ktp.e { fill: #fff6e6; stroke: #d9b98a; }
+.kd.a:is(rect), .ktp.a { fill: #9ccbf2; stroke: #5b9bd1; } .kd.b:is(rect), .ktp.b { fill: #ffc08f; stroke: #e2905a; } .kd.g:is(rect), .ktp.g { fill: #ded8d0; stroke: #b3aaa0; } .ktp.e { fill: #fff6e6; stroke: #d9b98a; } .ktp.r { fill: #f79a9a; stroke: #cf5a62; } .ktp.r2 { fill: #ffd3d3; stroke: #cf5a62; } .ktp.y { fill: #ffe184; stroke: #d3a62c; }
 .ktp { stroke-width: 2; } .kbx { fill: #b9dcf7; stroke: #5b9bd1; stroke-width: 1.5; } .kbx.c { fill: #bdebd4; stroke: #58b58a; } .kbx.b { fill: #ffd6b5; stroke: #e2905a; } .kbx.g { fill: #ebe6df; stroke: #b3aaa0; }
 .kcol { fill: color-mix(in srgb, var(--fill) 70%, transparent); stroke: var(--stitch); stroke-width: 1.5; stroke-dasharray: 5 4; } .kcol.on { fill: color-mix(in srgb, #ffcf5c 45%, var(--paper)); stroke: #ff9500; }
 .kpl { fill: color-mix(in srgb, var(--fill) 80%, transparent); stroke: var(--stitch); stroke-width: 1; } .kpl.none { fill: none; stroke-dasharray: 4 3; }
@@ -3284,6 +3284,19 @@ document.addEventListener('keydown', e => {
 // With "reduce motion" on, nothing moves: the child taps "つぎ" to see the next picture.
 const KW = 300;
 const kSvg = (inner, h = 150) => `<svg class="kzsvg" viewBox="0 0 ${KW} ${h}" aria-hidden="true">${inner}</svg>`;
+// Things whose colour the story names (あかい ふうせん, きいろい はな …) are drawn here: an emoji has one colour only, and it differs from phone to phone.
+const STORY_INK = { 'あかい': ['#ee5a5f', '#b93a42', 'r'], 'あおい': ['#4f9fe6', '#2b6fb3', 'a'], 'きいろい': ['#ffd23f', '#cf9a12', 'y'] };
+const DRAW = {
+  'ふうせん': (f, l) => `<path d="M0 0c-2 2 2 3 0 5" fill="none" stroke="${l}" stroke-width="1.3" stroke-linecap="round"/><path d="M0-3.4l-2.6 3.8h5.2z" fill="${f}" stroke="${l}" stroke-width="1" stroke-linejoin="round"/><ellipse cy="-11.5" rx="7.8" ry="9" fill="${f}" stroke="${l}" stroke-width="1.3"/><ellipse cx="-3" cy="-15" rx="1.7" ry="2.7" fill="#fff" opacity=".75" transform="rotate(25 -3 -15)"/>`,
+  'はな': (f, l) => `<path d="M0-7V3M0 1c-2-4-5-4-7-3 1 3 4 4 7 3M0 1c2-4 5-4 7-3-1 3-4 4-7 3" fill="#6cc08b" stroke="#3f9a66" stroke-width="1.3" stroke-linejoin="round"/>` + [0, 72, 144, 216, 288].map(r => `<ellipse cy="-16.6" rx="3.6" ry="4.4" fill="${f}" stroke="${l}" stroke-width="1" transform="rotate(${r} 0 -11.5)"/>`).join('') + `<circle cy="-11.5" r="2.9" fill="${l === '#cf9a12' ? '#b8702a' : '#ffe08a'}"/>`,
+};
+// "あかい ふうせんが 3こ、あおい ふうせんが 4こ" → ['あかい ふうせん', 'あおい ふうせん']
+const inked = text => [...new Set([...text.matchAll(/(あかい|あおい|きいろい) (ふうせん|はな)/g)].map(m => m[0]))];
+// One thing of a story, standing on (x, y): an emoji, or a drawing in the colour of the story
+function kIc(e, x, y, size) {
+  const [c, n] = String(e).split(' ');
+  return DRAW[n] ? `<g class="kink" data-c="${c}" transform="translate(${x} ${y}) scale(${size / 22})">${DRAW[n](STORY_INK[c][0], STORY_INK[c][1])}</g>` : `<text x="${x}" y="${y}" font-size="${size}" text-anchor="middle">${e}</text>`;
+}
 const kE = (s, e, u) => ({ s, e, u }); // born at step s (and gone from step u on)
 const kRender = (items, n, h) => Array.from({ length: n }, (_, k) => kSvg(items.filter(i => i.s <= k && (i.u === undefined || k < i.u)).map(i => i.e(i.s === k)).join(''), h));
 const kT = (x, y, s, cls = '', size = 20) => `<text x="${x}" y="${y}" class="kt ${cls}" font-size="${size}" text-anchor="middle">${s}</text>`;
@@ -3447,11 +3460,11 @@ const KF = {
   // ぶんしょうだい: the things in the story
   word(k, why) {
     const { a, b, op, e, e2 } = k, it = [], pos = i => [24 + (i % 10) * 26, 44 + Math.floor(i / 10) * 32];
-    const em = (i, ch, nw, o = {}) => { const [x, y] = pos(i); return `<g class="${nw ? 'nw' : ''}${o.hl ? ' hl' : ''}" style="animation-delay:${o.d || 0}s"><text x="${x}" y="${y}" font-size="22" text-anchor="middle">${ch}</text>${o.x ? `<path class="kx" d="M${x - 9} ${y - 20}L${x + 9} ${y - 2}M${x + 9} ${y - 20}L${x - 9} ${y - 2}"/>` : ''}</g>`; };
+    const em = (i, ch, nw, o = {}) => { const [x, y] = pos(i); return `<g class="${nw ? 'nw' : ''}${o.hl ? ' hl' : ''}" style="animation-delay:${o.d || 0}s">${kIc(ch, x, y, 22)}${o.x ? `<path class="kx" d="M${x - 9} ${y - 20}L${x + 9} ${y - 2}M${x + 9} ${y - 20}L${x - 9} ${y - 2}"/>` : ''}</g>`; };
     const swap = why === 'swapop';
     if (op === '+') {
       for (let i = 0; i < a; i++) it.push(kE(0, () => em(i, e, false)));
-      for (let i = 0; i < b; i++) { it.push(kE(0, () => `<text x="${24 + (i % 10) * 26}" y="${a > 10 ? 132 : 100}" font-size="22" text-anchor="middle">${e2 || e}</text>`, 1)); it.push(kE(1, nw => em(a + i, e2 || e, nw, { d: i * .1, hl: swap }))); }
+      for (let i = 0; i < b; i++) { it.push(kE(0, () => kIc(e2 || e, 24 + (i % 10) * 26, a > 10 ? 132 : 100, 22), 1)); it.push(kE(1, nw => em(a + i, e2 || e, nw, { d: i * .1, hl: swap }))); }
       it.push(kE(2, nw => kT(150, 156, `${a} + ${b} = ${a + b}`, 'big' + (nw ? ' nw' : ''), 22)));
       return kRender(it, 3, 168);
     }
@@ -3465,8 +3478,8 @@ const KF = {
     }
     // difference: two rows side by side, ten to a line
     const ta = Math.ceil(a / 10), top = i => [24 + (i % 10) * 26, 40 + Math.floor(i / 10) * 28], y0 = 40 + ta * 28 + 14, bot = i => [24 + (i % 10) * 26, y0 + Math.floor(i / 10) * 28], H = y0 + Math.ceil(b / 10) * 28 + 44;
-    for (let i = 0; i < a; i++) it.push(kE(0, () => `<text x="${top(i)[0]}" y="${top(i)[1]}" font-size="22" text-anchor="middle">${e}</text>`));
-    for (let i = 0; i < b; i++) it.push(kE(0, () => `<text x="${bot(i)[0]}" y="${bot(i)[1]}" font-size="22" text-anchor="middle">${e2}</text>`));
+    for (let i = 0; i < a; i++) it.push(kE(0, () => kIc(e, ...top(i), 22)));
+    for (let i = 0; i < b; i++) it.push(kE(0, () => kIc(e2, ...bot(i), 22)));
     for (let i = b; i < a; i++) it.push(kE(1, nw => `<g class="${nw ? 'nw' : ''} hl"><circle cx="${top(i)[0]}" cy="${top(i)[1] - 8}" r="13" class="kring"/></g>`));
     it.push(kE(2, nw => kT(150, H - 12, `${a} − ${b} = ${a - b}`, 'big' + (nw ? ' nw' : ''), 22)));
     return kRender(it, 3, H);
@@ -3653,10 +3666,10 @@ Object.assign(KF, {
   },
   // tapes. m: join / left / diff = stories; bj, bl, bs = □ in the sum
   tape(k) {
-    const { m, a, b, e } = k, X = 34, W = 252, H = 142, y = 48, cap = (s, nw = true) => kCap(s, 128, nw), ic = (yy, s = e) => s ? `<text x="17" y="${yy}" font-size="20" text-anchor="middle">${s}</text>` : '';
+    const { m, a, b, e } = k, X = 34, W = 252, H = 142, y = 48, cap = (s, nw = true) => kCap(s, 128, nw), ic = (yy, s = e) => s ? kIc(s, 17, yy, 20) : '';
     if (m === 'join') { const [wa, wb] = kSplit(a, b, W), p = nw => ic(y + 24) + kTape(X, y, wa, 'a', a) + kTape(X + wa, y, wb, 'b', b, { nw }); return kFr([ic(y + 24) + kTape(X, y, wa, 'a', a) + cap(`はじめに ${a}`), p(true) + kBrace(X, 34, W, '?') + cap(`${b} ふえる`), p() + kBrace(X, 34, W, a + b, { nw: true }) + cap(`${a} + ${b} = ${a + b}`)], H); }
     if (m === 'left') { const c = a - b, [wc, wb] = kSplit(c, b, W); return kFr([ic(y + 24) + kTape(X, y, W, 'a', a) + cap(`ぜんぶで ${a}`), ic(y + 24) + kBrace(X, 34, W, a) + kTape(X, y, wc, 'a', '?') + kTape(X + wc, y, wb, 'g', b, { x: true, nw: true }) + cap(`${b} へる`), ic(y + 24) + kBrace(X, 34, W, a) + kTape(X, y, wc, 'c', c, { nw: true }) + kTape(X + wc, y, wb, 'g', b, { x: true }) + cap(`${a} − ${b} = ${c}`)], H); }
-    if (m === 'diff') { const c = a - b, [wb, wc] = kSplit(b, c, W), two = ic(38, k.e) + ic(84, k.e2), A = kTape(X, 16, W, 'a', a), B = kTape(X, 62, wb, 'b', b); return kFr([two + A + B + cap('ならべて くらべる'), two + kTape(X, 16, wb, 'a', b) + kTape(X + wb, 16, wc, 'c', '?', { nw: true, hl: true }) + B + cap(`おなじ ところは ${b}`), two + kTape(X, 16, wb, 'a', b) + kTape(X + wb, 16, wc, 'c', c) + B + cap(`${a} − ${b} = ${c}`)], H); }
+    if (m === 'diff') { const c = a - b, [wb, wc] = kSplit(b, c, W), ca = (STORY_INK[e.split(' ')[0]] || [0, 0, 'a'])[2], cb = (STORY_INK[k.e2.split(' ')[0]] || [0, 0, 'b'])[2], cc = ca === 'a' ? 'c' : ca + '2', two = ic(38, k.e) + ic(84, k.e2), A = kTape(X, 16, W, ca, a), B = kTape(X, 62, wb, cb, b); return kFr([two + A + B + cap('ならべて くらべる'), two + kTape(X, 16, wb, ca, b) + kTape(X + wb, 16, wc, cc, '?', { nw: true, hl: true }) + B + cap(`おなじ ところは ${b}`), two + kTape(X, 16, wb, ca, b) + kTape(X + wb, 16, wc, cc, c) + B + cap(`${a} − ${b} = ${c}`)], H); }
     // □ + a = c  /  a + □ = c : the whole is known
     if (m === 'bj') { const c = a, x = c - b, [wx, wb] = kSplit(x, b, W), f = !!k.first, q = (l, cls, o = {}) => kTape(f ? X : X + wb, y, wx, cls, l, o), kn = (cls, o = {}) => kTape(f ? X + wx : X, y, wb, cls, b, o); return kFr([kBrace(X, 34, W, c) + q('□', 'e') + kn('b') + cap(`ぜんぶで ${c}`), kBrace(X, 34, W, c) + q('□', 'e', { hl: true }) + kn('g', { x: true, nw: true }) + cap(`${c}から ${b}を とる`), kBrace(X, 34, W, c) + q(x, 'c', { nw: true }) + kn('g', { x: true }) + cap(`${c} − ${b} = ${x}`)], H); }
     // □ − b = a : what is left and what was taken make the whole
@@ -3841,7 +3854,7 @@ function kzStory(q) { // the stories of 2ねんせい and 3ねんせい
   const a = +m[1], b = +m[3], e = (EMO.find(([re]) => re.test(x)) || [0, '🔵'])[1], unit = /class="unit">([^<]+)</.exec(q.html)[1], u = unit;
   if (/^バス/.test(x)) return { t: 'bus', a, b, c: +/\+ (\d+) =/.exec(ex)[1] };
   if (m[2] === '+') return { t: 'tape', m: 'join', a, b, e };
-  if (m[2] === '−') return /より/.test(x) ? { t: 'tape', m: 'diff', a, b, e: '🌹', e2: '🌼' } : { t: 'tape', m: 'left', a, b, e };
+  if (m[2] === '−') return /より/.test(x) ? { t: 'tape', m: 'diff', a, b, e: inked(x)[0] || e, e2: inked(x)[1] || e } : { t: 'tape', m: 'left', a, b, e };
   if (m[2] === '×') return /えんの/.test(x) ? { t: 'coins', a, b, pay: /1000えん/.test(x) ? 1000 : 0 } : /タイヤ/.test(x) ? { t: 'arr', a, b, g: '🚗', u: 'こ' } : { t: 'arr', a, b, e, g: /はこ/.test(x) ? '📦' : /くばります/.test(x) ? '🧒' : undefined, u };
   const rem = /あまり (\d+)/.exec(ex), r = rem ? +rem[1] : 0, n = a, d = b, qt = Math.floor(n / d);
   if (/ながいす/.test(x)) return { t: 'share', d, q: qt, r, e: '🧒', g: '🪑', seat: true, u: 'にん' };
@@ -3867,6 +3880,7 @@ function kzAttach(q) {
     const EM = [[/ふうせん/, '🎈'], [/こども|にん/, '🧒'], [/どんぐり|くり/, '🌰'], [/あめ/, '🍬'], [/クッキー/, '🍪'], [/いちご/, '🍓'], [/シール/, '⭐'], [/ビーだま/, '🔵'], [/おりがみ/, '🟦']];
     const e = (EM.find(([re]) => re.test(text)) || [0, '🔵'])[1];
     if (/いぬ/.test(text) && /ねこ/.test(text)) q.kz = { t: 'word', op: '=', a, b, e: '🐶', e2: '🐱' };
+    else if (inked(text).length === 2) q.kz = { t: 'word', op: plus ? '+' : '=', a, b, e: inked(text)[0], e2: inked(text)[1] };
     else q.kz = { t: 'word', op: plus ? '+' : '-', a, b, e, e2: plus && /ばんめ/.test(text) ? '🧒' : undefined };
   }
   else if (q.read) q.kz = kzStory(q) || undefined;
