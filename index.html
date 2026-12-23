@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<meta name="sansu-pwa-version" content="20261223165415">
+<meta name="sansu-pwa-version" content="20261223214308">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="さんすうハウス">
 <meta name="theme-color" content="#ffb0c6">
@@ -233,6 +233,7 @@ button:focus-visible, .slot:focus-visible, input:focus-visible { outline: 3px so
 .dots2 { display: flex; flex-wrap: wrap; gap: 5px; justify-content: center; max-width: 240px; }
 .dots2 i { width: 16px; height: 16px; border-radius: 50%; background: var(--sun); position: relative; }
 .dots2 i.b { background: var(--coral); }
+.dots2 i.o { background: transparent; border: 2px dashed var(--muted); box-sizing: border-box; }
 .dots2 i.x { background: var(--star-off); }
 .dots2 i.x::after { content: "×"; position: absolute; inset: 0; display: grid; place-items: center; font-size: 14px; font-weight: 900; color: var(--wrong); line-height: 1; }
 
@@ -704,6 +705,14 @@ body { background: var(--felt), radial-gradient(circle at 24px 24px, var(--fill)
 
 .isle { --coral: #ff9c86; --leaf: #6fd3a2; --plum: #b795f2; --sea: #f78fb2; --hand-min: #86bdf2; --sun: #ffcf5c; } /* the units' colours, clear and light */
 .lvl.clear .ln { color: var(--ok-ink); }
+.lvl.clear:not([disabled]) { background: var(--ok-soft); box-shadow: 0 4px 0 var(--mint-e); }
+.lvl.gold, .lvl.gold[disabled] { background: var(--felt), var(--butter); box-shadow: 0 4px 0 var(--butter-e); opacity: 1; filter: none; }
+.lvl.gold .ln, .lvl.gold .ld { color: var(--on); }
+.readbtn { min-height: 48px; padding: 6px 16px; border-radius: 18px; background: var(--butter); color: var(--on); font-weight: 900; font-size: 1.05rem; box-shadow: 0 3px 0 var(--butter-e); white-space: nowrap; }
+#readNote { margin: 0; font-size: .875rem; font-weight: 700; color: var(--muted); }
+#scrHome .bigbtn.go2 { width: 100%; min-height: 52px; font-size: 1.05rem; }
+.row select { font: inherit; font-weight: 700; min-height: 48px; padding: 8px 12px; border-radius: 12px; border: 2px solid var(--line); background: var(--bg); color: var(--ink); }
+.startpick p { font-size: 1rem; line-height: 1.6; }
 
 /* questions */
 .dots i { height: 14px; border-radius: 7px; } .dots i.ok { background: var(--mint-e); } .dots i.ng { background: #ffab8c; } .dots i.now { background: var(--pink-e); }
@@ -757,7 +766,7 @@ body { background: var(--felt), radial-gradient(circle at 24px 24px, var(--fill)
 
   <!-- HOME -->
   <section class="screen" id="scrHome">
-    <div class="brand"><h1>さんすう<span>ハウス</span></h1><small>さんすう 1〜3ねん <span id="cloudBadge" class="cloud"></span></small></div>
+    <div class="brand"><h1>さんすう<span>ハウス</span></h1><small>けいさんと かず 1〜3ねん <span id="cloudBadge" class="cloud"></span></small></div>
     <div class="hero">
       <svg class="whale" viewBox="0 0 130 100" aria-hidden="true">
         <path class="spout" d="M52 28 C50 18 44 14 38 12 M52 28 C54 18 60 13 66 11 M52 28 V14"/>
@@ -775,7 +784,8 @@ body { background: var(--felt), radial-gradient(circle at 24px 24px, var(--fill)
         <span class="chip">スタンプ <span class="num" id="chipStamps">0</span> / <span class="num">30</span></span>
       </div>
     </div>
-    <button class="gobtn" id="btnGo" hidden><b>▶ さんすう スタート</b><span id="goNext"></span></button>
+    <button class="gobtn" id="btnGo" hidden><b id="goTitle">▶ さんすう スタート</b><span id="goNext"></span></button>
+    <button class="bigbtn alt go2" id="btnGo2" hidden></button>
     <div class="mission" id="missionCard"></div>
     <button class="housecard" id="btnHouse">
       <span class="row2"><span>わたしの おうち</span><small id="houseSub"></small></span>
@@ -808,7 +818,8 @@ body { background: var(--felt), radial-gradient(circle at 24px 24px, var(--fill)
       <span class="tacount" id="taCount" hidden>0</span>
     </div>
     <div class="qcard" id="qcard">
-      <div class="qmeta"><span class="qprompt" id="qPrompt"></span><span class="combo" id="combo"></span></div>
+      <div class="qmeta"><span class="qprompt" id="qPrompt"></span><span class="combo" id="combo"></span><button class="readbtn" id="btnRead" hidden>🔊 よむ</button></div>
+      <p id="readNote" role="status" hidden>この たんまつでは よみあげの こえが でません。おうちの ひとに よんで もらってね</p>
       <div id="qBody"></div>
     </div>
     <div id="fb" hidden></div>
@@ -923,6 +934,11 @@ body { background: var(--felt), radial-gradient(circle at 24px 24px, var(--fill)
       <div class="tblwrap"><table class="prog" id="progTable"></table></div>
     </div>
     <div class="panel">
+      <h3>にがて</h3>
+      <p class="note" id="weakNote"></p>
+      <div class="tblwrap"><table class="prog" id="weakTable"></table></div>
+    </div>
+    <div class="panel">
       <h3>まいにちの きろく</h3>
       <div class="stats">
         <div><span class="num" id="stStreak">0</span><small>連続日数</small></div>
@@ -959,23 +975,34 @@ body { background: var(--felt), radial-gradient(circle at 24px 24px, var(--fill)
     <div class="panel">
       <h3>せってい</h3>
       <div class="row"><label for="kidName">おなまえ(くじらが よんでくれます)</label><input type="text" id="kidName" maxlength="10" placeholder="れい: はると"></div>
+      <div class="row"><label for="optStart">はじめる 学年</label>
+        <select id="optStart"><option value="1">1年生から</option><option value="2">2年生から</option><option value="3">3年生から</option></select></div>
+      <div class="row"><label for="optRead">ぶんしょうだいを じどうで よみあげる</label><input type="checkbox" id="optRead"></div>
       <div class="row"><label for="optSound">おと</label><input type="checkbox" id="optSound"></div>
       <div class="row"><label for="optUnlock">すべての 学年・レベルを ひらく</label><input type="checkbox" id="optUnlock"></div>
-      <div class="row"><label for="optReplay">クリアした レベルも もういちど あそべるように する</label><input type="checkbox" id="optReplay"></div>
+      <div class="row"><label for="optReplay">きんの クリアの レベルも もういちど あそべるように する</label><input type="checkbox" id="optReplay"></div>
       <div class="row"><span class="note">きろく・スタンプ・おうち・しまちゃんを すべて けします(7日以内なら、この端末で元に戻せます)</span><button class="danger" id="btnReset">きろくを けす</button></div>
       <div class="undobox" id="undoBox"></div>
       <p class="note" id="undoMsg" role="status"></p>
     </div>
     <div class="panel">
       <h3>内容について</h3>
-      <p class="note">【学年の進み方】1年生から始まり、学年ごとに6つの単元(各3レベル)があります。その学年のすべてのレベル(6単元×3レベル)を★3でクリアすると「しんきゅうテスト」(全単元から10問)が受けられ、8問以上正解で合格すると次の学年の問題が開きます(すべてクリア+テスト合格の両方が必要です)。合格するとプレゼントの家具と🐚50がもらえます。</p>
-      <p class="note">【1セットの仕組み】1セット10問。まちがえた問題はセットの最後にもう一度出ます(星の計算は1回目の正解数)。10問中10問で★3、8問以上で★2、6問以上で★1。★1以上で同じ単元の次のレベルが開き、★3(10問すべて1回目で正解)で「クリア」になります。クリアしたレベルと合格したしんきゅうテストは、もう選べなくなります(先へ進むため。設定で解除できます)。</p>
+      <p class="note">【教える範囲】このアプリは「計算と数」が中心です。1年生は、いくつといくつ・たし算・ひき算・3つの数の計算・120までの数、2年生は、2けたの計算・九九・10000までの数、3年生は、大きな数の計算・かけ算・わり算・□を使った式を練習します。あわせて、時計・長さ・文章題も少しあります。図形、かさ・重さ、表とグラフ、分数・小数は入っていません。</p>
+      <p class="note">【学年の進み方】はじめる学年は、最初に開いたときと、上の「せってい」で選べます。下の学年は復習用に開いたままです。学年ごとに単元(各3レベル)があり、その学年のすべてのレベルを★2以上でクリアすると「しんきゅうテスト」(全単元から10問)が受けられます。8問以上正解で合格し、次の学年が開きます。合格するとプレゼントの家具と🐚50がもらえます。</p>
+      <p class="note">【1セットの仕組み】1セット10問。まちがえた問題はセットの最後にもう一度出ます(星の計算は1回目の正解数)。8問以上で★2になり「クリア」、10問すべて正解で★3の「きんの クリア」(はじめての時は🐚5のおまけ)です。6・7問は★1で、クリアの前でも同じ単元の次のレベルへ進めます。クリアしたレベルは、きんの クリアになるまで何度でも挑戦できます。</p>
+      <p class="note">【スタートボタン】次に取り組むものを1つ選んで出します。同じレベルで2回続けて★3を逃すと、いったん別の単元を4セット出してから戻ります。すべてクリアすると「しんきゅうテスト」に変わります。</p>
+      <p class="note">【きょうの ふくしゅう】クリアしたレベルが3つ以上になると、1日1回、スタートボタンに出ます。クリアしたレベルから10問を混ぜて出し、まちがいの多いところと、しばらくやっていないところを多めに選びます。</p>
       <p class="note">【ごほうびの仕組み】1回目で正解した問題1問につき🐚1、★1つにつき🐚2、その日はじめての学習で🐚10。日替わりの「きょうのミッション」(毎日3つ)は1つ達成で🐚5、全部達成で🐚10のボーナス。連続日数(3・7・14・30日)と合計日数(10・30・50・100日)でトロフィーとボーナスがもらえます。</p>
       <p class="note">【しまちゃん】おうちに すむ シマエナガです。おうちレベルが あがると すがたが かわります(たまご→ひな→こども→わかもの→おとな)。ホームの しまちゃんか、おへやの しまちゃんを さわると おせわの がめんに なります。ごはんは 🐚5で 1日3かいまで。あそぶ(たしざん・ひきざん)と きげんが よくなり、せいかいすると 🐚が もらえます(1日10まで)。よごれたら おふろ。20じ〜5じは ねます。おせわを わすれても、しんだり びょうきに なったりは しません。ロッカーの グッズは、おうちの かべに かざれる ものに なりました。</p>
       <p class="note">【わたしの おうち】1かいは学習した日数で広くなります(4×4マスから8×8マスまで。2・4・7・10・14・20・30・45・60日目。休んでも小さくなりません)。60日目で1かいが完成すると、70日目から2かいが同じように増築されます(4×4〜8×8マス、70・85・105・130・160日目)。広くなるほど買える家具が増えます。🐚で家具や壁紙・床を買い、「もようがえ」で家具をマス目に沿って動かしたり、タップで向きを変えたりできます。家具どうしは重ねて置けません。1日にたくさん解くより、毎日少しずつ続けるほうがおうちが早く育ちます。2かいが増築されたあとは、おうち画面の「1かい/2かい」ボタンで行き来できます(いちど「しまって」から別の階で「だす」と、家具をその階に移せます)。</p>
     </div>
   </section>
 </div>
+<div class="shopsheet startpick" id="startPick" role="dialog" aria-modal="true" aria-labelledby="startTitle" hidden><div class="sbox">
+  <h3 id="startTitle">なんねんせいから はじめる?</h3>
+  <p>おうちの方へ: お子さんの学年を選んでください。下の学年も復習用に開きます。あとから「おうちの かたへ」で変えられます。</p>
+  <button class="bigbtn" data-start="1">1ねんせい</button><button class="bigbtn" data-start="2">2ねんせい</button><button class="bigbtn" data-start="3">3ねんせい</button>
+</div></div>
 <div class="shopsheet" id="shopSheet" role="dialog" aria-modal="true" hidden></div>
 <div id="backTip" role="status" hidden>もういちど「もどる」で おわるよ</div>
 <div class="party" id="party" role="dialog" aria-modal="true" hidden></div>
@@ -992,11 +1019,14 @@ const shuffle = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { cons
 const STORE = 'kazunoshima-v1';
 const fresh = () => ({ ver: 2, stars: {}, stamps: [], solved: 0, correct: 0, bestTA: { 1: 0, 2: 0, 3: 0 }, sound: true, unlockAll: false, name: '',
   shells: 0, days: {}, items: [], badges: [], bestStreak: 0, savedAt: 0, lastBackup: 0, passed: {}, grade: 1, note: '', replay: false,
+  start: 0, opened: {}, testReady: {}, weak: {}, miss: {}, rest: {}, readAuto: true, // see "going up" and "review" below; start 0 = not chosen yet
   room: { wall: 'cream', floor: 'wood', iso: {}, stored: [], deco2: {} }, locker: { items: [], slots: {} }, pet: null });
 // Version 1 had one mixed course list (grades 2–3) and an island. Stars move to the matching new units; island items are refunded.
 const OLD_STARS = { 'add-0': 'g2calc-0', 'add-1': 'g2calc-1', 'add-2': 'g3calc-0', 'mul-0': 'g2mul-0', 'mul-1': 'g2mul-1', 'mul-2': 'g2mul-2',
   'div-0': 'g3div-0', 'div-1': 'g3div-1', 'div-2': 'g3div-2', 'clock-0': 'g1clock-0', 'clock-1': 'g2clock-0', 'clock-2': 'g2clock-1',
   'blank-0': 'g3blank-0', 'blank-1': 'g3blank-1', 'blank-2': 'g3blank-2', 'word-0': 'g2word-0', 'word-1': 'g2word-1', 'word-2': 'g3word-0' };
+// The units each grade had until 2026-12-23. Units were added later: a child who had already finished these must not find a grade or a test closed again.
+const FIRST_UNITS = { 1: ['g1add', 'g1sub', 'g1three', 'g1big', 'g1clock', 'g1word'], 2: ['g2calc', 'g2mul', 'g2big', 'g2clock', 'g2len', 'g2word'], 3: ['g3calc', 'g3mul', 'g3div', 'g3time', 'g3blank', 'g3word'] };
 const OLD_ISLAND = { flower: 15, melon: 20, crab: 30, parasol: 50, turtle: 50, palm: 30, parrot: 60, dolphin: 80, yacht: 80, house: 100,
   whale: 120, rainbow: 150, volcano: 180, tower: 200, ferris: 250, castle: 300, rocket: 500, unicorn: 700 };
 function migrate(o) {
@@ -1022,6 +1052,12 @@ function migrate(o) {
     delete d.best;
     d.note = refund ? `しまの ものを 🐚${refund}に もどしたよ。おうちの かぐを かってね!` : '';
     d.ver = 2;
+  }
+  ['opened', 'testReady', 'weak', 'miss', 'rest'].forEach(k => { d[k] = { ...(o[k] || {}) }; });
+  if (o.start === undefined) { // a record from before the starting grade could be chosen
+    const all = (g, n) => FIRST_UNITS[g].every(u => [0, 1, 2].every(li => (d.stars[`${u}-${li}`] || 0) >= n));
+    d.start = d.solved > 0 || Object.keys(d.stars).length || Object.values(d.days || {}).some(x => x && x.sets + x.ta > 0) ? 1 : 0;
+    [1, 2, 3].forEach(g => { if (d.passed[g] && g < 3 && all(g, 2)) d.opened[g + 1] = true; if (!d.passed[g] && all(g, 3)) d.testReady[g] = true; });
   }
   return d;
 }
@@ -1094,6 +1130,33 @@ function sfx(kind) {
   } catch (e) {}
 }
 
+/* ---------- reading a story question aloud: the device's own Japanese voice (the numbers change every time, so nothing is recorded) ---------- */
+const tts = { ok: 'speechSynthesis' in window && 'SpeechSynthesisUtterance' in window, voice: null, any: false, n: 0 };
+function loadVoices() {
+  try { const all = speechSynthesis.getVoices(), vs = all.filter(v => /^ja([-_]|$)/i.test(v.lang)); tts.any = all.length > 0; tts.voice = vs.find(v => v.localService && /kyoko|o-ren|nanami/i.test(v.name)) || vs.find(v => v.localService) || vs[0] || null; } catch (e) {}
+}
+if (tts.ok) { loadVoices(); try { speechSynthesis.onvoiceschanged = loadVoices; } catch (e) {} }
+function readStop() { tts.n++; $('#btnRead').textContent = '🔊 よむ'; try { if (tts.ok) speechSynthesis.cancel(); } catch (e) {} }
+// auto = started by itself when the question appears: then a missing voice is not mentioned.
+function readAloud(text, auto) {
+  readStop();
+  const my = tts.n, none = () => { if (my !== tts.n) return; readStop(); if (!auto) $('#readNote').hidden = false; };
+  $('#readNote').hidden = true;
+  if (tts.ok && !tts.voice) loadVoices();
+  if (!tts.ok || (tts.any && !tts.voice)) return none();
+  try {
+    const u = new SpeechSynthesisUtterance(text); let began = false;
+    u.lang = 'ja-JP'; if (tts.voice) u.voice = tts.voice; u.rate = .9;
+    u.onstart = () => { began = true; if (my === tts.n) $('#btnRead').textContent = '🔊 よんでるよ'; };
+    u.onend = () => { if (my === tts.n) $('#btnRead').textContent = '🔊 よむ'; };
+    u.onerror = none;
+    setTimeout(() => { if (!began) none(); }, 3000);
+    tts.u = u; speechSynthesis.speak(u); // kept, or some browsers drop it before its end is told
+  } catch (e) { none(); }
+}
+$('#btnRead').addEventListener('click', () => { if (S && S.cur && S.cur.read) readAloud(S.cur.read); });
+document.addEventListener('visibilitychange', () => { if (document.visibilityState !== 'visible') readStop(); });
+
 /* ---------- question helpers ---------- */
 function hissan(a, b, op, c) {
   const w = Math.max(String(a).length, String(b).length, String(c).length) + 1;
@@ -1136,8 +1199,8 @@ function clockSVG(h, m) {
   s += `<line class="hh" x1="100" y1="100" x2="${f(100 + 46 * Math.sin(ha))}" y2="${f(100 - 46 * Math.cos(ha))}"/>`;
   return s + '<circle class="cc" cx="100" cy="100" r="7"/></svg>';
 }
-function numQ(prompt, html, answers, explain, key, ansText) {
-  return { kind: 'num', prompt, html, answers, explain, key: key || html, ansText: ansText || String(answers[0]) };
+function numQ(prompt, html, answers, explain, key, ansText, read) { // read = the words of a story question, for the "よむ" button
+  return { kind: 'num', prompt, html, answers, explain, key: key || html, ansText: ansText || String(answers[0]), ...(read ? { read } : {}) };
 }
 const kzSet = (q, o) => (q.kz = o, q);
 const shiki = s => `<p class="shiki">${s}</p>`;
@@ -1167,9 +1230,9 @@ function threeQ(a, o1, b, o2, c) {
   q.kz = { t: 'three', a, o1, b, o2, c, m, r };
   return q;
 }
-function seqQ(steps, max) {
+function seqQ(steps, max, lo = 0) {
   const st = pick(steps), s = Math.abs(st), len = 5, span = s * (len - 1);
-  const a = s >= 5 ? R(0, Math.floor((max - span) / s)) * s : R(0, max - span);
+  const a = s >= 5 ? R(Math.ceil(lo / s), Math.floor((max - span) / s)) * s : R(lo, max - span);
   const terms = Array.from({ length: len }, (_, i) => a + i * s);
   if (st < 0) terms.reverse();
   const bi = R(1, len - 1);
@@ -1227,7 +1290,7 @@ const ITEMS = [{ n: 'あめ', u: 'こ', eat: 1 }, { n: 'クッキー', u: 'ま�
   { n: 'どんぐり', u: 'こ' }, { n: 'シール', u: 'まい' }, { n: 'ビーだま', u: 'こ' }, { n: 'おりがみ', u: 'まい' }];
 function wordQ(text, ans, unit, s, extra) {
   return numQ('ぶんしょうだい', `<p class="story">${text}</p><div class="ansrow"><span class="lbl">こたえ</span>{0}<span class="unit">${unit}</span></div>`,
-    [ans], `<p>しき</p>${shiki(s)}` + (extra || ''), text, `${ans}${unit}`);
+    [ans], `<p>しき</p>${shiki(s)}` + (extra || ''), text, `${ans}${unit}`, text);
 }
 const other = w => pick(WHO.filter(x => x !== w));
 const WT = {
@@ -1288,9 +1351,16 @@ const WT = {
       return wordQ(`${n}にんが ながいすに すわります。1きゃくに ${k}にんずつ すわると、ぜんいん すわるには ながいすは なんきゃく いりますか。`, q + 1, 'きゃく', `${n} ÷ ${k} = ${q} あまり ${r}`, tip(`あまりの ${r}にんの ぶん、もう1きゃく いるね(${q} + 1)`)); },
     () => { const it = pick(ITEMS), k = R(3, 8), q = R(2, 8), r = R(1, k - 1), n = k * q + r, text = `${it.n}が ${n}${it.u} あります。${k}にんで おなじ かずずつ わけると、1にん なん${it.u}に なって、なん${it.u} あまりますか。`;
       return numQ('ぶんしょうだい', `<p class="story">${text}</p><div class="ansrow"><span class="lbl">1にん</span>{0}<span class="unit">${it.u}</span><span class="lbl">あまり</span>{1}<span class="unit">${it.u}</span></div>`,
-        [q, r], `<p>しき</p>${shiki(`${n} ÷ ${k} = ${q} あまり ${r}`)}` + tip(`あまりは わる かず(${k})より ちいさく なるよ`), text, `${q}${it.u} あまり ${r}${it.u}`); },
+        [q, r], `<p>しき</p>${shiki(`${n} ÷ ${k} = ${q} あまり ${r}`)}` + tip(`あまりは わる かず(${k})より ちいさく なるよ`), text, `${q}${it.u} あまり ${r}${it.u}`, text); },
   ])(),
 };
+
+// "いくつと いくつ": a number split in two. In the first level the part to find is drawn as empty circles.
+const bondEx = (a, b) => `<p>${a + b}は ${a}と <b>${b}</b></p>` + dotsAB(a, b);
+function bondQ(n, show) {
+  const a = R(1, n - 1), b = n - a;
+  return numQ('いくつと いくつ?', (show ? `<div class="dots2">${'<i></i>'.repeat(a)}${'<i class="o"></i>'.repeat(b)}</div>` : '') + `<div class="expr">${n} <span class="word">は</span> ${a} <span class="word">と</span> {0}</div>`, [b], bondEx(a, b), `bo${n}.${a}`);
+}
 
 /* ---------- units, by grade ---------- */
 const blank = [
@@ -1311,6 +1381,14 @@ const blank = [
 ];
 const COURSES = [
   // 1ねんせい
+  { id: 'g1bond', g: 1, name: 'いくつと いくつ', glyph: '10', color: 'var(--sun)', desc: ['5・6・7', '8・9・10', '10を つくろう'], levels: [
+    () => bondQ(R(5, 7), true), () => bondQ(R(8, 10)),
+    () => pick([
+      () => { const a = R(1, 9); return numQ('10を つくろう', `<div class="expr">${a} <span class="word">は あと</span> {0} <span class="word">で 10</span></div>`, [10 - a], bondEx(a, 10 - a), `bm${a}`); },
+      () => { const a = R(1, 9); return numQ('10を つくろう', `<div class="expr">{0} <span class="word">と</span> ${a} <span class="word">で 10</span></div>`, [10 - a], bondEx(10 - a, a), `bn${a}`); },
+      () => bondQ(10),
+    ])(),
+  ] },
   { id: 'g1add', g: 1, name: 'たしざん', glyph: '+', color: 'var(--coral)', desc: ['10までの たしざん', 'くりあがり', '20まで・なんじゅう'], levels: [
     () => { const a = R(1, 9), b = R(1, 10 - a); return addS(a, b, dotsAB(a, b)); },
     () => { let a, b; do { a = R(2, 9); b = R(2, 9); } while (a + b < 11); const k = 10 - a; return addS(a, b, tip(`${a}は あと ${k}で 10。${b}を ${k}と ${b - k}に わけて、10と ${b - k}で ${a + b}`), 'carry'); },
@@ -1349,6 +1427,18 @@ const COURSES = [
       () => { const n = R(10, 90), k = pick([1, 2, 5, 10]); return numQ('いくつ かな?', `<div class="expr"><span class="word">${n}より ${k} おおきい かずは</span> {0}</div>`, [n + k], shiki(`${n} + ${k} = ${n + k}`), `gt${n}+${k}`); },
       () => { const n = R(15, 100), k = pick([1, 2, 5, 10]); return numQ('いくつ かな?', `<div class="expr"><span class="word">${n}より ${k} ちいさい かずは</span> {0}</div>`, [n - k], shiki(`${n} − ${k} = ${n - k}`), `lt${n}-${k}`); },
       () => { const t = R(2, 10); return numQ('いくつ かな?', `<div class="expr"><span class="word">10が ${t}こで</span> {0}</div>`, [t * 10], `<p>10が ${t}こで <b>${t * 10}</b>${t === 10 ? '(ひゃく)' : ''}</p>`, `tt${t}`); },
+    ])(),
+  ] },
+  { id: 'g1n120', g: 1, name: '120までの かず', glyph: '120', color: 'var(--leaf)', desc: ['100と いくつ', 'かずの ならび', 'おおきい・ちいさい'], levels: [
+    () => pick([
+      () => { const k = R(1, 20), n = 100 + k; return numQ('いくつ かな?', `${blocks(1, Math.floor(k / 10), k % 10)}<div class="expr"><span class="word">100と ${k}で</span> {0}</div>`, [n], `<p>100と ${k}で <b>${n}</b></p>`, `hu${n}`); },
+      () => { const k = R(1, 20), n = 100 + k; return numQ('いくつ かな?', `<div class="expr">${n} <span class="word">は 100と</span> {0}</div>`, [k], `<p>${n}は 100と <b>${k}</b></p>`, `hv${n}`); },
+    ])(),
+    () => pick([() => seqQ([1, -1], 120, 95), () => seqQ([2, -2], 120, 92), () => seqQ([5, -5], 120, 85), () => seqQ([10, -10], 120, 60)])(),
+    () => pick([
+      () => { const k = pick([1, 2, 5, 10]), n = R(100 - k, 120 - k); return numQ('いくつ かな?', `<div class="expr"><span class="word">${n}より ${k} おおきい かずは</span> {0}</div>`, [n + k], shiki(`${n} + ${k} = ${n + k}`), `gt${n}+${k}`); },
+      () => { const k = pick([1, 2, 5, 10]), n = R(100, 120); return numQ('いくつ かな?', `<div class="expr"><span class="word">${n}より ${k} ちいさい かずは</span> {0}</div>`, [n - k], shiki(`${n} − ${k} = ${n - k}`), `lt${n}-${k}`); },
+      () => { const t = pick([10, 11, 12]); return numQ('いくつ かな?', `<div class="expr"><span class="word">10が ${t}こで</span> {0}</div>`, [t * 10], `<p>10が 10こで 100。10が ${t}こで <b>${t * 10}</b></p>`, `hw${t}`); },
     ])(),
   ] },
   { id: 'g1clock', g: 1, name: 'とけい', glyph: 'clock', color: 'var(--sea)', desc: ['なんじ', 'なんじはん', '5ふん ごと'], levels: [
@@ -1390,6 +1480,20 @@ const COURSES = [
       () => { const k = R(11, 99); return numQ('いくつ かな?', `<div class="expr"><span class="word">10を ${k}こ あつめた かずは</span> {0}</div>`, [k * 10], `<p>10が 10こで 100。10が ${k}こで <b>${k * 10}</b></p>`, `t${k}`); },
       () => { const n = R(11, 99) * 10; return numQ('いくつ かな?', `<div class="expr"><span class="word">${n}は 10を</span> {0} <span class="word">こ あつめた かず</span></div>`, [n / 10], `<p>${n}は 10が <b>${n / 10}</b>こ</p>`, `tr${n}`); },
       () => { const d = pick([1, 5, 10, 50, 100]); return numQ('いくつ かな?', `<div class="expr"><span class="word">1000より ${d} ちいさい かずは</span> {0}</div>`, [1000 - d], shiki(`1000 − ${d} = ${1000 - d}`), `k${d}`); },
+    ])(),
+  ] },
+  { id: 'g2man', g: 2, name: '10000までの かず', glyph: '1まん', color: 'var(--leaf)', desc: ['1000の まとまり', 'かずの ならび', '100が いくつ'], levels: [
+    () => pick([
+      () => { const [a, b, c, d] = [R(1, 9), R(0, 9), R(0, 9), R(0, 9)], n = a * 1000 + b * 100 + c * 10 + d;
+        return numQ('いくつ かな?', `<div class="expr"><span class="word">1000が ${a}こ、100が ${b}こ、10が ${c}こ、1が ${d}こで</span> {0}</div>`, [n], `<p>${a * 1000}と ${b * 100}と ${c * 10}と ${d}で <b>${n}</b></p>` + tip('ない くらいには 0を かくよ'), `mu${n}`); },
+      () => { const a = R(1, 9), b = R(1, 9), n = a * 1000 + b * 100;
+        return numQ('いくつ かな?', `<div class="expr">${n} <span class="word">は 1000が</span> {0} <span class="word">こと 100が</span> {1} <span class="word">こ</span></div>`, [a, b], `<p>${n}は ${a * 1000}と ${b * 100}</p>`, `mv${n}`, `${a}こ と ${b}こ`); },
+    ])(),
+    () => pick([() => seqQ([100, -100], 10000, 1000), () => seqQ([1000, -1000], 10000), () => seqQ([500, 10, -10], 10000, 1000)])(),
+    () => pick([
+      () => { const k = R(11, 99); return numQ('いくつ かな?', `<div class="expr"><span class="word">100を ${k}こ あつめた かずは</span> {0}</div>`, [k * 100], `<p>100が 10こで 1000。100が ${k}こで <b>${k * 100}</b></p>`, `mw${k}`); },
+      () => { const n = R(11, 99) * 100; return numQ('いくつ かな?', `<div class="expr"><span class="word">${n}は 100を</span> {0} <span class="word">こ あつめた かず</span></div>`, [n / 100], `<p>${n}は 100が <b>${n / 100}</b>こ</p>`, `mx${n}`); },
+      () => { const d = pick([1, 10, 100, 1000]); return numQ('いくつ かな?', `<div class="expr"><span class="word">10000より ${d} ちいさい かずは</span> {0}</div>`, [10000 - d], shiki(`10000 − ${d} = ${10000 - d}`), `my${d}`); },
     ])(),
   ] },
   { id: 'g2clock', g: 2, name: 'とけい', glyph: 'clock', color: 'var(--sea)', desc: ['5ふん ごと', '1ぷん ごと', 'なんぷん あと'], levels: [
@@ -1476,18 +1580,22 @@ const GRADES = [1, 2, 3];
 const GIFT = { 1: 'randoseru', 2: 'medal', 3: 'hat' };
 const starsOf = (ci, li) => D.stars[`${COURSES[ci].id}-${li}`] || 0;
 const unitsOf = g => COURSES.map((c, ci) => ({ c, ci })).filter(x => x.c.g === g);
-// The next grade opens only when every level of the grade below is cleared (★3) and its test is passed.
+/* going up: a level is cleared at ★2 (8 of 10 right the first time); ★3 is the "きんの クリア", an extra. When every level of a
+   grade is cleared its test can be taken, and passing it opens the next grade. The grades up to the one the parents chose are open from the start.
+   D.opened / D.testReady = grades and tests that were open once: units added later never close them again. */
 const levelsOf = g => unitsOf(g).flatMap(x => [0, 1, 2].map(li => [x.ci, li]));
+const cleared = (ci, li) => starsOf(ci, li) >= 2;
+const gold = (ci, li) => starsOf(ci, li) >= 3;
 const clearCount = g => levelsOf(g).filter(([ci, li]) => cleared(ci, li)).length;
+const goldCount = g => levelsOf(g).filter(([ci, li]) => gold(ci, li)).length;
 const allCleared = g => clearCount(g) === levelsOf(g).length;
-const gradeOpen = g => D.unlockAll || g === 1 || (!!D.passed[g - 1] && allCleared(g - 1));
+const testDue = g => !D.passed[g] && (allCleared(g) || !!D.testReady[g]);
+const gradeOpen = g => D.unlockAll || g <= (D.start || 1) || !!D.opened[g] || (!!D.passed[g - 1] && allCleared(g - 1));
 const topGrade = () => Math.max(...GRADES.filter(gradeOpen));
-const testOpen = g => gradeOpen(g) && (D.unlockAll || allCleared(g));
+const testOpen = g => gradeOpen(g) && (D.unlockAll || allCleared(g) || !!D.testReady[g]);
 const unlocked = (ci, li) => gradeOpen(COURSES[ci].g) && (D.unlockAll || li === 0 || starsOf(ci, li - 1) >= 1);
-// A level is cleared at ★3 (all 10 right the first time); cleared levels can't be chosen again unless a parent allows replays.
-// ★1 still opens the next level, so the child can move on and come back for ★3.
-const cleared = (ci, li) => starsOf(ci, li) >= 3;
-const playable = (ci, li) => unlocked(ci, li) && (D.replay || !cleared(ci, li));
+// ★1 opens the next level. A cleared level can be tried again until it is gold; gold ones only if a parent allows replays.
+const playable = (ci, li) => unlocked(ci, li) && (D.replay || !gold(ci, li));
 const starStr = n => [0, 1, 2].map(i => `<span class="${i < n ? 'on' : 'off'}">★</span>`).join('');
 const totalStars = () => Object.values(D.stars).reduce((a, b) => a + b, 0);
 const gradeStars = g => unitsOf(g).reduce((a, x) => a + [0, 1, 2].reduce((s, li) => s + starsOf(x.ci, li), 0), 0);
@@ -1526,8 +1634,8 @@ function missionsFor(k, kept) {
   const rnd = seeded(k), us = unitsOf(topGrade()), av = us.filter(x => [0, 1, 2].some(li => playable(x.ci, li))), pool0 = av.length ? av : us;
   const drawn = pool0[Math.floor(rnd() * pool0.length)].c, keptUnit = kept && kept.find(x => x.startsWith('unit:')), u = keptUnit ? COURSES.find(c => 'unit:' + c.id === keptUnit) : drawn;
   if (!u) return missionsFor(k);
-  // Levels still to clear (or all of them, if a parent allows replays): with none or one left (everything is ★3), "2 sets", "get a ★3" and the unit cannot be done any more.
-  const nLeft = COURSES.reduce((a, c, ci) => a + [0, 1, 2].filter(li => gradeOpen(c.g) && (D.replay || !cleared(ci, li))).length, 0), can = { sets2: nLeft >= 2, star3: nLeft >= 1, unit: av.length > 0 };
+  // Levels still to turn gold (or all of them, if a parent allows replays): with none left and no review either, "2 sets" and "get a ★3" could not be done.
+  const nLeft = COURSES.reduce((a, c, ci) => a + [0, 1, 2].filter(li => gradeOpen(c.g) && (D.replay || !gold(ci, li))).length, 0), can = { sets2: nLeft >= 2 || reviewReady(), star3: nLeft >= 1 || reviewReady(), unit: av.length > 0 };
   let pool = [
     { id: 'sets2', text: 'セットを 2かい やりきる', ok: d => d.sets >= 2 },
     { id: 'ta', text: '60びょう チャレンジを 1かい', ok: d => d.ta >= 1 },
@@ -2852,6 +2960,7 @@ function roomFree0(th, o = {}) {
 /* ---------- screens ---------- */
 const SCREENS = ['Home', 'Quiz', 'Result', 'House', 'Pet', 'Stamps', 'Calendar', 'Parents'];
 function show(name) {
+  if (name !== 'Quiz') readStop();
   if (name === 'Result' && !(S && S.test)) $('#btnSeeHouse').textContent = 'ひろくなった おうちを みにいく';
   if (name !== 'House') freeStop(); // a turn in progress is dropped when the house screen is left
   SCREENS.forEach(s => { $('#scr' + s).hidden = s !== name; });
@@ -2936,24 +3045,27 @@ function renderHome() {
     <article class="isle" style="--c:${c.color}">
       <div class="isle-head">${glyphHTML(c)}<div><h2>${c.name}</h2><p class="sub">${c.g}ねんせい</p></div></div>
       <div class="lvls">${[0, 1, 2].map(li => `
-        <button class="lvl${cleared(ci, li) ? ' clear' : ''}" data-ci="${ci}" data-li="${li}" ${playable(ci, li) ? '' : 'disabled'}>
-          <span class="ln">${!unlocked(ci, li) ? '🔒' : cleared(ci, li) ? 'クリア ✓' : 'レベル' + (li + 1)}</span>
+        <button class="lvl${gold(ci, li) ? ' clear gold' : cleared(ci, li) ? ' clear' : ''}" data-ci="${ci}" data-li="${li}" ${playable(ci, li) ? '' : 'disabled'}>
+          <span class="ln">${!unlocked(ci, li) ? '🔒' : gold(ci, li) ? 'きん ✓' : cleared(ci, li) ? 'クリア ✓' : 'レベル' + (li + 1)}</span>
           <span class="ld">${c.desc[li]}</span>
           <span class="st">${starStr(starsOf(ci, li))}</span>
         </button>`).join('')}
       </div>
     </article>`).join('');
   const nClear = clearCount(g), nAll = levelsOf(g).length, gift = SHOP.find(s => s.id === GIFT[g]);
-  const progress = `<span>ぜんぶの レベルを ★3で クリアしよう(いま ${nClear} / ${nAll})</span><div class="lvbar"><i style="width:${Math.round(nClear / nAll * 100)}%"></i></div>`;
+  const progress = `<span>ぜんぶの レベルを ★2で クリアしよう(いま ${nClear} / ${nAll})</span><div class="lvbar"><i style="width:${Math.round(nClear / nAll * 100)}%"></i></div>`;
   let t;
-  if (D.passed[g] && !allCleared(g) && g < 3) t = `<div class="testcard"><b>${g}ねんせい テストは ごうかく! ${gift.em}</b>${progress}<span>のこりも ★3で クリアすると ${g + 1}ねんせいが ひらくよ</span></div>`;
-  else if (D.passed[g]) t = `<div class="testcard passed"><b>${g}ねんせい ごうかく! ${gift.em}</b><span>${g < 3 ? `${g + 1}ねんせいの もんだいに チャレンジ しよう` : 'さんすう はかせ! すごい!'}</span>${D.replay ? `<button class="bigbtn alt" data-test="${g}">もういちど テストを うける</button>` : ''}</div>`;
+  const golds = `<span>きんの クリア ${goldCount(g)} / ${nAll}</span>`;
+  if (D.passed[g] && g < 3 && !gradeOpen(g + 1)) t = `<div class="testcard"><b>${g}ねんせい テストは ごうかく! ${gift.em}</b>${progress}<span>のこりも ★2で クリアすると ${g + 1}ねんせいが ひらくよ</span></div>`;
+  else if (D.passed[g]) t = `<div class="testcard passed"><b>${g}ねんせい ごうかく! ${gift.em}</b><span>${g < 3 ? `${g + 1}ねんせいの もんだいに チャレンジ しよう` : 'さんすう はかせ! すごい!'}</span>${golds}${D.replay ? `<button class="bigbtn alt" data-test="${g}">もういちど テストを うける</button>` : ''}</div>`;
   else if (testOpen(g)) t = `<div class="testcard"><b>${g}ねんせい しんきゅうテスト</b><span>10もん ちゅう 8もん せいかいで ごうかく! ${g < 3 ? `${g + 1}ねんせいの もんだいが ひらいて、` : ''}${gift.em}${gift.name}が もらえるよ</span><button class="bigbtn sun" data-test="${g}">テストに チャレンジ!</button></div>`;
   else t = `<div class="testcard locked"><b>🔒 ${g}ねんせい しんきゅうテスト</b>${progress}<span>ぜんぶ クリアすると テストが うけられるよ</span></div>`;
   $('#testArea').innerHTML = t;
-  const go = nextLevel(g);
-  $('#btnGo').hidden = !go;
-  if (go) $('#goNext').textContent = `${COURSES[go.ci].name} ・ レベル${go.li + 1}`;
+  const [go, go2] = startPlan(g);
+  $('#btnGo').hidden = !go; $('#btnGo2').hidden = !go2;
+  if (go) { $('#goTitle').textContent = go.test ? '▶ しんきゅうテストに チャレンジ!' : '▶ さんすう スタート'; $('#goNext').textContent = go.test ? `${g}ねんせい ・ 10もん ちゅう 8もんで ごうかく` : planName(go); }
+  if (go2) $('#btnGo2').textContent = planName(go2) + ' →';
+  $('#startPick').hidden = !(booted && !D.start && !hasProgress(D));
   $('#taTitle').textContent = `びょう ${TA[g].name} チャレンジ`;
   $('#taBest').textContent = D.bestTA[g] || 0;
   const due = totalDays() >= 2 && (!D.lastBackup || Date.now() - D.lastBackup > 7 * 864e5);
@@ -2961,12 +3073,72 @@ function renderHome() {
   ps.textContent = due ? 'バックアップ してね' : 'せってい・きろく';
   ps.classList.toggle('due', due);
 }
-// The big button on the home screen: the first level of this grade that can be played and is not cleared yet (else the first playable one).
+// The next level of this grade: the first one not cleared yet; when all are cleared, the first one that is not gold.
+// A unit that is resting (see restUnit) waits until the others had their turn, unless nothing else is left.
 function nextLevel(g) {
-  const all = unitsOf(g).flatMap(({ ci }) => [0, 1, 2].map(li => ({ ci, li }))).filter(x => playable(x.ci, x.li));
-  return all.find(x => !cleared(x.ci, x.li)) || all[0] || null;
+  const all = unitsOf(g).flatMap(({ ci }) => [0, 1, 2].map(li => ({ ci, li }))).filter(x => playable(x.ci, x.li)), rest = x => D.rest[COURSES[x.ci].id] || 0;
+  const todo = all.filter(x => !cleared(x.ci, x.li)), list = todo.length ? todo : all.filter(x => !gold(x.ci, x.li));
+  return list.find(x => !rest(x)) || [...list].sort((a, b) => rest(a) - rest(b))[0] || all[0] || null;
 }
-$('#btnGo').addEventListener('click', () => { const x = nextLevel(curGrade()); if (x) { sfx('tap'); startSet(x.ci, x.li); } });
+// After a set: ★3 missed twice in a row on a level → its unit rests while four sets of other units are played (so three units take turns when all are hard).
+function restUnit(ci, li, stars) {
+  const id = COURSES[ci].id, key = `${id}-${li}`;
+  Object.keys(D.rest).forEach(u => { if (u !== id && --D.rest[u] <= 0) delete D.rest[u]; });
+  if (stars >= 3) { delete D.miss[key]; delete D.rest[id]; return; }
+  D.miss[key] = (D.miss[key] || 0) + 1;
+  if (D.miss[key] >= 2) { delete D.miss[key]; D.rest[id] = 4; }
+}
+// What the big button (and the smaller one under it) starts: the test when it is due, then today's review, then the next level.
+function startPlan(g) {
+  const nx = nextLevel(g), rv = reviewReady(), plan = [];
+  if (testDue(g) && testOpen(g)) plan.push({ test: g });
+  if (rv && !dayOf(todayKey()).review) plan.push({ review: true });
+  if (nx) plan.push(nx);
+  if (!plan.length && rv) plan.push({ review: true });
+  return plan.slice(0, 2);
+}
+const planName = x => x.test ? 'しんきゅうテスト' : x.review ? 'きょうの ふくしゅう ・ 10もん' : `${COURSES[x.ci].name} ・ レベル${x.li + 1}${cleared(x.ci, x.li) ? '(きんに ちょうせん)' : ''}`;
+function startPlanned(n = 0) {
+  const x = startPlan(curGrade())[n]; if (!x) return;
+  sfx('tap'); if (x.test) startTest(x.test); else if (x.review) startReview(); else startSet(x.ci, x.li);
+}
+$('#btnGo').addEventListener('click', () => startPlanned());
+$('#btnGo2').addEventListener('click', () => startPlanned(1));
+// The grade to start from: asked once, when there is no record yet (after the saved copies have been looked at); the parents' screen can change it.
+let booted = false;
+function setStart(g) {
+  GRADES.forEach(x => { if (gradeOpen(x) && gradeStars(x) > 0) D.opened[x] = true; }); // a grade already played stays open
+  D.start = g; D.grade = g; const d = D.days[todayKey()];
+  if (d && !d.sets && !d.ta) delete d.missions; // today's missions are chosen again for that grade
+  save();
+}
+$('#startPick').addEventListener('click', e => { const b = e.target.closest('[data-start]'); if (!b) return; sfx('pop'); setStart(+b.dataset.start); renderHome(); });
+/* review: how each level went lately. D.weak[level] = { n: answers, ng: mistakes (both first tries), r: the last 20 as '1'/'0', d: last day } */
+function noteAnswer(src, ok) {
+  if (!src) return;
+  const w = D.weak[src] || (D.weak[src] = { n: 0, ng: 0, r: '', d: '' });
+  w.n++; if (!ok) w.ng++; w.r = (w.r + (ok ? 1 : 0)).slice(-20); w.d = todayKey();
+}
+const missRate = src => { const r = (D.weak[src] || {}).r || ''; return r ? [...r].filter(c => c === '0').length / r.length : 0; };
+const WEAK_MIN = 5, WEAK_RATE = .2; // "にがて" = more than 2 of 10 wrong lately, after at least 5 answers
+const weakList = () => COURSES.flatMap((c, ci) => [0, 1, 2].map(li => ({ c, ci, li, src: `${c.id}-${li}` }))).filter(x => ((D.weak[x.src] || {}).r || '').length >= WEAK_MIN && missRate(x.src) > WEAK_RATE).sort((a, b) => missRate(b.src) - missRate(a.src));
+const reviewPool = () => COURSES.flatMap((c, ci) => [0, 1, 2].filter(li => cleared(ci, li)).map(li => ({ ci, li, src: `${c.id}-${li}` })));
+const reviewReady = () => reviewPool().length >= 3;
+function buildReview() {
+  const pool = reviewPool(), top = topGrade(), week = dkey(new Date(Date.now() - 7 * 864e5)), used = {}, keys = new Set(), qs = [];
+  const weight = x => (1 + missRate(x.src) * 8 + (((D.weak[x.src] || {}).d || '') <= week ? 1 : 0)) * (COURSES[x.ci].g === top ? 1 : .5) / (1 + 2 * (used[x.src] || 0));
+  const cap = Math.max(2, Math.ceil(10 / pool.length));
+  for (let guard = 0; qs.length < 10 && guard < 400; guard++) {
+    const cand = pool.filter(x => (used[x.src] || 0) < cap);
+    let r = Math.random() * cand.reduce((a, x) => a + weight(x), 0), x = cand[0];
+    for (const c of cand) { r -= weight(c); if (r <= 0) { x = c; break; } }
+    const q = COURSES[x.ci].levels[x.li]();
+    if (keys.has(q.key)) continue;
+    keys.add(q.key); used[x.src] = (used[x.src] || 0) + 1; qs.push({ ...q, src: x.src });
+  }
+  return shuffle(qs).map((q, n) => ({ ...q, n }));
+}
+function startReview() { beginSet({ review: true, queue: buildReview() }); }
 $('#isles').addEventListener('click', e => {
   const b = e.target.closest('.lvl'); if (!b || b.disabled) return;
   sfx('tap'); startSet(+b.dataset.ci, +b.dataset.li);
@@ -2995,11 +3167,11 @@ function beginSet(extra) {
   $('#dots').hidden = false; $('#timer').hidden = true; $('#taCount').hidden = true;
   show('Quiz'); nextQ();
 }
-function startSet(ci, li) { beginSet({ ci, li, queue: buildSet(COURSES[ci].levels[li]) }); }
+function startSet(ci, li) { beginSet({ ci, li, queue: buildSet(COURSES[ci].levels[li]).map(q => ({ ...q, src: `${COURSES[ci].id}-${li}` })) }); }
 function startTest(g) {
-  const us = unitsOf(g);
+  const us = unitsOf(g).filter(x => allCleared(g) || !D.testReady[g] || FIRST_UNITS[g].includes(x.c.id)); // not from units this child has not met
   let i = 0;
-  const qs = buildSet(() => us[i++ % us.length].c.levels[R(1, 2)]());
+  const qs = buildSet(() => { const c = us[i++ % us.length].c, li = R(1, 2); return { ...c.levels[li](), src: `${c.id}-${li}` }; });
   beginSet({ test: g, queue: shuffle(qs).map((q, n) => ({ ...q, n })) });
 }
 function startTA() {
@@ -3026,7 +3198,9 @@ function nextQ() {
 }
 function renderQ() {
   const q = S.cur;
-  $('#qPrompt').textContent = (S.test ? `しんきゅうテスト ・ ` : '') + q.prompt;
+  $('#qPrompt').textContent = (S.test ? 'しんきゅうテスト ・ ' : S.review ? 'ふくしゅう ・ ' : '') + q.prompt;
+  $('#btnRead').hidden = !q.read; $('#readNote').hidden = true; readStop();
+  if (q.read && D.readAuto && D.sound) readAloud(q.read, true);
   const tag = q.isRetry ? '<div><span class="tag">もういちど</span></div>' : '';
   $('#qBody').innerHTML = tag + q.html.replace(/\{(\d)\}/g, (_, i) => `<span class="slot" data-i="${i}" role="button" tabindex="0" aria-label="こたえ ${+i + 1}"></span>`);
   $('#fb').hidden = true; $('#inputArea').hidden = false;
@@ -3405,12 +3579,12 @@ function kzAttach(q) { // only called for the grade-1 courses (see COURSES below
 const PRAISE = ['せいかい!', 'すごい!', 'やったね!', 'ばっちり!', 'その ちょうし!'];
 function judge(ok, picked) {
   if (S.redo) return judgeRedo(ok);
-  S.locked = true;
+  S.locked = true; readStop();
   const q = S.cur;
   const child = q.kind === 'num' ? S.input.map(v => parseInt(v, 10)) : picked;
   if (S.mode === 'ta') S.tries++;
   document.querySelectorAll('#qBody .slot').forEach(el => { el.classList.remove('active'); el.classList.add(ok ? 'ok' : 'ng'); });
-  if (S.mode === 'set' && !q.isRetry) { D.solved++; if (ok) { D.correct++; S.first++; } S.marks[q.n] = ok ? 'ok' : 'ng'; save(); }
+  if (S.mode === 'set' && !q.isRetry) { D.solved++; noteAnswer(q.src, ok); if (ok) { D.correct++; S.first++; } S.marks[q.n] = ok ? 'ok' : 'ng'; save(); }
   const comboEl = $('#combo');
   if (ok) {
     S.combo++; S.maxCombo = Math.max(S.maxCombo, S.combo); sfx('ok');
@@ -3452,19 +3626,23 @@ const stampHTML = s => `<div class="stampbox"><span class="em">${s}</span><small
 function finishSet() {
   dayMissions(); // fixed before the stars change (the day may have turned during the set)
   if (S.test) return finishTest();
+  if (S.review) return finishReview();
   const total = S.marks.length, sc = S.first;
   const stars = sc === total ? 3 : sc >= 8 ? 2 : sc >= 6 ? 1 : 0;
-  const key = `${COURSES[S.ci].id}-${S.li}`, g = COURSES[S.ci].g, wasOpen = g < 3 && gradeOpen(g + 1);
+  const key = `${COURSES[S.ci].id}-${S.li}`, g = COURSES[S.ci].g, wasOpen = g < 3 && gradeOpen(g + 1), wasDue = testDue(g), newGold = stars === 3 && !gold(S.ci, S.li);
   D.stars[key] = Math.max(D.stars[key] || 0, stars);
   const opened = g < 3 && !wasOpen && gradeOpen(g + 1);
-  if (opened) D.grade = g + 1;
+  if (opened) { D.grade = g + 1; D.opened[g + 1] = true; }
+  restUnit(S.ci, S.li, stars);
+  const due = !wasDue && testDue(g);
   const stamp = stars >= 1 ? awardStamp() : null;
-  const r = reward('set', { correct: sc, solved: total, stars, combo: S.maxCombo, cid: COURSES[S.ci].id });
+  const r = reward('set', { correct: sc, solved: total, stars, combo: S.maxCombo, cid: COURSES[S.ci].id, extra: newGold ? [['きんの クリア', 5]] : [] });
   $('#resGains').innerHTML = gainsHTML(r);
   $('#btnSeeHouse').hidden = !r.grew;
   $('#resStars').innerHTML = [0, 1, 2].map(i => `<span style="color:var(${i < stars ? '--sun' : '--star-off'});animation-delay:${i * .18}s">★</span>`).join('');
   $('#resMsg').textContent = opened ? `ぜんぶ クリア! ${g + 1}ねんせいの もんだいが ひらいたよ!`
-    : ['もういちど チャレンジ してみよう!', 'つぎの レベルが ひらいたよ! ★3で クリアだよ', 'おしい! ★3で クリアだよ', 'パーフェクト! クリア!'][stars];
+    : due ? 'ぜんぶ クリア! しんきゅうテストが うけられるよ!'
+    : ['もういちど チャレンジ してみよう!', S.li < 2 ? 'つぎの レベルへ すすめるよ! 8もんで クリアだよ' : 'あと すこし! 8もんで クリアだよ', 'クリア! つぎは きんの クリアも めざそう', 'パーフェクト! きんの クリア!'][stars];
   $('#resScore').innerHTML = `${COURSES[S.ci].g}ねん「${COURSES[S.ci].name}」レベル${S.li + 1}<br><span class="num">${total}</span>もん ちゅう <span class="num">${sc}</span>もん 1かいめで せいかい`;
   $('#resStamp').innerHTML = stamp ? stampHTML(stamp)
     : stars >= 1 ? '<div class="stampbox"><small>スタンプを ぜんぶ あつめたよ!</small></div>'
@@ -3474,13 +3652,27 @@ function finishSet() {
   show('Result');
   if (stars >= 2 || r.grew) { sfx('fan'); confetti(); } else if (stars === 1) sfx('ok');
 }
+function finishReview() {
+  const total = S.marks.length, sc = S.first, stars = sc === total ? 3 : sc >= 8 ? 2 : sc >= 6 ? 1 : 0, d = today();
+  d.review = (d.review || 0) + 1;
+  const stamp = stars >= 1 ? awardStamp() : null, r = reward('set', { correct: sc, solved: total, stars, combo: S.maxCombo });
+  $('#resGains').innerHTML = gainsHTML(r);
+  $('#btnSeeHouse').hidden = !r.grew;
+  $('#resStars').innerHTML = [0, 1, 2].map(i => `<span style="color:var(${i < stars ? '--sun' : '--star-off'});animation-delay:${i * .18}s">★</span>`).join('');
+  $('#resMsg').textContent = stars === 3 ? 'パーフェクト! よく おぼえて いるね!' : stars ? 'ふくしゅう できたね!' : 'ふくしゅう できたね! また いっしょに やろう';
+  $('#resScore').innerHTML = `きょうの ふくしゅう<br><span class="num">${total}</span>もん ちゅう <span class="num">${sc}</span>もん 1かいめで せいかい`;
+  $('#resStamp').innerHTML = stamp ? stampHTML(stamp) : '';
+  $('#btnNextLv').hidden = true; $('#btnAgain').hidden = true;
+  show('Result');
+  if (stars >= 2 || r.grew) { sfx('fan'); confetti(); } else sfx('ok');
+}
 function finishTest() {
   const g = S.test, total = S.marks.length, sc = S.first, pass = sc >= 8, firstPass = pass && !D.passed[g];
   const gift = SHOP.find(s => s.id === GIFT[g]);
   if (firstPass) {
     D.passed[g] = true;
     if (!D.items.includes(gift.id)) { D.items.push(gift.id); placeNew(gift); }
-    if (g < 3) D.grade = g + 1;
+    if (g < 3) { D.grade = g + 1; if (allCleared(g) || D.testReady[g]) D.opened[g + 1] = true; }
   }
   const stamp = pass ? awardStamp() : null;
   const r = reward('set', { correct: sc, solved: total, combo: S.maxCombo, extra: firstPass ? [[`${g}ねんせい ごうかく ボーナス`, 50]] : [] });
@@ -4101,7 +4293,7 @@ $('#shopSheet').addEventListener('click', e => {
   if (act === 'buy') buyThing(it);
   else if (act === 'away') { if (!D.room.stored.includes(it.id)) D.room.stored.push(it.id); delete D.room.iso[it.id]; save(); sfx('tap'); closeSheet(); renderHouse(); }
   else if (act === 'wish') { if (D.wish === it.id) delete D.wish; else D.wish = it.id; save(); sfx('pop'); const on = D.wish === it.id; b.setAttribute('aria-pressed', on); b.textContent = on ? '🎯 めあてに しているよ' : '🎯 めあてに する'; renderHouse(); }
-  else if (act === 'study') { const x = nextLevel(curGrade()); closeSheet(); if (x) { sfx('tap'); startSet(x.ci, x.li); } }
+  else if (act === 'study') { closeSheet(); startPlanned(); }
   else { sfx('tap'); closeSheet(); }
 });
 $('#party').addEventListener('click', e => {
@@ -4298,6 +4490,9 @@ function renderParents() {
     GRADES.map(g => unitsOf(g).map(({ c, ci }) => [0, 1, 2].map(li =>
       `<tr><td>${li ? '' : `${g}年 ${c.name}`}</td><td>${li + 1}: ${c.desc[li]}</td><td class="st">${starStr(starsOf(ci, li))}</td></tr>`).join('')).join('') +
       `<tr><td><b>${g}年 しんきゅうテスト</b></td><td></td><td>${D.passed[g] ? '合格' : gradeOpen(g) ? 'まだ' : '-'}</td></tr>`).join('') + '</tbody>';
+  const weak = weakList();
+  $('#weakNote').textContent = !Object.keys(D.weak).length ? 'これから解いた問題のまちがいを、レベルごとに記録します。' : weak.length ? '直近20問で、1回目の正答率が80%を下回ったレベルです。「きょうの ふくしゅう」に多めに出ます(クリア後)。' : 'いま、目立つ にがて は ありません(5問以上解いたレベルで、直近の正答率が80%を下回ると出ます)。';
+  $('#weakTable').innerHTML = weak.length ? '<thead><tr><th>単元・レベル</th><th>直近の正答率</th><th>これまでの まちがい</th></tr></thead><tbody>' + weak.slice(0, 8).map(x => `<tr><td>${x.c.g}年 ${x.c.name}<br>${x.li + 1}: ${x.c.desc[x.li]}</td><td>${Math.round((1 - missRate(x.src)) * 100)}%</td><td>${D.weak[x.src].ng} / ${D.weak[x.src].n}問</td></tr>`).join('') + '</tbody>' : '';
   $('#stStreak').textContent = streak();
   $('#stBest').textContent = D.bestStreak;
   $('#stDays').textContent = totalDays();
@@ -4313,6 +4508,8 @@ function renderParents() {
   setCloud(cloud.status);
   $('#kidName').value = D.name || '';
   $('#optSound').checked = D.sound;
+  $('#optStart').value = String(D.start || 1);
+  $('#optRead').checked = D.readAuto;
   $('#optUnlock').checked = D.unlockAll;
   $('#optReplay').checked = D.replay;
   $('#btnReset').textContent = 'きろくを けす';
@@ -4374,6 +4571,8 @@ $('#undoBox').addEventListener('click', async e => {
 });
 $('#kidName').addEventListener('change', e => { D.name = e.target.value.trim(); save(); });
 $('#optSound').addEventListener('change', e => { D.sound = e.target.checked; save(); });
+$('#optStart').addEventListener('change', e => { setStart(+e.target.value); renderParents(); });
+$('#optRead').addEventListener('change', e => { D.readAuto = e.target.checked; save(); });
 $('#optUnlock').addEventListener('change', e => { D.unlockAll = e.target.checked; save(); });
 $('#optReplay').addEventListener('change', e => { D.replay = e.target.checked; save(); });
 $('#btnReset').addEventListener('click', async e => {
@@ -4763,7 +4962,9 @@ idb.get(STORE).then(s => {
       refreshView();
     }
   } catch (e) {}
-}).finally(cloudInit);
+}).finally(cloudInit).finally(bootDone);
+setTimeout(bootDone, 4000); // a store that never answers must not hide the question for ever
+function bootDone() { if (booted) return; booted = true; if (!$('#scrHome').hidden) renderHome(); }
 try { navigator.storage.persist().catch(() => {}); } catch (e) {}
 </script>
 
