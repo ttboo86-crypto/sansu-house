@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<meta name="sansu-pwa-version" content="20261223142538">
+<meta name="sansu-pwa-version" content="20261223165415">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="さんすうハウス">
 <meta name="theme-color" content="#ffb0c6">
@@ -518,7 +518,14 @@ table.prog td.st { white-space: nowrap; }
 .only3d #roomWrap { aspect-ratio: 1 / 1; max-height: 68vh; width: 100%; border-radius: 24px; overflow: hidden; touch-action: pan-y; } /* sideways = turn the room, up / down = scroll the page (also while arranging: a finger on a thing holds the page still, see holdsThing) */
 .only3d #roomWrap > svg { display: none; }
 .only3d #roomWrap.empty3d::after { content: "🐚で かぐを かおう"; position: absolute; left: 0; right: 0; bottom: 12px; text-align: center; color: #553f4c; font-weight: 900; pointer-events: none; }
-.only3d .no3d::before { content: "3Dの おへやを ひょうじ できません。アプリを とじて もういちど ひらいてね"; position: absolute; inset: 0; display: grid; place-items: center; padding: 20px; text-align: center; color: #553f4c; font-weight: 900; }
+.only3d .no3dbox { position: absolute; inset: 0; z-index: 3; box-sizing: border-box; display: grid; align-content: center; justify-items: center; gap: 10px; padding: 18px; text-align: center; background: #fff6ec; color: #553f4c; font-weight: 900; line-height: 1.5; cursor: default; }
+.no3dbox small { font-size: .78rem; font-weight: 700; } .no3dbox .bigbtn { width: auto; padding-inline: 22px; }
+.only3d #housePreview.no3d::before { content: "おへやの えを ひょうじ できません。ここを おして おへやを みてね"; position: absolute; inset: 0; z-index: 1; display: grid; place-items: center; padding: 20px; text-align: center; background: #fff6ec; border-radius: 18px; color: #553f4c; font-weight: 900; }
+.only3d #roomWrap.no3d::after { content: none !important; }
+#saveWarn { box-sizing: border-box; margin: 0 0 12px; padding: 12px 14px; border-radius: 18px; border: 3px solid #c8452f; background: #fff4e3; color: #4a2a22; display: grid; gap: 6px; justify-items: center; text-align: center; font-weight: 700; }
+#saveWarn[hidden] { display: none; }
+#saveWarn b { font-size: 1.05rem; } #saveWarn small { font-size: .78rem; line-height: 1.5; text-align: left; font-weight: 500; }
+#saveWarn button { min-height: 44px; padding: 6px 18px; border: 0; border-radius: 999px; background: #c8452f; color: #fff; font: inherit; font-weight: 900; cursor: pointer; }
 .home3d { display: block; width: 100%; aspect-ratio: 520 / 440; border-radius: 18px; background: radial-gradient(#2a3550, #10141f); }
 #housePreview { position: relative; }
 .thumb img { width: 100%; height: 100%; object-fit: contain; display: block; }
@@ -624,6 +631,7 @@ table.prog td.st { white-space: nowrap; }
 .sswatch { height: 110px; border-radius: 18px; border: 2px solid var(--line); }
 .sroom { width: 100%; height: clamp(150px, 28vh, 340px); object-fit: contain; border-radius: 18px; background: radial-gradient(#2a3550, #10141f); display: block; }
 .sbox p { margin: 0; font-weight: 700; }
+.awaypic { display: block; width: 150px; height: 128px; margin: 0 auto; } .awaypic img, .awaypic svg { width: 100%; height: 100%; object-fit: contain; }
 .sbox .bigbtn { min-height: 52px; padding-block: 8px; }
 .sbox .wishbtn[aria-pressed="true"] { background: var(--sun); }
 .party .pbox { display: grid; justify-items: center; gap: 12px; text-align: center; color: #553f4c; width: min(100%, 420px); }
@@ -740,6 +748,12 @@ body { background: var(--felt), radial-gradient(circle at 24px 24px, var(--fill)
 </head>
 <body>
 <div class="app">
+  <div id="saveWarn" role="alert" hidden>
+    <b>⚠️ きろくが ほぞん できて いません</b>
+    <span>おうちの かたに みせてね</span>
+    <small>おうちの方へ: このままアプリを閉じると、いまの記録が消えることがあります。端末の空き容量を増やしてから、下のボタンを押してください。直らないときは、ホームの「おうちの かたへ」にある「コードをコピー」で控えを取ってください。</small>
+    <button type="button" id="saveAgain">もういちど ほぞんする</button>
+  </div>
 
   <!-- HOME -->
   <section class="screen" id="scrHome">
@@ -922,6 +936,7 @@ body { background: var(--felt), radial-gradient(circle at 24px 24px, var(--fill)
       <p class="note" id="cloudStatus"></p>
       <p class="note" id="bkStatus"></p>
       <p class="note" id="bkPersist" hidden></p>
+      <p class="note" id="bkOne" hidden>記録は保存できていますが、2か所ある保存先のうち1か所に書き込めませんでした。端末の空き容量を確かめて、「コードをコピー」で控えを取っておくと安心です。</p>
       <div class="bkbtns">
         <button class="bigbtn" id="bkSave">バックアップを保存</button>
         <button class="bigbtn alt" id="bkCopy">コードをコピー</button>
@@ -936,8 +951,9 @@ body { background: var(--felt), radial-gradient(circle at 24px 24px, var(--fill)
         <button class="bigbtn alt" id="bkLoad">このコードで戻す</button>
         <p class="note" id="bkMsg"></p>
       </details>
-      <p class="note" id="bkNote">記録は問題を解くたびにClaudeのサーバーへ自動で保存されます(保護者のClaudeアカウント専用の場所で、ほかの人には見えません)。念のためのバックアップとして、ときどき「バックアップを保存」か「コードをコピー」(LINEやメモに貼っておく)をしておくと安心です。</p>
+      <p class="note" id="bkNote">記録はこの端末の中だけに保存されます(ほかの端末とは同期しません)。月に1回、「コードをコピー」をしてメモに貼っておいてください。端末をなくしたり初期化したりしても、そのコードから戻せます。</p>
       <p class="note" id="bkVer" hidden></p>
+      <p class="note" id="viewLog" hidden></p>
       <p class="note" id="privLink" hidden><a href="privacy.html" style="display:inline-block;padding:10px 0;color:inherit">プライバシーポリシー</a></p>
     </div>
     <div class="panel">
@@ -1022,14 +1038,28 @@ const idb = (() => {
     get: k => open().then(db => db && new Promise(res => {
       try { const q = db.transaction('kv').objectStore('kv').get(k); q.onsuccess = () => res(q.result); q.onerror = () => res(null); } catch (e) { res(null); }
     })),
-    set: (k, v) => open().then(db => { if (db) try { db.transaction('kv', 'readwrite').objectStore('kv').put(v, k); } catch (e) {} }),
+    // -> true once it is really written, false when it could not be (then the next save opens the store afresh)
+    set: (k, v) => open().then(db => !!db && new Promise(res => {
+      setTimeout(() => res(false), 8000);
+      try { const t = db.transaction('kv', 'readwrite'); t.oncomplete = () => res(true); t.onerror = t.onabort = () => res(false); t.objectStore('kv').put(v, k); } catch (e) { res(false); }
+    })).then(ok => { if (!ok) p = null; return ok; }),
   };
 })();
 function storeLocal() {
   const s = JSON.stringify(D);
-  try { localStorage.setItem(STORE, s); } catch (e) {}
-  idb.set(STORE, s);
+  let ls = false; try { localStorage.setItem(STORE, s); ls = true; } catch (e) {}
+  const n = ++SAVED.n; idb.set(STORE, s).then(db => { if (n === SAVED.n) { SAVED.ls = ls; SAVED.db = db; saveWarn(); } });
 }
+// Did the last save reach at least one of the two places on this device? If neither, the child and the parents are told (the notice stays until a save works again).
+const SAVED = { n: 0, ls: true, db: true };
+function saveWarn() {
+  let online = false; try { online = !!cloud.ref && cloud.status !== 'err'; } catch (e) {} // the online copy has it
+  const bad = !SAVED.ls && !SAVED.db && !online, el = $('#saveWarn');
+  if (el.hidden === bad) el.hidden = !bad;
+  if (!bad) $('#saveAgain').textContent = 'もういちど ほぞんする';
+  const one = $('#bkOne'); one.hidden = bad || online || (SAVED.ls && SAVED.db);
+}
+$('#saveAgain').addEventListener('click', e => { e.target.textContent = 'ほぞんして います…'; save(); setTimeout(() => { e.target.textContent = 'もういちど ほぞんする'; }, 1500); });
 function save() { D.savedAt = Date.now(); storeLocal(); cloudSave(); }
 // A day that only holds its three missions (see dayMissions) is not progress.
 const hasProgress = x => !!x && (x.solved > 0 || Object.values(x.days || {}).some(d => d && (d.sets > 0 || d.ta > 0)) || (x.stamps || []).length > 0);
@@ -3540,6 +3570,7 @@ function renderHouse(newId, grown) {
       return group('sale', 'かえる もの', sale, 'furn', 8) + group('own', 'もっている もの', own, 'furn', 6) + group('lock', 'これから でてくる もの', lock, 'furn', 4); })(newFirst(SHOP_VIEW.filter(it => (!it.lockerOnly || owns(it.id)) && (ONLY3D ? !ANIMALS.has(it.id) : owns(it.id) || !ANIMALS.has(it.id)))))
     : ['wall', 'floor'].map(k => group(k, k === 'wall' ? 'かべがみ' : 'ゆか', (list => [...list.filter(it => roomDeco()[k] === it.key), ...list.filter(it => roomDeco()[k] !== it.key)])(newFirst(byLv(DECO.filter(it => it.kind === k)))), k, 6)).join('');
   if (ONLY3D && shopTab === 'furn') shopThumbs();
+  roomCheckSoon();
   $('#shopNews').innerHTML = ONLY3D ? shopNewsHTML() : '';
   $('#shopNote').textContent = shopTab === 'furn'
     ? 'まいにち べんきょうすると おうちが ひろく なって、かえる ものが ふえるよ。' + (ONLY3D ? 'ほしい ものを おすと、おへやに おいた ところが みられるよ。' : 'かう ときは 2かい おしてね。') + 'もっている ものは おすと しまったり だしたり できるよ。'
@@ -3552,6 +3583,7 @@ $('#shopTabs').addEventListener('click', e => { const t = e.target.closest('.tab
 // Opening the house screen always starts facing the front (theta = 0, never saved). The first time in a session the right-turn button wiggles twice.
 let rotHinted = false;
 function enterHouse(newId, grown) {
+  viewNotice($('#roomWrap'), ''); // a new visit is a new try
   freeStop(); FS.th = 0; FS.el = EL0; VK = 0; FS.fix = 1;
   renderHouse(newId, grown); show('House');
   const b = $('#btnRotR'); b.classList.remove('hint');
@@ -3578,7 +3610,89 @@ function freeDots() {
   $('#btnRotBack').classList.toggle('off', off); $('#btnRotBack').tabIndex = off ? -1 : 0; // keeps its place in the row when it is not needed
 }
 // ---- real 3D room (the only room in the PWA; the file room3d/room3d.js is not in the artifact version) ----
-const R3 = { api: null, loading: false, on: ONLY3D, studio: null, thumbs: {} };
+const R3 = { api: null, loading: false, on: ONLY3D, studio: null, thumbs: {}, zoom: 1, redo: [], chk: 0, again: false };
+/* ---- keeping the 3D room on the screen ----
+   A phone may take the graphics away from an app that is in the background. The things of the room are safe in the record, but the picture can come back
+   without them. So the views are built anew: whenever the app comes back to the screen, and when the browser says that the graphics were lost.
+   2.5 seconds after the room was built or changed it is also looked at (check() in room3d.js): are all the recorded things in the picture? If not, it is built once more.
+   When nothing helps, the child sees a notice with a button instead of an empty room. */
+const VIEW_LOG = 'kazunoshima-view-log'; // this device only: not part of the record, the backup or the online copy
+function viewLog(e) {
+  try {
+    const L = JSON.parse(localStorage.getItem(VIEW_LOG) || '[]'), last = L[L.length - 1], now = { t: Date.now(), n: 1, v: VIEW_VER, ...e }, same = o => JSON.stringify({ ...o, t: 0, n: 0 });
+    if (last && same(last) === same(now)) { last.t = now.t; last.n++; } else L.push(now); // the same thing again only counts up
+    localStorage.setItem(VIEW_LOG, JSON.stringify(L.slice(-30)));
+  } catch (err) {}
+}
+const VIEW_VER = (document.querySelector('meta[name="sansu-pwa-version"]') || {}).content || '';
+const VIEW_WHY = { ok: '表示できました', back: 'アプリに戻ったので作り直しました', lost: '描画が止まったので作り直しました', miss: '足りないので作り直しました', bad: '作り直しても足りません', fail: '表示できませんでした', press: 'ボタンで表示し直しました' };
+function viewLogText() { // for the parents' screen: the newest line, and the newest one that was not right
+  let L = []; try { L = JSON.parse(localStorage.getItem(VIEW_LOG) || '[]'); } catch (e) {}
+  if (!Array.isArray(L) || !L.length) return '';
+  const line = e => new Date(e.t).toLocaleString('ja-JP', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' }) + ' ' + (VIEW_WHY[e.k] || '') + (e.rec === undefined ? '' : '(記録 ' + e.rec + 'こ・表示 ' + e.seen + 'こ)');
+  const last = [...L].reverse().find(e => e.rec !== undefined), bad = [...L].reverse().find(e => ['lost', 'miss', 'bad', 'fail'].includes(e.k));
+  return [last && 'おへやの家具の表示: ' + line(last), bad && bad !== last && '最後にうまく表示できなかったとき: ' + line(bad)].filter(Boolean).join(' / ');
+}
+// The notice on a stage (the room, しまちゃん's room). why '' takes it away.
+function viewNotice(host, why) {
+  let b = host.querySelector('.no3dbox');
+  host.classList.toggle('no3d', !!why);
+  if (!why) { if (b) b.remove(); return; }
+  if (b) return;
+  b = document.createElement('div'); b.className = 'no3dbox'; b.setAttribute('role', 'alert'); b.dataset.why = why;
+  b.innerHTML = '<span>' + (host.id === 'petStage' ? 'しまちゃんの おへやを' : 'おへやを') + ' うまく ひょうじ できません。<br>かぐも きろくも なくなって いないよ。</span><button type="button" class="bigbtn">もういちど ひょうじする</button><small>なおらない ときは、アプリを とじて もういちど ひらいてね。</small>';
+  ['pointerdown', 'pointermove', 'pointerup', 'touchstart', 'click'].forEach(t => b.addEventListener(t, e => e.stopPropagation()));
+  b.querySelector('button').addEventListener('click', () => {
+    sfx('tap'); viewLog({ k: 'press' }); R3.redo = []; R3.again = false;
+    if (b.dataset.why === 'file' || (host.dataset.tries = +(host.dataset.tries || 0) + 1) > 2) { location.reload(); return; } // the 3D file itself did not arrive, or trying again did not help: open the page afresh
+    viewNotice(host, ''); if (host.id === 'petStage') petRedo(); else roomRedo();
+  });
+  host.appendChild(b);
+}
+const housed = () => !$('#scrHouse').hidden;
+function roomRedo() { // the old view goes, the new one is on the canvas in the same moment
+  const old = R3.api; if (old) { R3.zoom = old.zoom; R3.api = null; old.destroy(); }
+  R3.loading = false; R3.snap = null;
+  if (housed()) renderRoomScene();
+}
+function petRedo() { if (petView) petView.destroy(); petView = null; petViewLoading = false; if (!$('#scrPet').hidden) petDraw(); }
+function studioDrop(v) { if (v && v !== R3.studio) return; if (R3.studio) R3.studio.destroy(); R3.studio = null; studioLoading = null; }
+// The graphics were lost while the app is open. The browser often gives them back within a moment; if not, a new view is tried anyway. Three times a minute at most, then the notice.
+function viewTrouble(which, view) {
+  setTimeout(() => {
+    if (document.hidden) return; // coming back builds everything anew
+    if (which === 'studio') { if (R3.studio === view()) { studioDrop(); if (!$('#scrHome').hidden && viewMay()) homePreview(); } return; }
+    const v = view(); if (!v || (which === 'room' ? R3.api : petView) !== v) return; // already replaced
+    const host = which === 'room' ? $('#roomWrap') : $('#petStage');
+    viewLog({ k: 'lost' });
+    if (!viewMay()) { viewNotice(host, 'lost'); return; }
+    if (which === 'room') roomRedo(); else petRedo();
+  }, 1200);
+}
+function viewMay() { const now = Date.now(); R3.redo = R3.redo.filter(t => now - t < 60000); if (R3.redo.length >= 3) return false; R3.redo.push(now); return true; }
+function viewsFresh() { // back on the screen
+  if (!R3.on) return;
+  R3.redo = []; R3.again = false;
+  if (R3.studio) studioDrop(); // the next picture builds it
+  if (!$('#scrHome').hidden) homePreview();
+  if (petView || petViewLoading) { viewNotice($('#petStage'), ''); petRedo(); }
+  if (R3.api || R3.loading) { if (housed()) viewLog({ k: 'back' }); viewNotice($('#roomWrap'), ''); roomRedo(); }
+}
+let viewsAway = false;
+document.addEventListener('visibilitychange', () => { if (document.hidden) viewsAway = true; else if (viewsAway) { viewsAway = false; viewsFresh(); } });
+addEventListener('pageshow', e => { if (e.persisted) { viewsAway = false; viewsFresh(); } });
+function roomCheckSoon() { clearTimeout(R3.chk); if (R3.on) R3.chk = setTimeout(roomCheck, 2500); }
+function roomCheck() {
+  if (!housed() || document.hidden || !R3.api) return;
+  if (editMode || drag || FS.drag || freeMoving() || !$('#shopSheet').hidden || !$('#party').hidden) { roomCheckSoon(); return; } // not while she is busy with it
+  const w = $('#roomWrap'), rec = placedItems().filter(in3D).map(it => it.id), c = R3.api.check();
+  if (c.lost) { viewTrouble('room', () => R3.api); return; }
+  const gone = rec.filter(id => !c.seen.includes(id)), e = { rec: rec.length, made: c.made.length, seen: rec.length - gone.length, gone: gone.slice(0, 12), blank: c.blank };
+  if (!c.blank && !gone.length) { R3.again = false; w.dataset.tries = 0; viewLog({ k: 'ok', ...e }); return; }
+  if (!R3.again) { R3.again = true; viewLog({ k: 'miss', ...e }); roomRedo(); return; }
+  viewLog({ k: 'bad', ...e });
+  if (c.blank || gone.length === rec.length) viewNotice(w, 'empty');
+}
 // ---- しまちゃん (the Shimaenaga from ひらがなハウス; one only, five stages that follow the level of floor 1, whichever floor is on screen: 1-2 egg, 3-4 chick, 5-6 child, 7-8 youth, 9-10 adult) ----
 const SHIMA_STAGE = () => Math.min(4, Math.floor((roomLv(1) - 1) / 2)), SHIMA_NAMES = ['たまご', 'ひな', 'こども', 'わかもの', 'おとな'];
 const ANIMALS_HIDDEN_3D = ANIMALS; // real 3D shows しまちゃん instead of these picture animals
@@ -3696,7 +3810,7 @@ function room3dSnap(forPreview) {
 }
 function room3dDraw(w) {
   if (!R3.api) {
-    if (!R3.loading) { R3.loading = true; import('./room3d/room3d.js').then(m => { if (getComputedStyle(w).position === 'static') w.style.position = 'relative'; R3.api = m.createRoom3D(w, IMG, { touch: 'pan-y', holdsThing: (x, y) => editMode && !!thingAt(x, y), onPinch: end => { if (!end) { if (drag) { drag = null; renderRoomScene(); } if (FS.drag) { FS.drag.moved = false; FS.drag = null; } } if (end) { FS.suppressClick = true; setTimeout(() => { FS.suppressClick = false; }, 350); } } }); renderRoomScene(); }).catch(err => { console.error('room3d', err); w.classList.add('no3d'); }); }
+    if (!R3.loading && !w.classList.contains('no3d')) { R3.loading = true; import('./room3d/room3d.js').then(m => { if (getComputedStyle(w).position === 'static') w.style.position = 'relative'; if (R3.api) return; let v = null; v = R3.api = m.createRoom3D(w, IMG, { onLost: () => viewTrouble('room', () => v), touch: 'pan-y', holdsThing: (x, y) => editMode && !!thingAt(x, y), onPinch: end => { if (!end) { if (drag) { drag = null; renderRoomScene(); } if (FS.drag) { FS.drag.moved = false; FS.drag = null; } } if (end) { FS.suppressClick = true; setTimeout(() => { FS.suppressClick = false; }, 350); } } }); R3.loading = false; v.setZoom(R3.zoom); viewNotice(w, ''); renderRoomScene(); roomCheckSoon(); }).catch(err => { console.error('room3d', err); R3.loading = false; viewLog({ k: 'fail' }); viewNotice(w, /import|fetch|module/i.test(err && err.message) ? 'file' : 'make'); }); }
     return;
   }
   if (!R3.api.canvas.isConnected) w.appendChild(R3.api.canvas);
@@ -3709,21 +3823,29 @@ let studioLoading = null;
 function studio() {
   return studioLoading || (studioLoading = import('./room3d/room3d.js').then(m => {
     const host = document.createElement('div'); host.style.cssText = 'position:fixed;left:-2000px;top:0;width:520px;height:440px;visibility:hidden'; host.setAttribute('aria-hidden', 'true'); document.body.appendChild(host);
-    return R3.studio = m.createRoom3D(host, IMG, { onDraw: canvas => { if (previewShot) { previewShot(canvas.toDataURL()); return; } const img = $('#housePreview img'); if (img) img.src = canvas.toDataURL(); } });
-  }));
+    let v = null;
+    try { v = m.createRoom3D(host, IMG, { onLost: () => viewTrouble('studio', () => v), onDraw: canvas => { if (v && !v.alive()) return; if (previewShot) { previewShot(canvas.toDataURL()); return; } const img = $('#housePreview img'); if (img) img.src = canvas.toDataURL(); } }); } catch (err) { host.remove(); throw err; }
+    const end = v.destroy; v.destroy = () => { end(); host.remove(); };
+    return R3.studio = v;
+  }).catch(err => { studioLoading = null; throw err; }));
+}
+// one small picture; if the studio lost its graphics meanwhile, once more with a new one
+async function thumb3d(spec) {
+  const v = await studio();
+  try { return await v.thumb(spec); } catch (err) { studioDrop(v); return (await studio()).thumb(spec); }
 }
 function homePreview() {
   settleRoom();
   const box = $('#housePreview');
   if (!box.querySelector('img')) box.innerHTML = '<img class="home3d" alt="わたしの おうち">';
-  studio().then(v => v.render(room3dSnap(true), 0)).catch(err => { console.error('preview3d', err); box.classList.add('no3d'); });
+  studio().then(v => { box.classList.remove('no3d'); v.render(room3dSnap(true), 0); }).catch(err => { console.error('preview3d', err); box.classList.add('no3d'); });
 }
 // しまちゃん on the home card: a picture of the 3D doll.
 async function petPreview3d() {
-  let v; try { v = await studio(); } catch (err) { return; }
+  try { await studio(); } catch (err) { return; }
   const st = SHIMA_STAGE(), m = petNow(), low = m.onaka < 34 || m.kigen < 34, dirty = m.kirei < 34, asleep = shimaNight();
   const looks = asleep ? [['sleep', 0, 0]] : low ? [['sad', 0, -.2], ['sad', .3, -.1]] : [['open', .2, .1], ['happy', .7, .9]], key = i => ['pet', st, dirty, ...looks[i]].join();
-  for (let i = 0; i < looks.length; i++) if (!R3.thumbs[key(i)]) R3.thumbs[key(i)] = await v.thumb({ pet: st, dirty, face: looks[i][0], mouth: looks[i][1], flap: looks[i][2], size: 2 });
+  for (let i = 0; i < looks.length; i++) if (!R3.thumbs[key(i)]) R3.thumbs[key(i)] = await thumb3d({ pet: st, dirty, face: looks[i][0], mouth: looks[i][1], flap: looks[i][2], size: 2 });
   $('#petPreview').className = 'petprev p3d ' + (asleep ? 'zz' : low ? 'low' : 'fine');
   $('#petPreview').innerHTML = looks.map((q, i) => '<img class="pet3d" alt="' + (i ? '' : 'しまちゃん') + '" src="' + R3.thumbs[key(i)] + '">').join('') + (asleep ? '<span class="pfx">💤</span>' : low ? '' : '<span class="pfx">💕</span>');
 }
@@ -3733,10 +3855,10 @@ function thumbSpec(it) {
   return { parts: MODELS_3D.has(it.id) ? [{ id: it.id, t: 'm', m: it.id, cx: it.w / 2, cy: it.d / 2, w: it.w, d: it.d, r: 0 }] : partsOf(it, p) };
 }
 async function shopThumbs() {
-  let v; try { v = await studio(); } catch (err) { return; }
+  try { await studio(); } catch (err) { return; }
   for (const img of [...document.querySelectorAll('#shop img[data-thumb]')]) {
     const id = img.dataset.thumb, it = SHOP.find(x => x.id === id);
-    if (!R3.thumbs[id]) R3.thumbs[id] = await v.thumb(thumbSpec(it));
+    if (!R3.thumbs[id]) R3.thumbs[id] = await thumb3d(thumbSpec(it));
     img.src = R3.thumbs[id];
   }
 }
@@ -3864,7 +3986,7 @@ $('#shop').addEventListener('click', e => {
     if (kind === 'furn') {
       const st = D.room.stored;
       if (st.includes(id)) { if (!placeNew(it)) { sfx('ng'); renderHouse(); roomNotice(`${viewFloor}かいが いっぱいで おけないよ。なにかを しまってから だしてね。`); return; } }
-      else { st.push(id); delete D.room.iso[id]; }
+      else { openAway(it); return; } // asks first: one stray tap on a card must not take a thing out of the room
     } else setDeco(kind, it.key);
     save(); sfx('tap'); renderHouse(); return;
   }
@@ -3917,6 +4039,14 @@ function previewRoom(v, it) {
   return { fit };
 }
 function closeSheet() { sheetId = null; previewShot = null; clearInterval(sheetSpin); $('#shopSheet').hidden = true; $('#shopSheet').innerHTML = ''; }
+function openAway(it) {
+  closeSheet(); sheetId = it.id; sfx('pop');
+  const box = $('#shopSheet'), pic = document.querySelector('#shop .item[data-id="' + CSS.escape(it.id) + '"] .thumb'); // the same picture as on the card
+  box.innerHTML = '<div class="sbox"><h3>' + it.name + 'を しまう?</h3><span class="awaypic">' + (pic ? pic.innerHTML : '') + '</span>' +
+    '<p>しまっても なくならないよ。<br>もういちど おすと また だせるよ。</p>' +
+    '<button class="bigbtn" data-act="away">しまう</button><button class="bigbtn alt" data-act="close">やめる</button></div>';
+  box.hidden = false; box.scrollTop = 0;
+}
 async function openSheet(id) {
   const it = thingById(id); if (!it || owns(id)) return;
   closeSheet(); sheetId = id; sfx('pop');
@@ -3938,7 +4068,7 @@ async function openSheet(id) {
   // the thing itself turns round (wall things only sway)
   const spec = thumbSpec(it), frames = [], N = spec.wall ? 8 : 12;
   for (let i = 0; i < N; i++) {
-    frames.push(await v.thumb({ ...spec, size: 2, turn: spec.wall ? Math.sin(i / N * Math.PI * 2) * .5 : i / N * Math.PI * 2 }));
+    frames.push(await thumb3d({ ...spec, size: 2, turn: spec.wall ? Math.sin(i / N * Math.PI * 2) * .5 : i / N * Math.PI * 2 }));
     if (sheetId !== id) return;
     if (!i) $('#sheetPic').src = frames[0];
   }
@@ -3952,8 +4082,8 @@ async function partyOpen(it, fit) {
     (fit ? '' : '<p>おへやが いっぱいなので、しまって おいたよ</p>') + '<button class="bigbtn" id="partyOk">' + (it.ride && fit ? 'しまちゃんと あそぶ ▶' : 'おへやで みる ▶') + '</button></div>';
   box.hidden = false; box.dataset.id = it.id; box.dataset.fit = fit ? '1' : '';
   sfx('fan'); setTimeout(() => sfx('bell'), 550); confetti();
-  let v; try { v = await studio(); } catch (err) { return; }
-  const bird = await v.thumb({ pet: SHIMA_STAGE(), size: 2 }), pic = it.kind ? '' : await v.thumb({ ...thumbSpec(it), size: 2 });
+  try { await studio(); } catch (err) { return; }
+  const bird = await thumb3d({ pet: SHIMA_STAGE(), size: 2 }), pic = it.kind ? '' : await thumb3d({ ...thumbSpec(it), size: 2 });
   if (box.hidden || box.dataset.id !== it.id) return;
   $('#partyBird').src = bird; if (pic) $('#partyThing').src = pic;
 }
@@ -3969,6 +4099,7 @@ $('#shopSheet').addEventListener('click', e => {
   const b = e.target.closest('button'), act = b ? b.dataset.act : e.target.id === 'shopSheet' ? 'close' : '', it = sheetId && thingById(sheetId);
   if (!act || !it) return;
   if (act === 'buy') buyThing(it);
+  else if (act === 'away') { if (!D.room.stored.includes(it.id)) D.room.stored.push(it.id); delete D.room.iso[it.id]; save(); sfx('tap'); closeSheet(); renderHouse(); }
   else if (act === 'wish') { if (D.wish === it.id) delete D.wish; else D.wish = it.id; save(); sfx('pop'); const on = D.wish === it.id; b.setAttribute('aria-pressed', on); b.textContent = on ? '🎯 めあてに しているよ' : '🎯 めあてに する'; renderHouse(); }
   else if (act === 'study') { const x = nextLevel(curGrade()); closeSheet(); if (x) { sfx('tap'); startSet(x.ci, x.li); } }
   else { sfx('tap'); closeSheet(); }
@@ -4353,7 +4484,7 @@ function petDraw() { // the doll (real 3D when it is on) or the drawing
   const anim = bath ? 'bath' : petAct || (asleep ? 'sleep' : m.onaka < 34 ? 'rub' : '');
   if (R3.on) {
     if (!petView) {
-      if (!petViewLoading) { petViewLoading = true; import('./room3d/room3d.js').then(mod => { petView = mod.createRoom3D(stage, IMG, { el: 17, aim: .235 }); petView.render(petRoom(), 0); petView.setZoom(2.6); }).catch(err => { console.error('pet3d', err); if (ONLY3D) stage.classList.add('no3d'); else R3.on = false; }); }
+      if (!petViewLoading) { petViewLoading = true; import('./room3d/room3d.js').then(mod => { if (petView) return; let v = null; v = petView = mod.createRoom3D(stage, IMG, { el: 17, aim: .235, onLost: () => viewTrouble('pet', () => v) }); viewNotice(stage, ''); v.render(petRoom(), 0); v.setZoom(2.6); }).catch(err => { console.error('pet3d', err); if (ONLY3D) { viewLog({ k: 'fail' }); viewNotice(stage, /import|fetch|module/i.test(err && err.message) ? 'file' : 'make'); } else R3.on = false; }); }
       return;
     }
     petView.setPet({ bath: bath && bath.t, stage: st, asleep: bath ? bath.step === 1 : asleep, dirty: bath ? petBath.dirty && bath.step < 2 : dirty, x: 2, y: 2, z: 0, hx: 1, hy: 1, anim, h: 1.05 + st * .08 });
@@ -4425,13 +4556,12 @@ let pending = null;
 // Home-screen app build (no cloud save): say the records live only on this device, whether the browser
 // keeps them when space runs low, and which app version is running. With cloud save on nothing changes.
 function cloudOff() { try { return cloud.status === 'off'; } catch (e) { return false; } }
+const NOTE_ONLINE = '記録はこの端末の中と、保護者のアカウント専用のオンラインの保存場所に、自動で保存されます(ほかの人には見えません)。念のため、ときどき「バックアップを保存」か「コードをコピー」をしておくと安心です。';
 function showPersist() {
   const el = $('#bkPersist'), note = $('#bkNote'), ver = $('#bkVer');
-  if (note.dataset.cloudText === undefined) note.dataset.cloudText = note.textContent;
+  if (note.dataset.localText === undefined) note.dataset.localText = note.textContent;
   const off = cloudOff();
-  note.textContent = off
-    ? '記録はこの端末の中だけに保存されます(ほかの端末とは同期しません)。月に1回、「コードをコピー」をしてメモに貼っておいてください。端末をなくしたり初期化したりしても、そのコードから戻せます。'
-    : note.dataset.cloudText;
+  note.textContent = off ? note.dataset.localText : NOTE_ONLINE;
   el.textContent = ''; el.hidden = true;
   try {
     if (off && navigator.storage && navigator.storage.persisted) {
@@ -4445,6 +4575,7 @@ function showPersist() {
   } catch (e) {}
   const vm = document.querySelector('meta[name="sansu-pwa-version"]');
   ver.textContent = ''; ver.hidden = true;
+  const vl = viewLogText(); $('#viewLog').textContent = vl; $('#viewLog').hidden = !vl;
   if (!vm) return;
   ver.textContent = 'アプリの版: ' + vm.content; ver.hidden = false; $('#privLink').hidden = false; // privacy.html exists only in the PWA
   try {
@@ -4535,11 +4666,11 @@ function confetti() {
 /* ---------- cloud save: the viewer's private document in this artifact's db ---------- */
 const cloud = { ref: null, status: 'checking', at: 0, busy: false, dirty: false, timer: 0 };
 const CLOUD_TEXT = {
-  checking: ['☁ じゅんびちゅう', 'クラウド保存: 接続中…'],
-  saving: ['☁ ほぞんちゅう', 'クラウド保存: 保存中…'],
+  checking: ['☁ じゅんびちゅう', 'オンライン保存: 接続中…'],
+  saving: ['☁ ほぞんちゅう', 'オンライン保存: 保存中…'],
   ok: ['☁ ほぞんずみ', ''],
-  off: ['', 'クラウド保存: この画面では使えません(この端末の中だけに保存されます)'],
-  err: ['☁ ほぞんできなかった', 'クラウド保存: 保存できませんでした。通信状態を確認してください(この端末の中には保存されています)'],
+  off: ['', '保存先: この端末の中'],
+  err: ['☁ ほぞんできなかった', 'オンライン保存: 保存できませんでした。通信状態を確認してください(この端末の中には保存されています)'],
 };
 function setCloud(status) {
   cloud.status = status;
@@ -4547,9 +4678,9 @@ function setCloud(status) {
   $('#cloudBadge').textContent = badge;
   $('#cloudBadge').classList.toggle('err', status === 'err');
   $('#cloudStatus').textContent = status === 'ok'
-    ? `クラウド保存: 有効(最終保存 ${new Date(cloud.at || Date.now()).toLocaleString('ja-JP', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' })})。Claudeに同じアカウントでログインすれば、どの端末でも続きから遊べます。`
+    ? `オンライン保存: 有効(最終保存 ${new Date(cloud.at || Date.now()).toLocaleString('ja-JP', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' })})。同じアカウントで開けば、ほかの端末でも続きから遊べます。`
     : line;
-  showPersist();
+  showPersist(); saveWarn();
 }
 function cloudSave() {
   if (!cloud.ref) return;
@@ -4619,7 +4750,7 @@ document.addEventListener('visibilitychange', () => {
 
 renderHome();
 spritesInit();
-setCloud('checking');
+setCloud(window.claude && window.claude.use ? 'checking' : 'off'); // nothing to wait for when the app keeps its records on this device only
 undoLoad();
 // Recover from the IndexedDB copy when it is newer than localStorage, then sync with the cloud copy.
 idb.get(STORE).then(s => {

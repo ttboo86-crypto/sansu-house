@@ -27,6 +27,8 @@ export function createRoom3D(host, imgs, opts = {}) {
   scene.add(new THREE.HemisphereLight(0xfffaf3, 0xf6dfd2, 1.95));
   const fill = new THREE.DirectionalLight(0xfff2ec, .8); fill.target.position.set(0, 0, -1); camera.add(fill, fill.target); fill.position.set(0, 0, 0); scene.add(camera); // from where we look: no grey faces on her or on the furniture
   const sun = new THREE.DirectionalLight(0xfff0d8, 1.15); sun.castShadow = true; sun.shadow.mapSize.set(1024, 1024); sun.shadow.bias = -.0006; sun.shadow.radius = 4; scene.add(sun); scene.add(sun.target);
+  let dead = false; // set by destroy(): pictures and reactions that end later must not touch the old view
+  const alive = () => !dead && !renderer.getContext().isContextLost();
   let world = null, sig = '', sigObj = null, size = [0, 0], zoom = 1, shadowAt = 0, shadowDirty = true;
   const ZMIN = 1, ZMAX = 3.2; // the widest room (10 tiles) can be seen as close as the 8-tile one could
   const setZoom = z => { const n = Math.max(ZMIN, Math.min(ZMAX, z)); if (Math.abs(n - zoom) > 1e-4) { zoom = n; draw(); } };
@@ -48,7 +50,9 @@ export function createRoom3D(host, imgs, opts = {}) {
   const endPinch = e => { if (pinch && e.touches.length < 2) { pinch = null; if (opts.onPinch) opts.onPinch(true); } };
   canvas.addEventListener('touchend', endPinch); canvas.addEventListener('touchcancel', endPinch);
   let over = null; // while arranging: the floor grid and the green / red patch under the dragged thing
-  canvas.addEventListener('webglcontextrestored', () => { shadowDirty = true; draw(); }); // back from the background: paint the room again
+  // the device took the graphics away (or gave them back): the app builds a new view, see viewTrouble in index.html
+  canvas.addEventListener('webglcontextlost', () => { if (!dead && opts.onLost) opts.onLost(); });
+  canvas.addEventListener('webglcontextrestored', () => { if (dead) return; shadowDirty = true; draw(); });
   const texCache = new Map();
 
   // things marked `keep` (the furniture models, built once and shared) stay
@@ -58,9 +62,10 @@ export function createRoom3D(host, imgs, opts = {}) {
   // Lightness is judged as the eye sees it (sRGB). A colour written '!#rrggbb' is used exactly as it is (eyes, piano keys, wheels).
   const soft = c => { if (c[0] === '!') return col(c.slice(1)); const o = col(c), h = {}; o.getHSL(h, THREE.SRGBColorSpace); if (h.l < .42 && h.s < .26) o.setHSL(.075, .42, .74, THREE.SRGBColorSpace); else o.setHSL(h.h, Math.min(.78, h.s * .85), Math.max(.66, Math.min(.95, h.l * .62 + .34)), THREE.SRGBColorSpace); return o; };
   // ---- felt: every thing gets the same woolly surface (the design seat's felt tile, laid on in world space so the weave is the same size on a bed and on a pencil) and a soft fuzzy edge
-  const feltCv = document.createElement('canvas'); feltCv.width = feltCv.height = 8; { const g = feltCv.getContext('2d'); g.fillStyle = '#f0f0f0'; g.fillRect(0, 0, 8, 8); }
+  // The canvas has its final size from the start: a texture that was already sent to the graphics chip must not change its size (WebGL refuses the new picture, and what is drawn with it is up to the device).
+  const FELT = 128, feltCv = document.createElement('canvas'); feltCv.width = feltCv.height = FELT; { const g = feltCv.getContext('2d'); g.fillStyle = '#f0f0f0'; g.fillRect(0, 0, FELT, FELT); }
   const feltTex = new THREE.CanvasTexture(feltCv); feltTex.wrapS = feltTex.wrapT = THREE.RepeatWrapping; feltTex.anisotropy = 4;
-  { const im = new Image(); im.onload = () => { const c = feltCv, g = c.getContext('2d'); c.width = c.height = 128; g.drawImage(im, 0, 0, 128, 128); const d = g.getImageData(0, 0, 128, 128), px = d.data; let sum = 0; for (let i = 0; i < px.length; i += 4) sum += px[i] * .3 + px[i + 1] * .59 + px[i + 2] * .11; const mean = sum / (px.length / 4);
+  { const im = new Image(); im.onload = () => { const c = feltCv, g = c.getContext('2d'); g.clearRect(0, 0, FELT, FELT); g.drawImage(im, 0, 0, FELT, FELT); const d = g.getImageData(0, 0, FELT, FELT), px = d.data; let sum = 0; for (let i = 0; i < px.length; i += 4) sum += px[i] * .3 + px[i + 1] * .59 + px[i + 2] * .11; const mean = sum / (px.length / 4);
     for (let i = 0; i < px.length; i += 4) { const L = px[i] * .3 + px[i + 1] * .59 + px[i + 2] * .11, v = Math.max(.62, Math.min(1, .93 + (L - mean) / 255 * 2.4)) * 255; px[i] = px[i + 1] = px[i + 2] = v; } g.putImageData(d, 0, 0); feltTex.needsUpdate = true; draw(); };
     im.src = new URL('./tex/felt-cream.png', import.meta.url).href; }
   const felt = (m, k = .7, fuzz = .2) => {
@@ -718,9 +723,9 @@ export function createRoom3D(host, imgs, opts = {}) {
   };
   function setPet(P, later) { if (!P) clearFx(); pet = P; petGrp.visible = !!P; if (later) return; applyPet(); draw(); } // later: the app draws the room itself in a moment (it is being turned)
   let lastTh = 0, lastEl = opts.el || 33, lastSnap = null, bubble = null;
-  function draw() { if (lastSnap) render(lastSnap, lastTh, lastEl); }
+  function draw() { if (lastSnap && !dead) render(lastSnap, lastTh, lastEl); }
   function render(S, th, tilt = opts.el || 33) { // tilt = degrees the camera looks down
-    lastSnap = S; lastTh = th; lastEl = tilt;
+    lastSnap = S; lastTh = th; lastEl = tilt; if (!alive()) return; // nothing can be built or drawn now; the app makes a new view
     const r = canvas.getBoundingClientRect(), w = Math.max(2, Math.round(r.width)), h = Math.max(2, Math.round(r.height));
     if (size[0] !== w || size[1] !== h) { size = [w, h]; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); }
     const s = S === sigObj ? sig : JSON.stringify([S.N, S.lv, S.wall, S.floor, S.features, S.wallArt, S.parts, S.lights]);
@@ -742,7 +747,7 @@ export function createRoom3D(host, imgs, opts = {}) {
     applyPet();
     overlay(S);
     { const nowT = performance.now(), moving = pet && ((pet.anim && pet.anim !== 'sleep') || (petObj && petObj.air)); if (shadowDirty || moving || nowT - shadowAt > 700) { renderer.shadowMap.needsUpdate = true; shadowAt = nowT; shadowDirty = false; } }
-    renderer.render(scene, camera);
+    try { renderer.render(scene, camera); } catch (err) { if (alive()) throw err; return; } // lost in the middle of drawing
     if (bubble) placeBubble();
     if (old) { old.traverse(o => { const t = o.material && o.material.map; if (t && t.userData.once) t.dispose(); }); dispose(old); }
     if (opts.onDraw) opts.onDraw(canvas);
@@ -772,8 +777,10 @@ export function createRoom3D(host, imgs, opts = {}) {
   }
   // a small picture of one thing on its own, for the shop
   async function thumb(spec) {
+    const ok = () => { if (!alive()) throw new Error('3D view lost'); }; ok();
     const keys = spec.pet !== undefined ? [] : spec.wall ? [spec.wall.img] : spec.parts.filter(p => p.t === 'i').map(p => p.em);
     for (const k of keys) if (k && imgs[k]) { const t = imgTex(k); for (let i = 0; i < 100 && !(t.image && t.image.complete); i++) await new Promise(res => setTimeout(res, 20)); }
+    ok();
     const sc = new THREE.Scene(), g = new THREE.Group(); sc.add(g); sc.add(new THREE.HemisphereLight(0xfffaf3, 0xf6dfd2, 2.2)); const d = new THREE.DirectionalLight(0xfff0d8, 1.1); d.position.set(-3, 6, 4); sc.add(d);
     if (spec.wall && WALLM[spec.wall.art]) g.add(modelOf(spec.wall.art, WALLM));
     else if (spec.wall) { const W = spec.wall, t = W.img ? imgTex(W.img) : null; g.add(wallPanel('B', 0, W.w, 0, W.h, 1, W.color, 0, t)); }
@@ -783,8 +790,35 @@ export function createRoom3D(host, imgs, opts = {}) {
     const cam = new THREE.PerspectiveCamera(28, 200 / 170, .1, 200), az = (spec.turn || 0) + (spec.wall ? 0 : spec.pet !== undefined ? .35 : Math.PI / 4), el = spec.wall ? 0 : (spec.pet !== undefined ? 10 : 28) * Math.PI / 180, dist = rad / Math.sin(14 * Math.PI / 180) * (spec.pet !== undefined ? .7 : .92);
     cam.position.set(c.x + Math.cos(el) * Math.sin(az) * dist, c.y + Math.sin(el) * dist, c.z + Math.cos(el) * Math.cos(az) * dist); cam.lookAt(c);
     renderer.setSize(200 * (spec.size || 1), 170 * (spec.size || 1), false); renderer.render(sc, cam); const url = canvas.toDataURL(); size = [0, 0];
-    dispose(g);
+    dispose(g); ok(); // no empty picture is handed out
     return url;
+  }
+  // ---- is everything really on the screen? Each thing of the room is drawn alone, small, into a corner of the canvas and compared with the empty room.
+  // made = ids that are in the 3D room, seen = ids that changed the picture, blank = not even the room itself was drawn. The normal picture is drawn again before the browser shows anything.
+  function check() {
+    if (!world || !alive()) return { lost: true, blank: true, made: [], seen: [] };
+    const gl = renderer.getContext(), S = 128, pr = renderer.getPixelRatio(), N = world.userData.N, W = world.userData.walls, cam = new THREE.PerspectiveCamera(28, 1, .1, 200);
+    const things = new Map(); world.traverse(o => { const id = o.userData.id; if (id) things.set(id, [...(things.get(id) || []), o]); });
+    const all = [...things.values()].flat(), walls0 = Object.values(W).map(g => [g, g.visible]), pet0 = petGrp.visible, seen = [];
+    const px = () => { renderer.render(scene, cam); const b = new Uint8Array(S * S * 4); gl.readPixels(0, 0, S, S, gl.RGBA, gl.UNSIGNED_BYTE, b); return b; };
+    let blank = false;
+    petGrp.visible = false; if (over) over.visible = false; all.forEach(o => { o.visible = false; });
+    renderer.setViewport(0, 0, S / pr, S / pr);
+    for (const [az, names] of [[Math.PI / 4, ['B', 'L']], [Math.PI * 5 / 4, ['F', 'R']]]) { // from the front, then from behind for what hangs on the other two walls
+      const mine = [...things].filter(([, os]) => { const w = Object.keys(W).find(k => W[k] === os[0].parent); return w ? names.includes(w) : names[0] === 'B'; });
+      if (names[0] !== 'B' && !mine.length) continue;
+      const el = 40 * Math.PI / 180, d = fitDist(N, lastSnap.WH, 1); cam.position.set(N / 2 + Math.cos(el) * Math.sin(az) * d, lastSnap.WH * .3 + Math.sin(el) * d, N / 2 + Math.cos(el) * Math.cos(az) * d); cam.lookAt(N / 2, lastSnap.WH * .3, N / 2);
+      for (const k in W) W[k].visible = names.includes(k);
+      const base = px(); if (names[0] === 'B') { let n = 0; for (let i = 3; i < base.length; i += 4) if (base[i] > 8) n++; blank = n < S * S * .05; }
+      for (const [id, os] of mine) {
+        os.forEach(o => { o.visible = true; }); const b = px(); os.forEach(o => { o.visible = false; });
+        let n = 0; for (let i = 0; i < b.length && n < 3; i += 4) if (Math.abs(b[i] - base[i]) + Math.abs(b[i + 1] - base[i + 1]) + Math.abs(b[i + 2] - base[i + 2]) + Math.abs(b[i + 3] - base[i + 3]) > 12) n++;
+        if (n >= 3) seen.push(id);
+      }
+    }
+    all.forEach(o => { o.visible = true; }); walls0.forEach(([g, v]) => { g.visible = v; }); petGrp.visible = pet0; if (over) over.visible = true;
+    renderer.setViewport(0, 0, size[0], size[1]); shadowDirty = true; draw();
+    return { lost: !alive(), blank, made: [...things.keys()], seen };
   }
   // ---- tap: which item (or stairs) is under this screen point? -> { id } | { stairs: floor } | null
   const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
@@ -842,5 +876,5 @@ export function createRoom3D(host, imgs, opts = {}) {
       bubble = { el: b, at, w: bw };
     }
   }
-  return { render, canvas: wrap, pick, ground, wallAt, walls, thumb, react, setZoom, setPet, get zoom() { return zoom; }, destroy() { if (world) dispose(world); renderer.dispose(); wrap.remove(); } };
+  return { render, canvas: wrap, pick, ground, wallAt, walls, thumb, react, check, alive, setZoom, setPet, get zoom() { return zoom; }, destroy() { if (dead) return; const had = alive(); dead = true; if (world) dispose(world); renderer.dispose(); if (had) renderer.forceContextLoss(); wrap.remove(); } }; // the graphics memory is given back at once
 }
