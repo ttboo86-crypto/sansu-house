@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<meta name="sansu-pwa-version" content="20261224073236">
+<meta name="sansu-pwa-version" content="20261224205851">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="さんすうハウス">
 <meta name="theme-color" content="#ffb0c6">
@@ -4184,10 +4184,12 @@ let viewsAway = false;
 document.addEventListener('visibilitychange', () => { if (document.hidden) viewsAway = true; else if (viewsAway) { viewsAway = false; viewsFresh(); } });
 addEventListener('pageshow', e => { if (e.persisted) { viewsAway = false; viewsFresh(); } });
 function roomCheckSoon() { clearTimeout(R3.chk); if (R3.on) R3.chk = setTimeout(roomCheck, 2500); }
-function roomCheck() {
+async function roomCheck() {
   if (!housed() || document.hidden || !R3.api) return;
-  if (editMode || drag || FS.drag || freeMoving() || !$('#shopSheet').hidden || !$('#party').hidden) { roomCheckSoon(); return; } // not while she is busy with it
-  const w = $('#roomWrap'), rec = placedItems().filter(in3D).map(it => it.id), c = R3.api.check();
+  const busy = () => !housed() || document.hidden || editMode || !!drag || !!FS.drag || freeMoving() || !$('#shopSheet').hidden || !$('#party').hidden;
+  if (busy()) { roomCheckSoon(); return; } // not while she is busy with it
+  const w = $('#roomWrap'), rec = placedItems().filter(in3D).map(it => it.id), c = await R3.api.checkSlow(busy);
+  if (!c) { roomCheckSoon(); return; } // she went on: later
   if (c.lost) { viewTrouble('room', () => R3.api); return; }
   const gone = rec.filter(id => !c.seen.includes(id)), e = { rec: rec.length, made: c.made.length, seen: rec.length - gone.length, gone: gone.slice(0, 12), blank: c.blank };
   if (!c.blank && !gone.length) { R3.again = false; w.dataset.tries = 0; viewLog({ k: 'ok', ...e }); return; }
@@ -4318,7 +4320,7 @@ function room3dDraw(w) {
   if (!R3.api.canvas.isConnected) w.appendChild(R3.api.canvas);
   if (editMode) R3.api.setPet(null); // しまちゃん steps aside while things are moved
   if (!freeMoving() || drag || !R3.snap) R3.snap = room3dSnap(); // while it only turns, the room itself is the same
-  R3.api.render(R3.snap, FS.th, FS.el);
+  R3.api.render(R3.snap, FS.th, FS.el, freeMoving());
 }
 // The home preview and the shop pictures are taken by a second, off-screen 3D view.
 let studioLoading = null;
@@ -4388,6 +4390,10 @@ function freeFrame(now) {
     FS.dirty = true;
     if (p >= 1) { FS.anim = null; FS.th = ((a.to % 360) + 360) % 360; VK = snapK(FS.th); }
   }
+  // The room follows the finger with a lag of about two hundredths of a second: the finger is reported unevenly, and this evens it out.
+  if (FS.drag && FS.drag.moved && FS.th !== FS.drag.want) {
+    const q = FS.drag.want - FS.th; FS.th = calmMotion() || Math.abs(q) < .05 ? FS.drag.want : FS.th + q * (1 - Math.exp(-dt / 22)); FS.dirty = true;
+  }
   // the fittings of the frame fade out while the room is turning (0.12 s) and back in once it has stopped (0.15 s)
   const want = freeMoving() ? 0 : 1, fix0 = FS.fix;
   if (FS.fix !== want) { FS.fix = want ? Math.min(1, FS.fix + dt / 150) : Math.max(0, FS.fix - dt / 120); if (Math.abs(FS.fix - fix0) > 1e-4) FS.dirty = true; }
@@ -4413,10 +4419,10 @@ function freeSettleNow() {
 }
 function freeStop() { freeSettleNow(); }
 function freeSettle(v = 0) { // v = how fast the finger was turning it when it let go (degrees per ms)
-  FS.drag = null;
+  const goal = FS.drag && FS.drag.moved ? FS.drag.want : FS.th; FS.drag = null; // where the finger left it
   if (!R3.on) { freeAnimTo(Math.round(FS.th / 90) * 90); return; }
-  if (Math.abs(v) < .06 || calmMotion()) { freeAnimTo(FS.th); return; } // rests right here
-  const dur = 650; freeAnimTo(FS.th + Math.max(-200, Math.min(200, v * dur / 3)), dur, true);
+  if (Math.abs(v) < .06 || calmMotion()) { freeAnimTo(goal, 90); return; } // rests right here
+  const dur = 650; freeAnimTo(goal + Math.max(-200, Math.min(200, v * dur / 3)), dur, true);
 }
 (() => {
   const rw = $('#roomWrap');
@@ -4431,10 +4437,10 @@ function freeSettle(v = 0) { // v = how fast the finger was turning it when it l
     const d = FS.drag; if (!d || ev.pointerId !== d.id) return;
     const dx = ev.clientX - d.x0;
     if (!d.moved && (Math.abs(dx) < 6 || (R3.on && Math.abs(dx) < Math.abs(ev.clientY - d.y0)))) return; // up / down belongs to the page
-    if (!d.moved) freeFx();
+    if (!d.moved) { freeFx(); d.x0 = ev.clientX; d.th0 = d.want = FS.th; } // the turn begins here: the way the finger had to go before it counted as a turn is not made up for in one jump
     d.moved = true;
     d.track.push([ev.timeStamp, ev.clientX]); while (d.track.length > 2 && ev.timeStamp - d.track[0][0] > 90) d.track.shift();
-    FS.th = d.th0 + dx * 360 / d.w; FS.dirty = true; freeSchedule();
+    d.want = d.th0 + (ev.clientX - d.x0) * 360 / d.w; freeSchedule(); // freeFrame brings the room there
     if (!R3.on) return;
     if (!d.tilt) { // a little slant is only a turn
       if (Math.abs(ev.clientY - d.ay) > TILT_SLACK) d.tilt = { y: ev.clientY, el: FS.el };

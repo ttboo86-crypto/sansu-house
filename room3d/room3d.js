@@ -29,7 +29,7 @@ export function createRoom3D(host, imgs, opts = {}) {
   const sun = new THREE.DirectionalLight(0xfff0d8, 1.15); sun.castShadow = true; sun.shadow.mapSize.set(1024, 1024); sun.shadow.bias = -.0006; sun.shadow.radius = 4; scene.add(sun); scene.add(sun.target);
   let dead = false; // set by destroy(): pictures and reactions that end later must not touch the old view
   const alive = () => !dead && !renderer.getContext().isContextLost();
-  let world = null, sig = '', sigObj = null, size = [0, 0], zoom = 1, shadowAt = 0, shadowDirty = true;
+  let world = null, sig = '', sigObj = null, size = [0, 0], zoom = 1, shadowAt = 0, shadowDirty = true, wasTurning = false, petFlat = false;
   const ZMIN = 1, ZMAX = 3.2; // the widest room (10 tiles) can be seen as close as the 8-tile one could
   const setZoom = z => { const n = Math.max(ZMIN, Math.min(ZMAX, z)); if (Math.abs(n - zoom) > 1e-4) { zoom = n; draw(); } };
   const mkBtn = (txt, right, bottom, fn, label) => {
@@ -191,7 +191,7 @@ export function createRoom3D(host, imgs, opts = {}) {
     g.traverse(o => { if (o.geometry) o.geometry.userData.keep = true; if (o.material) o.material.userData.keep = true; }); return g;
   }
   const modelCache = new Map();
-  function modelOf(id, set = MODELS) { const key = (set === MODELS ? 'm:' : 'w:') + id; if (!modelCache.has(key)) { const g = new THREE.Group(); if (set[id]) set[id](g); modelCache.set(key, bake(g)); } return modelCache.get(key).clone(true); }
+  function modelOf(id, set = MODELS) { const key = (set === MODELS ? 'm:' : 'w:') + id; if (!modelCache.has(key)) { const g = new THREE.Group(); small = true; try { if (set[id]) set[id](g); } finally { small = false; } modelCache.set(key, bake(g)); } return modelCache.get(key).clone(true); }
   function addParts(grp, parts) {
     for (const p of parts) {
       if (p.t === 'b') { const bx = box(p.x0, p.y0, p.z0, p.x1, p.y1, p.z1, p.c, p.op, false); bx.userData.id = p.id; grp.add(bx); continue; }
@@ -289,7 +289,8 @@ export function createRoom3D(host, imgs, opts = {}) {
   // ---- shared little builders for the doll and the models
   const lam = (c, o) => felt(new THREE.MeshLambertMaterial(Object.assign({ color: soft(c) }, o || {})), .85, .2);
   const mesh = (geo, c, x, y, z, o) => { const m = new THREE.Mesh(geo, lam(c, o)); m.position.set(x || 0, y || 0, z || 0); m.castShadow = m.receiveShadow = true; return m; };
-  const ball = (r, c, x, y, z, sx, sy, sz) => { const m = mesh(new THREE.SphereGeometry(r, 24, 18), c, x, y, z); m.scale.set(sx || 1, sy || 1, sz || 1); return m; };
+  let small = false; // building furniture: its little balls (knobs, leaves, wheels) are a few pixels on the screen, so they are made of fewer faces
+  const ball = (r, c, x, y, z, sx, sy, sz) => { const q = small ? r * Math.max(1, sx || 1, sy || 1, sz || 1) : 9, m = mesh(q < .06 ? new THREE.SphereGeometry(r, 10, 8) : q < .13 ? new THREE.SphereGeometry(r, 14, 10) : q < .22 ? new THREE.SphereGeometry(r, 18, 14) : new THREE.SphereGeometry(r, 24, 18), c, x, y, z); m.scale.set(sx || 1, sy || 1, sz || 1); return m; };
   const cyl = (rt, rb, h, c, x, y, z, seg, open) => mesh(new THREE.CylinderGeometry(rt, rb, h, seg || 24, 1, !!open), c, x, y, z, open ? { side: THREE.DoubleSide } : null);
   const ring = (R, r, c, x, y, z) => mesh(new THREE.TorusGeometry(R, r, 10, 32), c, x, y, z);
   const tube = (a, b, r, c) => { const A = new THREE.Vector3(...a), B = new THREE.Vector3(...b), d = B.clone().sub(A), m = mesh(new THREE.CapsuleGeometry(r, Math.max(.001, d.length() - 2 * r), 4, 10), c); m.position.copy(A).addScaledVector(d, .5); m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize()); return m; };
@@ -501,7 +502,7 @@ export function createRoom3D(host, imgs, opts = {}) {
   function moveSwing() { // the seat swings with her; still when she is not on it
     if (!world) return;
     const R = pet && pet.ride;
-    world.userData.swings.forEach(o => { const on = R && R.kind === 'swing' && o.parent.userData.id === R.id, q = on ? ridePose('swing', Math.max(0, (performance.now() - R.t0) / 1000 - .5), R.v || 0, swingAmp(R), swingLand(R)) : null; o.rotation.x = q ? -q.swing : 0; o.rotation.y = q ? q.twist : 0; });
+    world.userData.swings.forEach(o => { const on = R && R.kind === 'swing' && o.parent.userData.id === R.id, q = on ? ridePose('swing', Math.max(0, (performance.now() - R.t0) / 1000 - .5), R.v || 0, swingAmp(R), swingLand(R)) : null; o.rotation.x = q ? -q.swing : 0; o.rotation.y = q ? q.twist : 0; o.updateMatrix(); });
   }
   function applyPet() {
     moveSwing();
@@ -724,12 +725,12 @@ export function createRoom3D(host, imgs, opts = {}) {
   function setPet(P, later) { if (!P) clearFx(); pet = P; petGrp.visible = !!P; if (later) return; applyPet(); draw(); } // later: the app draws the room itself in a moment (it is being turned)
   let lastTh = 0, lastEl = opts.el || 33, lastSnap = null, bubble = null;
   function draw() { if (lastSnap && !dead) render(lastSnap, lastTh, lastEl); }
-  function render(S, th, tilt = opts.el || 33) { // tilt = degrees the camera looks down
+  function render(S, th, tilt = opts.el || 33, turning = false) { // tilt = degrees the camera looks down; turning = more pictures follow at once (see the shadows below)
     lastSnap = S; lastTh = th; lastEl = tilt; if (!alive()) return; // nothing can be built or drawn now; the app makes a new view
     const r = canvas.getBoundingClientRect(), w = Math.max(2, Math.round(r.width)), h = Math.max(2, Math.round(r.height));
     if (size[0] !== w || size[1] !== h) { size = [w, h]; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); }
     const s = S === sigObj ? sig : JSON.stringify([S.N, S.lv, S.wall, S.floor, S.features, S.wallArt, S.parts, S.lights]);
-    let old = null; if (s !== sig) { if (world) { scene.remove(world); old = world; } world = build(S); world.userData.swings = []; world.traverse(o => { if (o.name === 'swing') world.userData.swings.push(o); }); scene.add(world); sig = s; shadowDirty = true; } sigObj = S;
+    let old = null; if (s !== sig) { if (world) { scene.remove(world); old = world; } world = build(S); world.userData.swings = []; world.traverse(o => { if (o.name === 'swing') world.userData.swings.push(o); }); settle(world); scene.add(world); sig = s; shadowDirty = true; } sigObj = S;
     // the app's angle th (0 = the original view, +th turns the room the same way as the picture room)
     const N = S.N, c = new THREE.Vector3(N / 2, S.WH * (opts.aim || .3), N / 2), az = (45 - th) * Math.PI / 180, el = tilt * Math.PI / 180, dist = fitDist(N, WHs(S), camera.aspect) / zoom;
     camera.position.set(c.x + Math.cos(el) * Math.sin(az) * dist, c.y + Math.sin(el) * dist, c.z + Math.cos(el) * Math.cos(az) * dist);
@@ -746,11 +747,20 @@ export function createRoom3D(host, imgs, opts = {}) {
     }
     applyPet();
     overlay(S);
-    { const nowT = performance.now(), moving = pet && ((pet.anim && pet.anim !== 'sleep') || (petObj && petObj.air)); if (shadowDirty || moving || nowT - shadowAt > 700) { renderer.shadowMap.needsUpdate = true; shadowAt = nowT; shadowDirty = false; } }
+    // While the room turns, the shadows of the furniture stay as they are (the sun stands still), and しまちゃん has only the soft round one under her:
+    // drawing them anew for every step she takes doubled the work of each picture, and the turn stuttered.
+    if (turning !== wasTurning) { wasTurning = turning; shadowDirty = true; }
+    if (turning ? !petFlat : petFlat) { petFlat = turning; petGrp.traverse(o => { if (turning) { if (o.castShadow) { o.castShadow = false; o.userData.casts = true; } } else if (o.userData.casts) { o.castShadow = true; o.userData.casts = false; } }); }
+    { const nowT = performance.now(), moving = !turning && pet && ((pet.anim && pet.anim !== 'sleep') || (petObj && petObj.air)); if (shadowDirty || moving || (!turning && nowT - shadowAt > 700)) { renderer.shadowMap.needsUpdate = true; shadowAt = nowT; shadowDirty = false; } }
     try { renderer.render(scene, camera); } catch (err) { if (alive()) throw err; return; } // lost in the middle of drawing
     if (bubble) placeBubble();
     if (old) { old.traverse(o => { const t = o.material && o.material.map; if (t && t.userData.once) t.dispose(); }); dispose(old); }
     if (opts.onDraw) opts.onDraw(canvas);
+  }
+  // The room itself stands still: only the camera goes round it. So its things keep their matrices (react and moveSwing renew those they move), and flat see-through
+  // things are drawn once instead of back and front apart - three.js would prepare their materials anew twice in every picture, which cost more than drawing them.
+  function settle(g) {
+    g.traverse(o => { o.updateMatrix(); o.matrixAutoUpdate = false; if (o.material) (Array.isArray(o.material) ? o.material : [o.material]).forEach(m => { if (m.side === THREE.DoubleSide) m.forceSinglePass = true; }); });
   }
   function overlay(S) {
     if (over) { scene.remove(over); dispose(over); over = null; }
@@ -795,29 +805,41 @@ export function createRoom3D(host, imgs, opts = {}) {
   }
   // ---- is everything really on the screen? Each thing of the room is drawn alone, small, into a corner of the canvas and compared with the empty room.
   // made = ids that are in the 3D room, seen = ids that changed the picture, blank = not even the room itself was drawn. The normal picture is drawn again before the browser shows anything.
-  function check() {
+  // check() does it in one go. checkSlow(busy) does a few things per picture, so that the screen never stands still, and gives up (null) as soon as busy() says that she is using the room.
+  function check() { const it = checkSteps(); for (;;) { const r = it.next(); if (r.done) return r.value; } }
+  async function checkSlow(busy) {
+    const it = checkSteps(), w0 = world;
+    for (;;) {
+      const t = performance.now(); let r; do r = it.next(false); while (!r.done && performance.now() - t < 5);
+      if (r.done) return r.value;
+      it.next(true); // the room as it was, before the browser shows anything
+      await new Promise(res => requestAnimationFrame(res));
+      if (busy() || dead || world !== w0) { it.return(); return null; }
+    }
+  }
+  function* checkSteps() {
     if (!world || !alive()) return { lost: true, blank: true, made: [], seen: [] };
     const gl = renderer.getContext(), S = 128, pr = renderer.getPixelRatio(), N = world.userData.N, W = world.userData.walls, cam = new THREE.PerspectiveCamera(28, 1, .1, 200);
     const things = new Map(); world.traverse(o => { const id = o.userData.id; if (id) things.set(id, [...(things.get(id) || []), o]); });
-    const all = [...things.values()].flat(), walls0 = Object.values(W).map(g => [g, g.visible]), pet0 = petGrp.visible, seen = [];
+    const all = [...things.values()].flat(), seen = []; let walls0, pet0;
     const px = () => { renderer.render(scene, cam); const b = new Uint8Array(S * S * 4); gl.readPixels(0, 0, S, S, gl.RGBA, gl.UNSIGNED_BYTE, b); return b; };
     let blank = false;
-    petGrp.visible = false; if (over) over.visible = false; all.forEach(o => { o.visible = false; });
-    renderer.setViewport(0, 0, S / pr, S / pr);
+    const hide = names => { walls0 = Object.values(W).map(g => [g, g.visible]); pet0 = petGrp.visible; petGrp.visible = false; if (over) over.visible = false; all.forEach(o => { o.visible = false; }); for (const k in W) W[k].visible = names.includes(k); renderer.setViewport(0, 0, S / pr, S / pr); };
+    const back = () => { all.forEach(o => { o.visible = true; }); walls0.forEach(([g, v]) => { g.visible = v; }); petGrp.visible = pet0; if (over) over.visible = true; renderer.setViewport(0, 0, size[0], size[1]); draw(); };
     for (const [az, names] of [[Math.PI / 4, ['B', 'L']], [Math.PI * 5 / 4, ['F', 'R']]]) { // from the front, then from behind for what hangs on the other two walls
       const mine = [...things].filter(([, os]) => { const w = Object.keys(W).find(k => W[k] === os[0].parent); return w ? names.includes(w) : names[0] === 'B'; });
       if (names[0] !== 'B' && !mine.length) continue;
       const el = 40 * Math.PI / 180, d = fitDist(N, lastSnap.WH, 1); cam.position.set(N / 2 + Math.cos(el) * Math.sin(az) * d, lastSnap.WH * .3 + Math.sin(el) * d, N / 2 + Math.cos(el) * Math.cos(az) * d); cam.lookAt(N / 2, lastSnap.WH * .3, N / 2);
-      for (const k in W) W[k].visible = names.includes(k);
+      hide(names);
       const base = px(); if (names[0] === 'B') { let n = 0; for (let i = 3; i < base.length; i += 4) if (base[i] > 8) n++; blank = n < S * S * .05; }
       for (const [id, os] of mine) {
         os.forEach(o => { o.visible = true; }); const b = px(); os.forEach(o => { o.visible = false; });
         let n = 0; for (let i = 0; i < b.length && n < 3; i += 4) if (Math.abs(b[i] - base[i]) + Math.abs(b[i + 1] - base[i + 1]) + Math.abs(b[i + 2] - base[i + 2]) + Math.abs(b[i + 3] - base[i + 3]) > 12) n++;
         if (n >= 3) seen.push(id);
+        if (yield) { back(); yield; hide(names); }
       }
+      back();
     }
-    all.forEach(o => { o.visible = true; }); walls0.forEach(([g, v]) => { g.visible = v; }); petGrp.visible = pet0; if (over) over.visible = true;
-    renderer.setViewport(0, 0, size[0], size[1]); shadowDirty = true; draw();
     return { lost: !alive(), blank, made: [...things.keys()], seen };
   }
   // ---- tap: which item (or stairs) is under this screen point? -> { id } | { stairs: floor } | null
@@ -857,9 +879,9 @@ export function createRoom3D(host, imgs, opts = {}) {
     const lift = k => anim === 'drop' ? (k < .65 ? 2.2 * (1 - (k / .65) ** 2) : Math.sin((k - .65) / .35 * Math.PI) * .18) : Math.sin(k * Math.PI) * .35;
     (function step(now) {
       const k = Math.min(1, (now - t0) / D);
-      if (id !== '__shima') objs.forEach(o => { const b = o.userData.baseY || 0; o.position.y = b + (anim === 'shake' ? 0 : lift(k)); o.rotation.z = anim === 'shake' ? Math.sin(k * Math.PI * 6) * .06 * (1 - k) : o.rotation.z; });
+      if (id !== '__shima') objs.forEach(o => { const b = o.userData.baseY || 0; o.position.y = b + (anim === 'shake' ? 0 : lift(k)); o.rotation.z = anim === 'shake' ? Math.sin(k * Math.PI * 6) * .06 * (1 - k) : o.rotation.z; o.updateMatrix(); });
       shadowDirty = true; draw();
-      if (k < 1) requestAnimationFrame(step); else if (id !== '__shima') objs.forEach(o => { o.position.y = o.userData.baseY || 0; if (anim === 'shake') o.rotation.z = 0; draw(); });
+      if (k < 1) requestAnimationFrame(step); else if (id !== '__shima') objs.forEach(o => { o.position.y = o.userData.baseY || 0; if (anim === 'shake') o.rotation.z = 0; o.updateMatrix(); draw(); });
     })(t0);
     const fl = (el, kf, ms) => { wrap.appendChild(el); const a = el.animate(kf, { duration: ms, easing: 'ease-out', fill: 'forwards' }); a.onfinish = () => el.remove(); };
     if (pop) for (let i = 0; i < 3; i++) {
@@ -876,5 +898,5 @@ export function createRoom3D(host, imgs, opts = {}) {
       bubble = { el: b, at, w: bw };
     }
   }
-  return { render, canvas: wrap, pick, ground, wallAt, walls, thumb, react, check, alive, setZoom, setPet, get zoom() { return zoom; }, destroy() { if (dead) return; const had = alive(); dead = true; if (world) dispose(world); renderer.dispose(); if (had) renderer.forceContextLoss(); wrap.remove(); } }; // the graphics memory is given back at once
+  return { render, canvas: wrap, pick, ground, wallAt, walls, thumb, react, check, checkSlow, alive, setZoom, setPet, get zoom() { return zoom; }, destroy() { if (dead) return; const had = alive(); dead = true; if (world) dispose(world); renderer.dispose(); if (had) renderer.forceContextLoss(); wrap.remove(); } }; // the graphics memory is given back at once
 }
