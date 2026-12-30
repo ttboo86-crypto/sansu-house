@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48" height="48" fill="none">
+  <defs>
+    <linearGradient id="twTop" x1="8" y1="10" x2="40" y2="26" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#fff7ea"/>
+      <stop offset="50%" stop-color="#ffe3b3"/>
+      <stop offset="100%" stop-color="#f7c886"/>
+    </linearGradient>
+    <linearGradient id="twBot" x1="8" y1="24" x2="40" y2="39" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#ffe9ef"/>
+      <stop offset="100%" stop-color="#f5b8c8"/>
+    </linearGradient>
+  </defs>
+  <rect x="8" y="24" width="32" height="14" rx="6" fill="url(#twBot)" stroke="#8c5368" stroke-width="2.4"/>
+  <rect x="8" y="10" width="32" height="15" rx="6.5" fill="url(#twTop)" stroke="#8c5a3c" stroke-width="2.4"/>
+  <path d="M13 17.5 L35 17.5" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" opacity="0.85"/>
+  <path d="M13 31 L35 31" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" opacity="0.8"/>
+  <path d="M12 38 L12 41 M18 38 L18 41 M24 38 L24 41 M30 38 L30 41 M36 38 L36 41"
+        stroke="#8c5368" stroke-width="2.2" stroke-linecap="round"/>
+</svg>

@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48" height="48" fill="none">
+  <defs>
+    <linearGradient id="bxTop" x1="8" y1="8" x2="40" y2="22" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#ffebd0"/>
+      <stop offset="100%" stop-color="#f2c894"/>
+    </linearGradient>
+    <linearGradient id="bxL" x1="8" y1="18" x2="24" y2="41" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#e8b87d"/>
+      <stop offset="100%" stop-color="#cf9655"/>
+    </linearGradient>
+    <linearGradient id="bxR" x1="24" y1="18" x2="40" y2="41" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#d49e60"/>
+      <stop offset="100%" stop-color="#b57d40"/>
+    </linearGradient>
+  </defs>
+  <polygon points="24,8 40,16 24,24 8,16" fill="url(#bxTop)" stroke="#7a4c28" stroke-width="2.4" stroke-linejoin="round"/>
+  <polygon points="8,16 24,24 24,40 8,32" fill="url(#bxL)" stroke="#7a4c28" stroke-width="2.4" stroke-linejoin="round"/>
+  <polygon points="40,16 24,24 24,40 40,32" fill="url(#bxR)" stroke="#7a4c28" stroke-width="2.4" stroke-linejoin="round"/>
+  <line x1="16" y1="12" x2="32" y2="20" stroke="#7a4c28" stroke-width="2.2" stroke-linecap="round"/>
+</svg>

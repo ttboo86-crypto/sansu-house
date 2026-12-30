@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48" height="48" fill="none">
+  <defs>
+    <linearGradient id="ptCone" x1="8" y1="22" x2="26" y2="40" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#ffe58a"/>
+      <stop offset="100%" stop-color="#f2a246"/>
+    </linearGradient>
+  </defs>
+  <path d="M8.5 39.5 L16 17.5 L30.5 32 Z" fill="url(#ptCone)" stroke="#8c541f" stroke-width="2.4" stroke-linejoin="round"/>
+  <path d="M13.5 25 L23 34.5 M15.5 19 L29 32.5" stroke="#ff7a98" stroke-width="2.4" stroke-linecap="round"/>
+  <path d="M8.5 39.5 L16 17.5 L30.5 32 Z" stroke="#8c541f" stroke-width="2.4" stroke-linejoin="round"/>
+  <path d="M23 14 C24 10.5, 27 8.5, 30 8" stroke="#f27494" stroke-width="2.6" stroke-linecap="round"/>
+  <path d="M29 19 C32.5 15.5, 36.5 15, 39.5 16.5" stroke="#6ec2eb" stroke-width="2.6" stroke-linecap="round"/>
+  <path d="M33 25 C36.5 24, 39.5 25.5, 41 28" stroke="#7ec97a" stroke-width="2.6" stroke-linecap="round"/>
+  <circle cx="36" cy="10" r="2.6" fill="#ffd84d" stroke="#9e6210" stroke-width="1.8"/>
+  <circle cx="40.5" cy="21" r="2.2" fill="#ff9eb8" stroke="#8c3f58" stroke-width="1.8"/>
+  <circle cx="21" cy="9" r="2.1" fill="#9cd8f5" stroke="#3e6b8c" stroke-width="1.8"/>
+</svg>

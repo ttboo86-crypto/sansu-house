@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48" height="48" fill="none">
+  <defs>
+    <linearGradient id="pnRim" x1="6" y1="18" x2="32" y2="36" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#877b73"/>
+      <stop offset="100%" stop-color="#524842"/>
+    </linearGradient>
+  </defs>
+  <path d="M30 25.5 L42 22.5" stroke="#c98952" stroke-width="5.2" stroke-linecap="round"/>
+  <path d="M30 25.5 L42 22.5" stroke="#6b3e22" stroke-width="2.2" stroke-linecap="round" opacity="0.45"/>
+  <path d="M6.5 24 C6.5 31.5, 11.5 36.5, 19 36.5 C26.5 36.5, 31.5 31.5, 31.5 24 Z"
+        fill="#5c514a" stroke="#3d342f" stroke-width="2.4" stroke-linejoin="round"/>
+  <ellipse cx="19" cy="24" rx="12.5" ry="7.8" fill="url(#pnRim)" stroke="#3d342f" stroke-width="2.4"/>
+  <ellipse cx="19" cy="23.8" rx="8.5" ry="4.6" fill="#fffdf7" stroke="#d9cbb8" stroke-width="1.4"/>
+  <ellipse cx="19.5" cy="23.4" rx="3.8" ry="2.6" fill="#ffd247" stroke="#c97f16" stroke-width="1.6"/>
+  <path d="M14 13.5 C13.5 11.5, 15 10.5, 14.5 8.8 M20 12.5 C19.5 10.5, 21 9.5, 20.5 7.8"
+        stroke="#b8a89a" stroke-width="2" stroke-linecap="round" opacity="0.8"/>
+</svg>

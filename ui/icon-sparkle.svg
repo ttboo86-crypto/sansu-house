@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48" height="48" fill="none">
+  <defs>
+    <linearGradient id="spGold" x1="12" y1="6" x2="34" y2="42" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#fff8cc"/>
+      <stop offset="50%" stop-color="#ffe066"/>
+      <stop offset="100%" stop-color="#f5b83d"/>
+    </linearGradient>
+    <linearGradient id="spSub" x1="30" y1="8" x2="42" y2="24" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#fff9db"/>
+      <stop offset="100%" stop-color="#ffd166"/>
+    </linearGradient>
+  </defs>
+  <path d="M21 6 C22.5 16.5, 25.5 20.5, 35 22.5 C25.5 24.5, 22.5 28.5, 21 39 C19.5 28.5, 16.5 24.5, 7 22.5 C16.5 20.5, 19.5 16.5, 21 6 Z"
+        fill="url(#spGold)" stroke="#9e6210" stroke-width="2.4" stroke-linejoin="round"/>
+  <path d="M36.5 8.5 C37.2 12.2, 38.3 13.3, 42 14 C38.3 14.7, 37.2 15.8, 36.5 19.5 C35.8 15.8, 34.7 14.7, 31 14 C34.7 13.3, 35.8 12.2, 36.5 8.5 Z"
+        fill="url(#spSub)" stroke="#9e6210" stroke-width="2.2" stroke-linejoin="round"/>
+  <path d="M35.5 31 C36.1 33.8, 37 34.7, 39.8 35.3 C37 35.9, 36.1 36.8, 35.5 39.6 C34.9 36.8, 34 35.9, 31.2 35.3 C34 34.7, 34.9 33.8, 35.5 31 Z"
+        fill="url(#spSub)" stroke="#9e6210" stroke-width="2" stroke-linejoin="round"/>
+  <circle cx="19.5" cy="20" r="2.2" fill="#ffffff" opacity="0.9"/>
+</svg>

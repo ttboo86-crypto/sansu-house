@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48" height="48" fill="none">
+  <defs>
+    <linearGradient id="shHead" x1="16" y1="8" x2="36" y2="24" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#fff8ee"/>
+      <stop offset="55%" stop-color="#d8e9f5"/>
+      <stop offset="100%" stop-color="#a8c9e0"/>
+    </linearGradient>
+    <linearGradient id="dropGrad" x1="10" y1="26" x2="38" y2="44" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#dff6ff"/>
+      <stop offset="100%" stop-color="#7ec8f2"/>
+    </linearGradient>
+  </defs>
+  <path d="M10 40 L10 15 C10 10, 14 7, 19.5 7 C23.5 7, 26.5 9.2, 27.5 12.5"
+        stroke="#537896" stroke-width="3.2" stroke-linecap="round"/>
+  <path d="M18.5 19.5 C20 13.5, 24.5 11, 29 11 C33.5 11, 38 13.5, 39.5 19.5 Z"
+        fill="url(#shHead)" stroke="#537896" stroke-width="2.4" stroke-linejoin="round"/>
+  <line x1="17.5" y1="19.5" x2="40.5" y2="19.5" stroke="#537896" stroke-width="2.4" stroke-linecap="round"/>
+  <path d="M21 25 C21 25, 18 29, 18 31 C18 32.7, 19.3 34, 21 34 C22.7 34, 24 32.7, 24 31 C24 29, 21 25, 21 25 Z"
+        fill="url(#dropGrad)" stroke="#4f7fa3" stroke-width="2.2" stroke-linejoin="round"/>
+  <path d="M29 29 C29 29, 26 33, 26 35 C26 36.7, 27.3 38, 29 38 C30.7 38, 32 36.7, 32 35 C32 33, 29 29, 29 29 Z"
+        fill="url(#dropGrad)" stroke="#4f7fa3" stroke-width="2.2" stroke-linejoin="round"/>
+  <path d="M37 25 C37 25, 34 29, 34 31 C34 32.7, 35.3 34, 37 34 C38.7 34, 40 32.7, 40 31 C40 29, 37 25, 37 25 Z"
+        fill="url(#dropGrad)" stroke="#4f7fa3" stroke-width="2.2" stroke-linejoin="round"/>
+</svg>

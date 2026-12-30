@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48" height="48" fill="none">
+  <path d="M8 33 C8 20.5, 15.2 12, 24 12 C32.8 12, 40 20.5, 40 33" stroke="#ff8598" stroke-width="5.2" stroke-linecap="round"/>
+  <path d="M12.5 33 C12.5 23, 17.6 16.5, 24 16.5 C30.4 16.5, 35.5 23, 35.5 33" stroke="#ffe066" stroke-width="5.2" stroke-linecap="round"/>
+  <path d="M17 33 C17 25.5, 20.2 21, 24 21 C27.8 21, 31 25.5, 31 33" stroke="#85d99c" stroke-width="5.2" stroke-linecap="round"/>
+  <path d="M21 33 C21 28, 22.4 25.5, 24 25.5 C25.6 25.5, 27 28, 27 33" stroke="#82c9f5" stroke-width="4.5" stroke-linecap="round"/>
+  <path d="M6.5 33 C6.5 19, 14.3 10, 24 10 C33.7 10, 41.5 19, 41.5 33" stroke="#8c5368" stroke-width="2.2" stroke-linecap="round"/>
+  <path d="M7.5 37.5 C5.8 37.5, 4.8 36, 5.2 34.2 C5.6 32.5, 7.2 31.8, 8.8 32 C9.6 30, 12.2 29.8, 13.6 31.2 C15.2 31, 16.5 32.5, 16.5 34.2 C16.5 36.2, 15 37.5, 13.2 37.5 Z"
+        fill="#fffdf9" stroke="#537896" stroke-width="2.2" stroke-linejoin="round"/>
+  <path d="M34.8 37.5 C33 37.5, 31.5 36.2, 31.5 34.2 C31.5 32.5, 32.8 31, 34.4 31.2 C35.8 29.8, 38.4 30, 39.2 32 C40.8 31.8, 42.4 32.5, 42.8 34.2 C43.2 36, 42.2 37.5, 40.5 37.5 Z"
+        fill="#fffdf9" stroke="#537896" stroke-width="2.2" stroke-linejoin="round"/>
+</svg>

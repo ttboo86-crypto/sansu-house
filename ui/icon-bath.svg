@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48" height="48" fill="none">
+  <defs>
+    <linearGradient id="tubFill" x1="8" y1="22" x2="40" y2="40" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#fffdf9"/>
+      <stop offset="60%" stop-color="#f7ece3"/>
+      <stop offset="100%" stop-color="#e6d2c5"/>
+    </linearGradient>
+    <linearGradient id="waterFill" x1="8" y1="18" x2="40" y2="24" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#c9edff"/>
+      <stop offset="100%" stop-color="#8ecdf2"/>
+    </linearGradient>
+  </defs>
+  <circle cx="17" cy="14" r="4.5" fill="#e6f7ff" stroke="#5381a6" stroke-width="2.2"/>
+  <circle cx="25" cy="11.5" r="5.5" fill="#ffffff" stroke="#5381a6" stroke-width="2.2"/>
+  <circle cx="32.5" cy="15" r="4" fill="#e6f7ff" stroke="#5381a6" stroke-width="2.2"/>
+  <path d="M11 22 C11 19, 15 18, 24 18 C33 18, 37 19, 37 22 Z" fill="url(#waterFill)"/>
+  <path d="M14 37.5 L12.5 42 M34 37.5 L35.5 42" stroke="#8c5a3c" stroke-width="2.6" stroke-linecap="round"/>
+  <path d="M8 22.5 L40 22.5 L38.5 32 C37.8 36, 34.5 38.5, 30 38.5 L18 38.5 C13.5 38.5, 10.2 36, 9.5 32 Z"
+        fill="url(#tubFill)" stroke="#8c5a3c" stroke-width="2.4" stroke-linejoin="round"/>
+  <rect x="6" y="19.5" width="36" height="4.5" rx="2.2" fill="#ffe0ea" stroke="#8c5368" stroke-width="2.4"/>
+</svg>

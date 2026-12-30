@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48" height="48" fill="none">
+  <defs>
+    <linearGradient id="fiOut" x1="24" y1="5" x2="24" y2="43" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#ff9947"/>
+      <stop offset="65%" stop-color="#f75b45"/>
+      <stop offset="100%" stop-color="#d63848"/>
+    </linearGradient>
+    <linearGradient id="fiIn" x1="24" y1="19" x2="24" y2="41" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#fff49c"/>
+      <stop offset="100%" stop-color="#ffb82e"/>
+    </linearGradient>
+  </defs>
+  <path d="M25.5 5.5 C26.5 13, 35 16.5, 36.5 25 C38 33.5, 32 42, 24 42 C15.5 42, 10.5 34.5, 11.5 26 C12.2 20, 16 16.5, 17.5 13.5 C18.2 16, 19.5 17.5, 20.5 17.5 C20 12.5, 22.5 8, 25.5 5.5 Z"
+        fill="url(#fiOut)" stroke="#8f292e" stroke-width="2.3" stroke-linejoin="round"/>
+  <path d="M24.5 21 C27 25.5, 30.5 28, 30 33 C29.5 37.5, 27 40, 24 40 C20.5 40, 18 37, 18.5 32.5 C19 28.5, 22.5 26, 24.5 21 Z"
+        fill="url(#fiIn)"/>
+</svg>

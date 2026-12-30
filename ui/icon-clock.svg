@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48" height="48" fill="none">
+  <defs>
+    <linearGradient id="clRim" x1="8" y1="8" x2="40" y2="40" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#ffdce6"/>
+      <stop offset="100%" stop-color="#f299b4"/>
+    </linearGradient>
+  </defs>
+  <circle cx="24" cy="24" r="17" fill="url(#clRim)" stroke="#8c4660" stroke-width="2.4"/>
+  <circle cx="24" cy="24" r="12.5" fill="#fffdf8" stroke="#8c4660" stroke-width="2"/>
+  <circle cx="24" cy="14.5" r="1.2" fill="#8c5a3c"/>
+  <circle cx="33.5" cy="24" r="1.2" fill="#8c5a3c"/>
+  <circle cx="24" cy="33.5" r="1.2" fill="#8c5a3c"/>
+  <circle cx="14.5" cy="24" r="1.2" fill="#8c5a3c"/>
+  <path d="M24 24 L24 16.5 M24 24 L30 26.5" stroke="#6b3e22" stroke-width="2.6" stroke-linecap="round"/>
+  <circle cx="24" cy="24" r="2.2" fill="#e86888"/>
+</svg>

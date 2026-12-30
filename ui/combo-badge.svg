@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 64" width="240" height="64" fill="none">
+  <defs>
+    <linearGradient id="cbBg" x1="0" y1="0" x2="240" y2="64" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#ffe66d"/>
+      <stop offset="50%" stop-color="#ffb84d"/>
+      <stop offset="100%" stop-color="#ff85a2"/>
+    </linearGradient>
+  </defs>
+  <rect x="6" y="8" width="228" height="50" rx="25" fill="#9c435a" opacity="0.22"/>
+  <rect x="4" y="4" width="228" height="50" rx="25" fill="url(#cbBg)" stroke="#ffffff" stroke-width="4"/>
+  <rect x="4" y="4" width="228" height="50" rx="25" stroke="#b5523b" stroke-width="2" stroke-dasharray="6 4" opacity="0.5"/>
+  <!-- Left & right star accents -->
+  <path d="M26 17 L28.5 23 L35 23.5 L30 27.5 L31.5 34 L26 30.5 L20.5 34 L22 27.5 L17 23.5 L23.5 23 Z" fill="#ffffff" stroke="#c97416" stroke-width="1.3" stroke-linejoin="round"/>
+  <path d="M210 17 L212.5 23 L219 23.5 L214 27.5 L215.5 34 L210 30.5 L204.5 34 L206 27.5 L201 23.5 L207.5 23 Z" fill="#ffffff" stroke="#c97416" stroke-width="1.3" stroke-linejoin="round"/>
+</svg>

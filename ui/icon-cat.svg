@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48" height="48" fill="none">
+  <defs>
+    <radialGradient id="ctFace" cx="45%" cy="35%" r="65%">
+      <stop offset="0%" stop-color="#fff4e0"/>
+      <stop offset="100%" stop-color="#f7cca4"/>
+    </radialGradient>
+  </defs>
+  <path d="M11 22 L10 9.5 L20 14.5 C22.5 13.8, 25.5 13.8, 28 14.5 L38 9.5 L37 22 C38.5 24, 39 26.2, 39 28.5 C39 35.5, 32.5 40, 24 40 C15.5 40, 9 35.5, 9 28.5 C9 26.2, 9.5 24, 11 22 Z"
+        fill="url(#ctFace)" stroke="#8c5a3c" stroke-width="2.4" stroke-linejoin="round"/>
+  <polygon points="12.5,14 17.5,16.5 13,20" fill="#ffb8c8"/>
+  <polygon points="35.5,14 30.5,16.5 35,20" fill="#ffb8c8"/>
+  <circle cx="18.5" cy="26.5" r="2.1" fill="#4f3222"/>
+  <circle cx="29.5" cy="26.5" r="2.1" fill="#4f3222"/>
+  <polygon points="24,29.5 22,27.5 26,27.5" fill="#f07898"/>
+  <path d="M21 32 C22.5 33.4, 24 32.5, 24 31 C24 32.5, 25.5 33.4, 27 32" stroke="#8c5a3c" stroke-width="2" stroke-linecap="round"/>
+  <path d="M6.5 27.5 L12 28.5 M6.5 31.5 L12 31 M41.5 27.5 L36 28.5 M41.5 31.5 L36 31" stroke="#8c5a3c" stroke-width="1.9" stroke-linecap="round"/>
+</svg>

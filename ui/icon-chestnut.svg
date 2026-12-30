@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48" height="48" fill="none">
+  <defs>
+    <radialGradient id="chNut" cx="38%" cy="32%" r="68%">
+      <stop offset="0%" stop-color="#d68b58"/>
+      <stop offset="55%" stop-color="#a85c32"/>
+      <stop offset="100%" stop-color="#7c3e1e"/>
+    </radialGradient>
+    <linearGradient id="chBase" x1="12" y1="32" x2="36" y2="42" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#f7dfb8"/>
+      <stop offset="100%" stop-color="#d9b282"/>
+    </linearGradient>
+  </defs>
+  <path d="M24 7 C26 11, 39 16, 40 28 C40.5 35.5, 34 41, 24 41 C14 41, 7.5 35.5, 8 28 C9 16, 22 11, 24 7 Z"
+        fill="url(#chNut)" stroke="#61331a" stroke-width="2.4" stroke-linejoin="round"/>
+  <path d="M10.5 33 C14 31, 34 31, 37.5 33 C35.5 38.5, 30.5 41, 24 41 C17.5 41, 12.5 38.5, 10.5 33 Z"
+        fill="url(#chBase)" stroke="#61331a" stroke-width="2.4" stroke-linejoin="round"/>
+  <path d="M16.5 21 C18 17.5, 20.5 15, 22.5 13.8" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round" opacity="0.65"/>
+</svg>

@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" width="160" height="160" fill="none">
+  <defs>
+    <filter id="softShadow" x="-15%" y="-15%" width="130%" height="130%">
+      <feDropShadow dx="0" dy="3" stdDeviation="2.5" flood-color="#b8344f" flood-opacity="0.22"/>
+    </filter>
+  </defs>
+  <g filter="url(#softShadow)" stroke="#ff4f73" stroke-linecap="round" stroke-linejoin="round">
+    <!-- Scalloped outer flower petals -->
+    <path d="M80 18 C92 6, 112 12, 114 28 C130 26, 144 42, 136 58 C152 64, 152 88, 138 96 C146 112, 132 132, 116 128 C114 144, 92 152, 80 140 C68 152, 46 144, 44 128 C28 132, 14 112, 22 96 C8 88, 8 64, 24 58 C16 42, 30 26, 46 28 C48 12, 68 6, 80 18 Z"
+          stroke-width="7.5" fill="#fff3f6" fill-opacity="0.72"/>
+    <!-- Hand-drawn double spiral inside -->
+    <path d="M82 78 C82 72, 74 70, 70 76 C65 84, 72 95, 83 94 C96 93, 104 80, 99 67 C94 52, 74 47, 61 56 C46 66, 44 90, 56 105 C69 120, 96 121, 110 105 C124 89, 122 60, 105 45 C89 32, 62 32, 47 47"
+          stroke-width="7" stroke="#ff3d67"/>
+  </g>
+  <!-- Sparkles -->
+  <path d="M24 22 L27 29 L34 32 L27 35 L24 42 L21 35 L14 32 L21 29 Z" fill="#ffc933" stroke="#d48806" stroke-width="1.2" stroke-linejoin="round"/>
+  <path d="M138 24 L140 29 L145 31 L140 33 L138 38 L136 33 L131 31 L136 29 Z" fill="#ffc933" stroke="#d48806" stroke-width="1.2" stroke-linejoin="round"/>
+  <circle cx="140" cy="134" r="4.5" fill="#5fd4d0"/>
+  <circle cx="22" cy="132" r="3.5" fill="#ffc933"/>
+</svg>

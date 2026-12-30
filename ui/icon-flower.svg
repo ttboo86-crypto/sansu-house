@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48" height="48" fill="none">
+  <defs>
+    <radialGradient id="flPet" cx="50%" cy="50%" r="55%">
+      <stop offset="0%" stop-color="#fff0f5"/>
+      <stop offset="100%" stop-color="#ff9ec0"/>
+    </radialGradient>
+    <radialGradient id="flMid" cx="40%" cy="35%" r="65%">
+      <stop offset="0%" stop-color="#fff8cc"/>
+      <stop offset="100%" stop-color="#f7c948"/>
+    </radialGradient>
+  </defs>
+  <circle cx="24" cy="13.5" r="7" fill="url(#flPet)" stroke="#8c4660" stroke-width="2.4"/>
+  <circle cx="34" cy="20.8" r="7" fill="url(#flPet)" stroke="#8c4660" stroke-width="2.4"/>
+  <circle cx="30.2" cy="32.5" r="7" fill="url(#flPet)" stroke="#8c4660" stroke-width="2.4"/>
+  <circle cx="17.8" cy="32.5" r="7" fill="url(#flPet)" stroke="#8c4660" stroke-width="2.4"/>
+  <circle cx="14" cy="20.8" r="7" fill="url(#flPet)" stroke="#8c4660" stroke-width="2.4"/>
+  <circle cx="24" cy="24" r="6.8" fill="url(#flMid)" stroke="#9e6210" stroke-width="2.4"/>
+  <circle cx="22" cy="22" r="1.6" fill="#ffffff" opacity="0.85"/>
+</svg>

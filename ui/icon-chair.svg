@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48" height="48" fill="none">
+  <defs>
+    <linearGradient id="chWood" x1="12" y1="8" x2="36" y2="30" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#f7d5a3"/>
+      <stop offset="100%" stop-color="#d49957"/>
+    </linearGradient>
+  </defs>
+  <path d="M14 29 L13 42 M34 29 L35 42 M18 30 L17.5 39 M30 30 L30.5 39"
+        stroke="#7a4c28" stroke-width="2.6" stroke-linecap="round"/>
+  <rect x="13" y="8" width="22" height="14" rx="4" fill="url(#chWood)" stroke="#7a4c28" stroke-width="2.4"/>
+  <line x1="16" y1="15" x2="32" y2="15" stroke="#7a4c28" stroke-width="2" stroke-linecap="round" opacity="0.55"/>
+  <path d="M16 22 L16 26 M32 22 L32 26" stroke="#7a4c28" stroke-width="2.6" stroke-linecap="round"/>
+  <rect x="10.5" y="24.5" width="27" height="6" rx="3" fill="#ffe4b8" stroke="#7a4c28" stroke-width="2.4"/>
+</svg>

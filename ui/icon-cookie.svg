@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48" height="48" fill="none">
+  <defs>
+    <radialGradient id="ckFill" cx="38%" cy="32%" r="68%">
+      <stop offset="0%" stop-color="#ffe8b8"/>
+      <stop offset="60%" stop-color="#e8b468"/>
+      <stop offset="100%" stop-color="#c98b3e"/>
+    </radialGradient>
+  </defs>
+  <circle cx="24" cy="24" r="16.5" fill="url(#ckFill)" stroke="#7d4c24" stroke-width="2.4"/>
+  <circle cx="17.5" cy="17.5" r="2.6" fill="#6b3e22"/>
+  <circle cx="29.5" cy="16" r="2.3" fill="#6b3e22"/>
+  <circle cx="24.5" cy="24.5" r="2.8" fill="#6b3e22"/>
+  <circle cx="15.5" cy="28.5" r="2.3" fill="#6b3e22"/>
+  <circle cx="31.5" cy="29.5" r="2.5" fill="#6b3e22"/>
+  <circle cx="23" cy="34" r="2.1" fill="#6b3e22"/>
+</svg>

@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48" height="48" fill="none">
+  <defs>
+    <linearGradient id="tvCase" x1="6" y1="14" x2="42" y2="40" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#ffe2a8"/>
+      <stop offset="100%" stop-color="#e3a65b"/>
+    </linearGradient>
+    <linearGradient id="tvScr" x1="10" y1="18" x2="32" y2="34" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#dff6ff"/>
+      <stop offset="100%" stop-color="#8ecdf2"/>
+    </linearGradient>
+  </defs>
+  <path d="M16 8 L22.5 15 M32 8 L25.5 15" stroke="#7a4c28" stroke-width="2.4" stroke-linecap="round"/>
+  <rect x="6" y="15" width="36" height="24" rx="5.5" fill="url(#tvCase)" stroke="#7a4c28" stroke-width="2.4"/>
+  <rect x="10.5" y="19" width="21.5" height="16" rx="3" fill="url(#tvScr)" stroke="#486f91" stroke-width="2.2"/>
+  <circle cx="36.8" cy="23" r="2" fill="#fff7e6" stroke="#7a4c28" stroke-width="1.8"/>
+  <circle cx="36.8" cy="30" r="2" fill="#ff9eb8" stroke="#7a4c28" stroke-width="1.8"/>
+  <path d="M14 23 L17.5 21.5" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" opacity="0.9"/>
+</svg>
